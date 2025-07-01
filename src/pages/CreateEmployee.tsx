@@ -99,7 +99,11 @@ const CreateEmployee = () => {
     e.preventDefault();
     setIsLoading(true);
 
+    console.log('Tentando criar colaborador com dados:', formData);
+
     try {
+      console.log('Enviando pedido para API...');
+      
       const response = await fetch('http://localhost:5001/api/Employees', {
         method: 'POST',
         headers: {
@@ -108,9 +112,16 @@ const CreateEmployee = () => {
         body: JSON.stringify(formData),
       });
 
+      console.log('Resposta da API recebida:', response);
+
       if (!response.ok) {
-        throw new Error('Erro ao criar colaborador');
+        const errorText = await response.text();
+        console.error('Erro na resposta da API:', response.status, errorText);
+        throw new Error(`Erro ${response.status}: ${errorText || 'Erro ao criar colaborador'}`);
       }
+
+      const result = await response.json();
+      console.log('Colaborador criado com sucesso:', result);
 
       toast({
         title: "Sucesso!",
@@ -120,9 +131,18 @@ const CreateEmployee = () => {
       navigate('/colaboradores');
     } catch (error) {
       console.error('Erro ao criar colaborador:', error);
+      
+      let errorMessage = "Erro ao criar colaborador. Tente novamente.";
+      
+      if (error instanceof TypeError && error.message === 'Failed to fetch') {
+        errorMessage = "Não foi possível conectar à API. Verifique se o servidor está a correr em http://localhost:5001";
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Erro",
-        description: "Erro ao criar colaborador. Tente novamente.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
