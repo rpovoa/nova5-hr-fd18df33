@@ -1,9 +1,10 @@
-
 import { Header } from "@/components/Header";
 import { Plus, Filter, Eye, Edit, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Colaboradores = () => {
+  const navigate = useNavigate();
+  
   const employees = [
     {
       id: 1,
@@ -100,7 +101,10 @@ const Colaboradores = () => {
                 <Filter className="mr-2 h-4 w-4" />
                 Filtros
               </button>
-              <button className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+              <button 
+                onClick={() => navigate('/colaboradores/new')}
+                className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 Add novo colaborador
               </button>

@@ -1,4 +1,5 @@
 
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +9,7 @@ import { Sidebar } from "@/components/Sidebar";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import Colaboradores from "@/pages/Colaboradores";
+import CreateEmployee from "@/pages/CreateEmployee";
 import EmployeeProfile from "@/pages/EmployeeProfile";
 import Clientes from "@/pages/Clientes";
 import Documentos from "@/pages/Documentos";
@@ -47,6 +49,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Dashboard />} />
             <Route path="/colaboradores" element={<Colaboradores />} />
+            <Route path="/colaboradores/new" element={<CreateEmployee />} />
             <Route path="/colaboradores/:id" element={<EmployeeProfile />} />
             <Route path="/clientes" element={<Clientes />} />
             <Route path="/documentos" element={<Documentos />} />
