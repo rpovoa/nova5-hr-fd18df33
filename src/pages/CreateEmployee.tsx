@@ -67,13 +67,26 @@ const CreateEmployee = () => {
   const handleInputChange = (field: string, value: string) => {
     if (field.includes('.')) {
       const [parent, child] = field.split('.');
-      setFormData(prev => ({
-        ...prev,
-        [parent]: {
-          ...prev[parent as keyof EmployeeFormData],
-          [child]: value
+      setFormData(prev => {
+        if (parent === 'employeeAdress') {
+          return {
+            ...prev,
+            employeeAdress: {
+              ...prev.employeeAdress,
+              [child]: value
+            }
+          };
+        } else if (parent === 'employeeProfessionalInformation') {
+          return {
+            ...prev,
+            employeeProfessionalInformation: {
+              ...prev.employeeProfessionalInformation,
+              [child]: field === 'employeeProfessionalInformation.rate' ? Number(value) : value
+            }
+          };
         }
-      }));
+        return prev;
+      });
     } else {
       setFormData(prev => ({
         ...prev,
