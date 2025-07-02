@@ -7,12 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEmployees } from "@/hooks/useEmployees";
+import { useClients } from "@/hooks/useClients";
 import { ArrowLeft } from "lucide-react";
 
 const EditEmployee = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getEmployee, updateEmployee } = useEmployees();
+  const { clients } = useClients();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [formData, setFormData] = useState({
@@ -297,12 +299,19 @@ const EditEmployee = () => {
               </div>
               <div>
                 <Label htmlFor="client">Cliente</Label>
-                <Input
-                  id="client"
-                  name="client"
-                  value={formData.client}
-                  onChange={handleInputChange}
-                />
+                <Select value={formData.client} onValueChange={(value) => handleSelectChange('client', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione um cliente" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Nenhum cliente</SelectItem>
+                    {clients.map((client) => (
+                      <SelectItem key={client.id} value={client.name}>
+                        {client.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label htmlFor="start_date">Data de Início</Label>
