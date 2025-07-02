@@ -22,19 +22,23 @@ const Login = () => {
     setLoading(true);
 
     try {
+      console.log('Submitting login form');
       const { error } = await signIn(email, password);
       
       if (error) {
+        console.error('Login error:', error);
         toast.error("Erro ao fazer login", {
           description: error.message === "Invalid login credentials" 
             ? "Email ou senha incorretos" 
             : error.message
         });
       } else {
+        console.log('Login successful');
         toast.success("Login realizado com sucesso!");
         navigate("/");
       }
     } catch (error) {
+      console.error('Unexpected login error:', error);
       toast.error("Erro inesperado ao fazer login");
     } finally {
       setLoading(false);

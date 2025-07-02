@@ -29,6 +29,8 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const isLoginPage = location.pathname === "/login";
 
+  console.log('AppLayout - isLoginPage:', isLoginPage, 'pathname:', location.pathname);
+
   if (isLoginPage) {
     return <>{children}</>;
   }

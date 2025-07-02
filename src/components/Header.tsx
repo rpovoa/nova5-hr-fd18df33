@@ -18,6 +18,7 @@ export const Header = ({ title, subtitle }: HeaderProps) => {
   const { user, signOut } = useAuth();
 
   const handleSignOut = async () => {
+    console.log('Signing out from header');
     await signOut();
   };
 
