@@ -4,22 +4,20 @@ import { MetricCard } from "@/components/MetricCard";
 import { Eye, Edit, Trash2, Download } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useClients } from "@/hooks/useClients";
+import { useDocuments } from "@/hooks/useDocuments";
 import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { employees, loading: employeesLoading } = useEmployees();
   const { clients, loading: clientsLoading } = useClients();
+  const { documents, loading: documentsLoading } = useDocuments();
 
   // Get the first 4 employees for display
   const displayEmployees = employees.slice(0, 4);
-
-  const documents = [
-    { name: "Fatura_Abril", type: "Fatura", employee: "João Moura", time: "09:27 AM" },
-    { name: "Contrato", type: "Contrato", employee: "Filipa Macedo", time: "10:15 AM" },
-    { name: "Fatura Abril", type: "Fatura", employee: "Julio Abreu", time: "10:24 AM" },
-    { name: "Fatura", type: "Fatura", employee: "Ana David", time: "09:10 AM" }
-  ];
+  
+  // Get the first 4 documents for display
+  const displayDocuments = documents.slice(0, 4);
 
   const timesheets = [
     { name: "Fatura_Abril", month: "Abril", employee: "João Moura", time: "09:27 AM", status: "Aprovado" },
@@ -30,6 +28,15 @@ const Dashboard = () => {
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-PT');
+  };
+
+  const formatDateTime = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('pt-PT', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
   return (
@@ -53,8 +60,8 @@ const Dashboard = () => {
             subtitle="Update: July 24, 2023"
           />
           <MetricCard
-            title="TimeSheets"
-            value="250"
+            title="Documentos"
+            value={documentsLoading ? "..." : documents.length.toString()}
             change="+1%"
             changeType="increase"
             subtitle="Update: July 13, 2023"
@@ -114,31 +121,42 @@ const Dashboard = () => {
             <div className="bg-white rounded-lg border border-gray-200">
               <div className="flex items-center justify-between p-6 border-b border-gray-200">
                 <h3 className="text-lg font-semibold text-gray-900">Documentos</h3>
-                <button className="text-sm text-purple-600 hover:text-purple-700">Ver todos</button>
+                <button 
+                  onClick={() => navigate('/documentos')}
+                  className="text-sm text-purple-600 hover:text-purple-700"
+                >
+                  Ver todos
+                </button>
               </div>
               <div className="p-6">
-                <div className="space-y-3">
-                  {documents.map((doc, index) => (
-                    <div key={index} className="flex items-center justify-between py-2">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-purple-100 rounded">
-                          📄
+                {documentsLoading ? (
+                  <div className="text-center text-gray-500">Carregando...</div>
+                ) : displayDocuments.length === 0 ? (
+                  <div className="text-center text-gray-500">Nenhum documento encontrado</div>
+                ) : (
+                  <div className="space-y-3">
+                    {displayDocuments.map((doc) => (
+                      <div key={doc.id} className="flex items-center justify-between py-2">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-purple-100 rounded">
+                            📄
+                          </div>
+                          <div>
+                            <p className="font-medium text-gray-900">{doc.name}</p>
+                            <p className="text-sm text-gray-500">{doc.type}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{doc.name}</p>
-                          <p className="text-sm text-gray-500">{doc.type}</p>
+                        <div className="text-right">
+                          <p className="text-sm text-gray-900">{doc.employee?.name || 'N/A'}</p>
+                          <p className="text-sm text-gray-500">{formatDateTime(doc.created_at)}</p>
                         </div>
+                        <button className="p-1 text-gray-400 hover:text-gray-600">
+                          <Download className="h-4 w-4" />
+                        </button>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-900">{doc.employee}</p>
-                        <p className="text-sm text-gray-500">{doc.time}</p>
-                      </div>
-                      <button className="p-1 text-gray-400 hover:text-gray-600">
-                        <Download className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
