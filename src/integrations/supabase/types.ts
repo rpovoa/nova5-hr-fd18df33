@@ -12,30 +12,45 @@ export type Database = {
       clients: {
         Row: {
           address: string | null
+          company_registration: string | null
+          contact_person: string | null
           created_at: string
           email: string | null
           id: string
           name: string
+          notes: string | null
           phone: string | null
+          tax_number: string | null
           updated_at: string
+          website: string | null
         }
         Insert: {
           address?: string | null
+          company_registration?: string | null
+          contact_person?: string | null
           created_at?: string
           email?: string | null
           id?: string
           name: string
+          notes?: string | null
           phone?: string | null
+          tax_number?: string | null
           updated_at?: string
+          website?: string | null
         }
         Update: {
           address?: string | null
+          company_registration?: string | null
+          contact_person?: string | null
           created_at?: string
           email?: string | null
           id?: string
           name?: string
+          notes?: string | null
           phone?: string | null
+          tax_number?: string | null
           updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }

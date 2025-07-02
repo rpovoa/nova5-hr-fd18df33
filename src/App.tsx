@@ -12,6 +12,9 @@ import Colaboradores from "@/pages/Colaboradores";
 import CreateEmployee from "@/pages/CreateEmployee";
 import EmployeeProfile from "@/pages/EmployeeProfile";
 import Clientes from "@/pages/Clientes";
+import CreateClient from "@/pages/CreateClient";
+import ClientProfile from "@/pages/ClientProfile";
+import EditClient from "@/pages/EditClient";
 import Documentos from "@/pages/Documentos";
 import TimeSheet from "@/pages/TimeSheet";
 import Ausencias from "@/pages/Ausencias";
@@ -54,6 +57,9 @@ const App = () => (
             <Route path="/colaboradores/:id" element={<EmployeeProfile />} />
             <Route path="/colaboradores/:id/edit" element={<EditEmployee />} />
             <Route path="/clientes" element={<Clientes />} />
+            <Route path="/clientes/new" element={<CreateClient />} />
+            <Route path="/clientes/:id" element={<ClientProfile />} />
+            <Route path="/clientes/:id/edit" element={<EditClient />} />
             <Route path="/documentos" element={<Documentos />} />
             <Route path="/timesheet" element={<TimeSheet />} />
             <Route path="/ausencias" element={<Ausencias />} />

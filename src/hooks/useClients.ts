@@ -8,6 +8,11 @@ export interface Client {
   email?: string;
   phone?: string;
   address?: string;
+  contact_person?: string;
+  company_registration?: string;
+  tax_number?: string;
+  website?: string;
+  notes?: string;
   created_at: string;
   updated_at: string;
 }
