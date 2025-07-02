@@ -1,11 +1,12 @@
 
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Sidebar } from "@/components/Sidebar";
+import { AuthProvider } from "@/hooks/useAuth";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import Colaboradores from "@/pages/Colaboradores";
@@ -33,12 +34,14 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50">
-      <Sidebar />
-      <div className="flex-1 overflow-auto">
-        {children}
+    <ProtectedRoute>
+      <div className="flex h-screen bg-gray-50">
+        <Sidebar />
+        <div className="flex-1 overflow-auto">
+          {children}
+        </div>
       </div>
-    </div>
+    </ProtectedRoute>
   );
 };
 
@@ -47,27 +50,29 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <AppLayout>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/colaboradores" element={<Colaboradores />} />
-            <Route path="/colaboradores/new" element={<CreateEmployee />} />
-            <Route path="/colaboradores/:id" element={<EmployeeProfile />} />
-            <Route path="/colaboradores/:id/edit" element={<EditEmployee />} />
-            <Route path="/clientes" element={<Clientes />} />
-            <Route path="/clientes/new" element={<CreateClient />} />
-            <Route path="/clientes/:id" element={<ClientProfile />} />
-            <Route path="/clientes/:id/edit" element={<EditClient />} />
-            <Route path="/documentos" element={<Documentos />} />
-            <Route path="/timesheet" element={<TimeSheet />} />
-            <Route path="/ausencias" element={<Ausencias />} />
-            <Route path="/configuracoes" element={<Configuracoes />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AppLayout>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppLayout>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/colaboradores" element={<Colaboradores />} />
+              <Route path="/colaboradores/new" element={<CreateEmployee />} />
+              <Route path="/colaboradores/:id" element={<EmployeeProfile />} />
+              <Route path="/colaboradores/:id/edit" element={<EditEmployee />} />
+              <Route path="/clientes" element={<Clientes />} />
+              <Route path="/clientes/new" element={<CreateClient />} />
+              <Route path="/clientes/:id" element={<ClientProfile />} />
+              <Route path="/clientes/:id/edit" element={<EditClient />} />
+              <Route path="/documentos" element={<Documentos />} />
+              <Route path="/timesheet" element={<TimeSheet />} />
+              <Route path="/ausencias" element={<Ausencias />} />
+              <Route path="/configuracoes" element={<Configuracoes />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AppLayout>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
