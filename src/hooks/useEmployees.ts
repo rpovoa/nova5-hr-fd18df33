@@ -31,10 +31,24 @@ export interface Employee {
 type EmployeeFromDB = {
   id: string;
   name: string;
+  surname: string | null;
   email: string;
+  mobile_phone: string | null;
+  birth_day: string | null;
+  gender: string | null;
+  marital_status: string | null;
+  nationality: string | null;
   role: string;
   client: string | null;
   contract_type: string;
+  start_date: string | null;
+  rate: number | null;
+  street: string | null;
+  street_number: string | null;
+  city: string | null;
+  country: string | null;
+  zip_code: string | null;
+  full_address: string | null;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
@@ -47,8 +61,22 @@ export const useEmployees = () => {
 
   const transformEmployee = (dbEmployee: EmployeeFromDB): Employee => ({
     ...dbEmployee,
+    surname: dbEmployee.surname || undefined,
+    mobile_phone: dbEmployee.mobile_phone || undefined,
+    birth_day: dbEmployee.birth_day || undefined,
+    gender: dbEmployee.gender || undefined,
+    marital_status: dbEmployee.marital_status || undefined,
+    nationality: dbEmployee.nationality || undefined,
     client: dbEmployee.client || undefined,
     contract_type: dbEmployee.contract_type as 'Empresa' | 'Contrato',
+    start_date: dbEmployee.start_date || undefined,
+    rate: dbEmployee.rate || undefined,
+    street: dbEmployee.street || undefined,
+    street_number: dbEmployee.street_number || undefined,
+    city: dbEmployee.city || undefined,
+    country: dbEmployee.country || undefined,
+    zip_code: dbEmployee.zip_code || undefined,
+    full_address: dbEmployee.full_address || undefined,
     avatar_url: dbEmployee.avatar_url || undefined,
   });
 
