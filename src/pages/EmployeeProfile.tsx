@@ -1,19 +1,62 @@
+
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Edit, Trash2 } from "lucide-react";
+import { ArrowLeft, Edit, Trash2, FileText, Clock, Calendar } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
+import { useDocuments } from "@/hooks/useDocuments";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const EmployeeProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getEmployee, deleteEmployee } = useEmployees();
+  const { documents, loading: documentsLoading } = useDocuments();
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // Filter documents for this employee
+  const employeeDocuments = documents.filter(doc => doc.employee_id === id);
+
+  // Mock data for timesheets and absences (replace with real data when implemented)
+  const timesheets = [
+    {
+      id: "1",
+      name: "Timesheet Janeiro 2025",
+      month: "Janeiro",
+      status: "Aprovado",
+      createdAt: "2025-01-15"
+    },
+    {
+      id: "2", 
+      name: "Timesheet Dezembro 2024",
+      month: "Dezembro",
+      status: "Por aprovar",
+      createdAt: "2024-12-30"
+    }
+  ];
+
+  const absences = [
+    {
+      id: "1",
+      type: "Férias",
+      startDate: "2025-02-15",
+      endDate: "2025-02-20",
+      status: "Aprovado",
+      days: 4
+    },
+    {
+      id: "2",
+      type: "Baixa médica",
+      startDate: "2024-12-10",
+      endDate: "2024-12-12",
+      status: "Aprovado", 
+      days: 3
+    }
+  ];
 
   useEffect(() => {
     const fetchEmployee = async () => {
@@ -37,6 +80,19 @@ const EmployeeProfile = () => {
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return '-';
     return new Date(dateString).toLocaleDateString('pt-PT');
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'Aprovado':
+        return 'bg-green-100 text-green-800';
+      case 'Rejeitado':
+        return 'bg-red-100 text-red-800';
+      case 'Por aprovar':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
   };
 
   if (loading) {
@@ -178,6 +234,119 @@ const EmployeeProfile = () => {
               <div><strong>País:</strong> {employee.country || '-'}</div>
               <div><strong>Código Postal:</strong> {employee.zip_code || '-'}</div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Documents Section */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <FileText className="mr-2 h-5 w-5" />
+              Documentos ({employeeDocuments.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {documentsLoading ? (
+              <p className="text-gray-500">Carregando documentos...</p>
+            ) : employeeDocuments.length === 0 ? (
+              <p className="text-gray-500">Nenhum documento encontrado</p>
+            ) : (
+              <div className="space-y-3">
+                {employeeDocuments.map((document) => (
+                  <div key={document.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-blue-100 rounded mr-3">
+                        <FileText className="h-4 w-4 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{document.name}</p>
+                        <p className="text-sm text-gray-500">{document.type}</p>
+                      </div>
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {formatDate(document.created_at)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Timesheets Section */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Clock className="mr-2 h-5 w-5" />
+              Timesheets ({timesheets.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {timesheets.length === 0 ? (
+              <p className="text-gray-500">Nenhum timesheet encontrado</p>
+            ) : (
+              <div className="space-y-3">
+                {timesheets.map((timesheet) => (
+                  <div key={timesheet.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-green-100 rounded mr-3">
+                        <Clock className="h-4 w-4 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{timesheet.name}</p>
+                        <p className="text-sm text-gray-500">{timesheet.month}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <Badge className={getStatusColor(timesheet.status)}>
+                        {timesheet.status}
+                      </Badge>
+                      <span className="text-sm text-gray-500">
+                        {formatDate(timesheet.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Absences Section */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Calendar className="mr-2 h-5 w-5" />
+              Ausências ({absences.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {absences.length === 0 ? (
+              <p className="text-gray-500">Nenhuma ausência encontrada</p>
+            ) : (
+              <div className="space-y-3">
+                {absences.map((absence) => (
+                  <div key={absence.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-orange-100 rounded mr-3">
+                        <Calendar className="h-4 w-4 text-orange-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{absence.type}</p>
+                        <p className="text-sm text-gray-500">
+                          {formatDate(absence.startDate)} - {formatDate(absence.endDate)} ({absence.days} dias)
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <Badge className={getStatusColor(absence.status)}>
+                        {absence.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
