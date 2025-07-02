@@ -42,36 +42,78 @@ export type Database = {
       employees: {
         Row: {
           avatar_url: string | null
+          birth_day: string | null
+          city: string | null
           client: string | null
           contract_type: string
+          country: string | null
           created_at: string
           email: string
+          full_address: string | null
+          gender: string | null
           id: string
+          marital_status: string | null
+          mobile_phone: string | null
           name: string
+          nationality: string | null
+          rate: number | null
           role: string
+          start_date: string | null
+          street: string | null
+          street_number: string | null
+          surname: string | null
           updated_at: string
+          zip_code: string | null
         }
         Insert: {
           avatar_url?: string | null
+          birth_day?: string | null
+          city?: string | null
           client?: string | null
           contract_type: string
+          country?: string | null
           created_at?: string
           email: string
+          full_address?: string | null
+          gender?: string | null
           id?: string
+          marital_status?: string | null
+          mobile_phone?: string | null
           name: string
+          nationality?: string | null
+          rate?: number | null
           role: string
+          start_date?: string | null
+          street?: string | null
+          street_number?: string | null
+          surname?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Update: {
           avatar_url?: string | null
+          birth_day?: string | null
+          city?: string | null
           client?: string | null
           contract_type?: string
+          country?: string | null
           created_at?: string
           email?: string
+          full_address?: string | null
+          gender?: string | null
           id?: string
+          marital_status?: string | null
+          mobile_phone?: string | null
           name?: string
+          nationality?: string | null
+          rate?: number | null
           role?: string
+          start_date?: string | null
+          street?: string | null
+          street_number?: string | null
+          surname?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Relationships: []
       }

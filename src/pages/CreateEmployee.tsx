@@ -15,10 +15,23 @@ const CreateEmployee = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
+    surname: "",
     email: "",
+    mobile_phone: "",
+    birth_day: "",
+    gender: "",
+    marital_status: "",
+    nationality: "",
     role: "",
     client: "",
     contract_type: "Empresa" as "Empresa" | "Contrato",
+    start_date: "",
+    rate: 0,
+    street: "",
+    street_number: "",
+    city: "",
+    country: "",
+    zip_code: "",
     avatar_url: ""
   });
 
@@ -26,14 +39,14 @@ const CreateEmployee = () => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: name === 'rate' ? Number(value) : value
     }));
   };
 
-  const handleSelectChange = (value: string) => {
+  const handleSelectChange = (field: string, value: string) => {
     setFormData(prev => ({
       ...prev,
-      contract_type: value as "Empresa" | "Contrato"
+      [field]: value
     }));
   };
 
@@ -70,97 +83,235 @@ const CreateEmployee = () => {
           </Button>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Informações do Funcionário</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label htmlFor="name">Nome Completo</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="role">Cargo</Label>
-                  <Input
-                    id="role"
-                    name="role"
-                    value={formData.role}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="client">Cliente</Label>
-                  <Input
-                    id="client"
-                    name="client"
-                    value={formData.client}
-                    onChange={handleInputChange}
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="contract_type">Tipo de Contrato</Label>
-                  <Select value={formData.contract_type} onValueChange={handleSelectChange}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione o tipo de contrato" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Empresa">Empresa</SelectItem>
-                      <SelectItem value="Contrato">Contrato</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Informações Pessoais</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="name">Nome *</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="surname">Sobrenome</Label>
+                <Input
+                  id="surname"
+                  name="surname"
+                  value={formData.surname}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="email">Email *</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="mobile_phone">Telemóvel</Label>
+                <Input
+                  id="mobile_phone"
+                  name="mobile_phone"
+                  value={formData.mobile_phone}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="birth_day">Data de Nascimento</Label>
+                <Input
+                  id="birth_day"
+                  name="birth_day"
+                  type="date"
+                  value={formData.birth_day}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="gender">Género</Label>
+                <Select onValueChange={(value) => handleSelectChange('gender', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o género" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Masculino">Masculino</SelectItem>
+                    <SelectItem value="Feminino">Feminino</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="marital_status">Estado Civil</Label>
+                <Select onValueChange={(value) => handleSelectChange('marital_status', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o estado civil" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Solteiro">Solteiro</SelectItem>
+                    <SelectItem value="Casado">Casado</SelectItem>
+                    <SelectItem value="Divorciado">Divorciado</SelectItem>
+                    <SelectItem value="Viúvo">Viúvo</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="nationality">Nacionalidade</Label>
+                <Input
+                  id="nationality"
+                  name="nationality"
+                  value={formData.nationality}
+                  onChange={handleInputChange}
+                />
+              </div>
+            </CardContent>
+          </Card>
 
-                <div>
-                  <Label htmlFor="avatar_url">URL do Avatar (opcional)</Label>
-                  <Input
-                    id="avatar_url"
-                    name="avatar_url"
-                    value={formData.avatar_url}
-                    onChange={handleInputChange}
-                    placeholder="https://..."
-                  />
-                </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Endereço</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="street">Rua</Label>
+                <Input
+                  id="street"
+                  name="street"
+                  value={formData.street}
+                  onChange={handleInputChange}
+                />
               </div>
-              
-              <div className="flex justify-end space-x-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate("/colaboradores")}
-                >
-                  Cancelar
-                </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Criando..." : "Criar Funcionário"}
-                </Button>
+              <div>
+                <Label htmlFor="street_number">Número</Label>
+                <Input
+                  id="street_number"
+                  name="street_number"
+                  value={formData.street_number}
+                  onChange={handleInputChange}
+                />
               </div>
-            </form>
-          </CardContent>
-        </Card>
+              <div>
+                <Label htmlFor="city">Cidade</Label>
+                <Input
+                  id="city"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="country">País</Label>
+                <Input
+                  id="country"
+                  name="country"
+                  value={formData.country}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="zip_code">Código Postal</Label>
+                <Input
+                  id="zip_code"
+                  name="zip_code"
+                  value={formData.zip_code}
+                  onChange={handleInputChange}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Informações Profissionais</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="role">Cargo *</Label>
+                <Input
+                  id="role"
+                  name="role"
+                  value={formData.role}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="client">Cliente</Label>
+                <Input
+                  id="client"
+                  name="client"
+                  value={formData.client}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="start_date">Data de Início</Label>
+                <Input
+                  id="start_date"
+                  name="start_date"
+                  type="date"
+                  value={formData.start_date}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="rate">Taxa/Salário</Label>
+                <Input
+                  id="rate"
+                  name="rate"
+                  type="number"
+                  step="0.01"
+                  value={formData.rate}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="contract_type">Tipo de Contrato</Label>
+                <Select value={formData.contract_type} onValueChange={(value) => handleSelectChange('contract_type', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o tipo de contrato" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Empresa">Empresa</SelectItem>
+                    <SelectItem value="Contrato">Contrato</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="avatar_url">URL do Avatar</Label>
+                <Input
+                  id="avatar_url"
+                  name="avatar_url"
+                  value={formData.avatar_url}
+                  onChange={handleInputChange}
+                  placeholder="https://..."
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end space-x-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/colaboradores")}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? "Criando..." : "Criar Funcionário"}
+            </Button>
+          </div>
+        </form>
       </div>
     </div>
   );
