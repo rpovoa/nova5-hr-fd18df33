@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 
 const Login = () => {
-  const [email, setEmail] = useState("rodolfo.leal@five.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -19,18 +19,43 @@ const Login = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!email || !password) {
+      toast.error("Por favor, preencha email e senha");
+      return;
+    }
+
     setLoading(true);
 
     try {
       console.log('Submitting login form');
+      console.log('Email:', email);
+      console.log('Password length:', password.length);
+      
       const { error } = await signIn(email, password);
       
       if (error) {
         console.error('Login error:', error);
-        toast.error("Erro ao fazer login", {
-          description: error.message === "Invalid login credentials" 
-            ? "Email ou senha incorretos" 
-            : error.message
+        
+        let errorMessage = "Erro ao fazer login";
+        let errorDescription = error.message;
+        
+        switch (error.message) {
+          case "Invalid login credentials":
+            errorDescription = "Email ou senha incorretos. Verifique se o email está confirmado no Supabase.";
+            break;
+          case "Email not confirmed":
+            errorDescription = "Email não confirmado. Verifique sua caixa de entrada ou confirme o email no Supabase.";
+            break;
+          case "Too many requests":
+            errorDescription = "Muitas tentativas de login. Tente novamente em alguns minutos.";
+            break;
+          default:
+            errorDescription = `Erro: ${error.message}`;
+        }
+        
+        toast.error(errorMessage, {
+          description: errorDescription
         });
       } else {
         console.log('Login successful');
@@ -74,6 +99,7 @@ const Login = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Digite seu email"
                   required
+                  autoComplete="email"
                 />
               </div>
               
@@ -88,6 +114,7 @@ const Login = () => {
                     placeholder="••••••••••••"
                     className="pr-12"
                     required
+                    autoComplete="current-password"
                   />
                   <button
                     type="button"
@@ -107,6 +134,11 @@ const Login = () => {
                 {loading ? "Entrando..." : "Entrar"}
               </Button>
             </form>
+            
+            <div className="mt-6 text-center text-sm text-gray-600">
+              <p>Problemas com o login?</p>
+              <p className="text-xs">Verifique se o email está confirmado no Supabase</p>
+            </div>
           </CardContent>
         </Card>
       </div>

@@ -42,12 +42,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     console.log('Attempting sign in for:', email);
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    console.log('Sign in result:', { error });
-    return { error };
+    console.log('Supabase URL:', supabase.supabaseUrl);
+    
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      
+      console.log('Sign in result:', { data, error });
+      console.log('User data:', data?.user);
+      console.log('Session data:', data?.session);
+      
+      if (error) {
+        console.error('Login error details:', {
+          message: error.message,
+          status: error.status,
+          code: error.code || 'no-code'
+        });
+      }
+      
+      return { error };
+    } catch (err) {
+      console.error('Unexpected error during sign in:', err);
+      return { error: err };
+    }
   };
 
   const signOut = async () => {
