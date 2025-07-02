@@ -248,12 +248,12 @@ const CreateEmployee = () => {
               </div>
                 <div>
                   <Label htmlFor="client">Cliente</Label>
-                  <Select value={formData.client} onValueChange={(value) => handleSelectChange('client', value)}>
+                  <Select value={formData.client} onValueChange={(value) => handleSelectChange('client', value === 'none' ? '' : value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um cliente" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum cliente</SelectItem>
+                      <SelectItem value="none">Nenhum cliente</SelectItem>
                       {clients.map((client) => (
                         <SelectItem key={client.id} value={client.name}>
                           {client.name}
