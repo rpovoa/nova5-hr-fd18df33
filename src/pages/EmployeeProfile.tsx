@@ -20,6 +20,20 @@ const EmployeeProfile = () => {
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  // Redirect collaborator to their own profile if they're trying to access someone else's
+  useEffect(() => {
+    if (!isAdmin && employeeId && id && id !== employeeId) {
+      navigate(`/colaboradores/${employeeId}`, { replace: true });
+      return;
+    }
+    
+    // If collaborator and no specific ID, redirect to their profile
+    if (!isAdmin && employeeId && (!id || id === 'null')) {
+      navigate(`/colaboradores/${employeeId}`, { replace: true });
+      return;
+    }
+  }, [isAdmin, employeeId, id, navigate]);
+
   // Check if current user can edit this employee
   const canEdit = isAdmin || (employeeId && id === employeeId);
   const canDelete = isAdmin;
@@ -66,7 +80,7 @@ const EmployeeProfile = () => {
 
   useEffect(() => {
     const fetchEmployee = async () => {
-      if (id) {
+      if (id && id !== 'null') {
         const { data } = await getEmployee(id);
         setEmployee(data);
       }
@@ -122,10 +136,10 @@ const EmployeeProfile = () => {
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
             <p className="text-gray-500">Colaborador não encontrado</p>
             <Button
-              onClick={() => navigate("/colaboradores")}
+              onClick={() => navigate(isAdmin ? "/colaboradores" : "/")}
               className="mt-4"
             >
-              Voltar para Colaboradores
+              {isAdmin ? "Voltar para Colaboradores" : "Voltar ao Dashboard"}
             </Button>
           </div>
         </div>

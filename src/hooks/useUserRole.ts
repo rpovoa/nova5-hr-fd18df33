@@ -21,6 +21,7 @@ export const useUserRole = () => {
       }
 
       try {
+        console.log('Fetching user role for user:', user.id);
         const { data, error } = await supabase
           .from('user_roles')
           .select('role, employee_id')
@@ -32,6 +33,7 @@ export const useUserRole = () => {
           setRole(null);
           setEmployeeId(null);
         } else {
+          console.log('User role data:', data);
           setRole(data.role);
           setEmployeeId(data.employee_id);
         }

@@ -36,7 +36,7 @@ export const Sidebar = () => {
 
   const collaboratorItems = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    { name: "Meu Perfil", href: `/colaboradores/${employeeId}`, icon: Users },
+    { name: "Meu Perfil", href: employeeId ? `/colaboradores/${employeeId}` : "/colaboradores/null", icon: Users },
     { name: "Documentos", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
     { name: "Ausências", href: "/ausencias", icon: UserX },
