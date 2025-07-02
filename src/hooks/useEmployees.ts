@@ -1,0 +1,172 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+export interface Employee {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  client?: string;
+  contract_type: 'Empresa' | 'Contrato';
+  avatar_url?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+type EmployeeFromDB = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  client: string | null;
+  contract_type: string;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export const useEmployees = () => {
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  const transformEmployee = (dbEmployee: EmployeeFromDB): Employee => ({
+    ...dbEmployee,
+    client: dbEmployee.client || undefined,
+    contract_type: dbEmployee.contract_type as 'Empresa' | 'Contrato',
+    avatar_url: dbEmployee.avatar_url || undefined,
+  });
+
+  const fetchEmployees = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('employees')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setEmployees((data || []).map(transformEmployee));
+    } catch (error) {
+      toast({
+        title: "Erro ao carregar funcionários",
+        description: "Não foi possível carregar a lista de funcionários.",
+        variant: "destructive",
+      });
+      console.error('Error fetching employees:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createEmployee = async (employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>) => {
+    try {
+      const { data, error } = await supabase
+        .from('employees')
+        .insert([employeeData])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setEmployees(prev => [transformEmployee(data), ...prev]);
+      toast({
+        title: "Funcionário criado",
+        description: "Funcionário criado com sucesso!",
+      });
+      return { data, error: null };
+    } catch (error) {
+      toast({
+        title: "Erro ao criar funcionário",
+        description: "Não foi possível criar o funcionário.",
+        variant: "destructive",
+      });
+      console.error('Error creating employee:', error);
+      return { data: null, error };
+    }
+  };
+
+  const updateEmployee = async (id: string, employeeData: Partial<Omit<Employee, 'id' | 'created_at' | 'updated_at'>>) => {
+    try {
+      const { data, error } = await supabase
+        .from('employees')
+        .update(employeeData)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setEmployees(prev => prev.map(emp => emp.id === id ? transformEmployee(data) : emp));
+      toast({
+        title: "Funcionário atualizado",
+        description: "Funcionário atualizado com sucesso!",
+      });
+      return { data, error: null };
+    } catch (error) {
+      toast({
+        title: "Erro ao atualizar funcionário",
+        description: "Não foi possível atualizar o funcionário.",
+        variant: "destructive",
+      });
+      console.error('Error updating employee:', error);
+      return { data: null, error };
+    }
+  };
+
+  const deleteEmployee = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('employees')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      setEmployees(prev => prev.filter(emp => emp.id !== id));
+      toast({
+        title: "Funcionário excluído",
+        description: "Funcionário excluído com sucesso!",
+      });
+      return { error: null };
+    } catch (error) {
+      toast({
+        title: "Erro ao excluir funcionário",
+        description: "Não foi possível excluir o funcionário.",
+        variant: "destructive",
+      });
+      console.error('Error deleting employee:', error);
+      return { error };
+    }
+  };
+
+  const getEmployee = async (id: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('employees')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      return { data, error: null };
+    } catch (error) {
+      console.error('Error fetching employee:', error);
+      return { data: null, error };
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
+  return {
+    employees,
+    loading,
+    createEmployee,
+    updateEmployee,
+    deleteEmployee,
+    getEmployee,
+    refetch: fetchEmployees,
+  };
+};
