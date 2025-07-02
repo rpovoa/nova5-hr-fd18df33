@@ -1,199 +1,151 @@
 
+import { useEffect } from "react";  
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { MetricCard } from "@/components/MetricCard";
-import { Eye, Edit, Trash2, Download } from "lucide-react";
-import { useEmployees } from "@/hooks/useEmployees";
-import { useClients } from "@/hooks/useClients";
-import { useDocuments } from "@/hooks/useDocuments";
-import { useNavigate } from "react-router-dom";
+import { useUserRole } from "@/hooks/useUserRole";
+import { Users, FileText, Clock, UserX } from "lucide-react";
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { employees, loading: employeesLoading } = useEmployees();
-  const { clients, loading: clientsLoading } = useClients();
-  const { documents, loading: documentsLoading } = useDocuments();
+  const { isAdmin, isCollaborator, employeeId, loading } = useUserRole();
 
-  // Get the first 4 employees for display
-  const displayEmployees = employees.slice(0, 4);
-  
-  // Get the first 4 documents for display
-  const displayDocuments = documents.slice(0, 4);
+  // Redirect collaborators to their profile
+  useEffect(() => {
+    if (!loading && isCollaborator && employeeId) {
+      console.log('Redirecting collaborator to profile:', employeeId);
+      navigate(`/colaboradores/${employeeId}`, { replace: true });
+    }
+  }, [isCollaborator, employeeId, loading, navigate]);
 
-  const timesheets = [
-    { name: "Fatura_Abril", month: "Abril", employee: "João Moura", time: "09:27 AM", status: "Aprovado" },
-    { name: "Contrato", month: "Abril", employee: "Filipa Macedo", time: "10:15 AM", status: "Por aprovar" },
-    { name: "Fatura Abril", month: "Abril", employee: "Julio Abreu", time: "10:24 AM", status: "Rejeitado" },
-    { name: "Fatura", month: "Abril", employee: "Ana David", time: "09:10 AM", status: "Aprovado" }
-  ];
+  // Show loading while checking role
+  if (loading) {
+    return (
+      <div className="flex-1 bg-gray-50">
+        <Header title="Carregando..." />
+        <div className="p-6">
+          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+            <p className="text-gray-500">Carregando dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-PT');
-  };
+  // If collaborator but no employee ID, show error
+  if (isCollaborator && !employeeId) {
+    return (
+      <div className="flex-1 bg-gray-50">
+        <Header title="Erro de Configuração" />
+        <div className="p-6">
+          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+            <p className="text-gray-500 mb-4">
+              Seu perfil de colaborador não foi encontrado. 
+              Entre em contato com o administrador.
+            </p>
+            <p className="text-sm text-gray-400">
+              User ID: {JSON.stringify({ userId: 'available' })}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-PT', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
+  // Admin dashboard
   return (
     <div className="flex-1 bg-gray-50">
-      <Header title="Olá Rodrigo 👋" subtitle="Bom dia" />
+      <Header title="Dashboard" subtitle="Visão geral da plataforma" />
       
       <div className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <MetricCard
-            title="Colaboradores ativos"
-            value={employeesLoading ? "..." : employees.length.toString()}
-            change="+2%"
-            changeType="increase"
-            subtitle="Update: July 14, 2023"
-          />
-          <MetricCard
-            title="Clientes ativos"
-            value={clientsLoading ? "..." : clients.length.toString()}
-            change="+5%"
-            changeType="increase"
-            subtitle="Update: July 24, 2023"
+            title="Total de Colaboradores"
+            value="12"
+            icon={Users}
+            trend="+2 este mês"
+            color="blue"
           />
           <MetricCard
             title="Documentos"
-            value={documentsLoading ? "..." : documents.length.toString()}
-            change="+1%"
-            changeType="increase"
-            subtitle="Update: July 13, 2023"
+            value="48"
+            icon={FileText}
+            trend="+8 este mês"
+            color="green"
+          />
+          <MetricCard
+            title="Timesheets Pendentes"
+            value="3"
+            icon={Clock}
+            trend="Para aprovar"
+            color="yellow"
+          />
+          <MetricCard
+            title="Ausências"
+            value="5"
+            icon={UserX}
+            trend="Este mês"
+            color="red"
           />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-lg border border-gray-200">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Colaboradores</h3>
-              <button 
-                onClick={() => navigate('/colaboradores')}
-                className="text-sm text-purple-600 hover:text-purple-700"
-              >
-                Ver todos
-              </button>
-            </div>
-            <div className="p-6">
-              {employeesLoading ? (
-                <div className="text-center text-gray-500">Carregando...</div>
-              ) : displayEmployees.length === 0 ? (
-                <div className="text-center text-gray-500">Nenhum colaborador encontrado</div>
-              ) : (
-                <div className="space-y-4">
-                  {displayEmployees.map((employee) => (
-                    <div key={employee.id} className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <img
-                          src={employee.avatar_url || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"}
-                          alt={employee.name}
-                          className="h-10 w-10 rounded-full"
-                        />
-                        <div>
-                          <p className="font-medium text-gray-900">{employee.name}</p>
-                          <p className="text-sm text-gray-500">{employee.role}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-900">{employee.client || 'N/A'}</p>
-                        <p className="text-sm text-gray-500">{formatDate(employee.created_at)}</p>
-                      </div>
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                        employee.contract_type === 'Contrato' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {employee.contract_type}
-                      </span>
-                    </div>
-                  ))}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold mb-4">Atividade Recente</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                  <p className="font-medium">Novo colaborador adicionado</p>
+                  <p className="text-sm text-gray-500">João Silva - Desenvolvedor</p>
                 </div>
-              )}
+                <span className="text-xs text-gray-400">2h atrás</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                  <p className="font-medium">Timesheet aprovado</p>
+                  <p className="text-sm text-gray-500">Maria Santos - Janeiro 2025</p>
+                </div>
+                <span className="text-xs text-gray-400">4h atrás</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div>
+                  <p className="font-medium">Documento enviado</p>
+                  <p className="text-sm text-gray-500">Contrato - Pedro Costa</p>
+                </div>
+                <span className="text-xs text-gray-400">1d atrás</span>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-6">
-            <div className="bg-white rounded-lg border border-gray-200">
-              <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Documentos</h3>
-                <button 
-                  onClick={() => navigate('/documentos')}
-                  className="text-sm text-purple-600 hover:text-purple-700"
-                >
-                  Ver todos
-                </button>
-              </div>
-              <div className="p-6">
-                {documentsLoading ? (
-                  <div className="text-center text-gray-500">Carregando...</div>
-                ) : displayDocuments.length === 0 ? (
-                  <div className="text-center text-gray-500">Nenhum documento encontrado</div>
-                ) : (
-                  <div className="space-y-3">
-                    {displayDocuments.map((doc) => (
-                      <div key={doc.id} className="flex items-center justify-between py-2">
-                        <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-purple-100 rounded">
-                            📄
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">{doc.name}</p>
-                            <p className="text-sm text-gray-500">{doc.type}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm text-gray-900">{doc.employee?.name || 'N/A'}</p>
-                          <p className="text-sm text-gray-500">{formatDateTime(doc.created_at)}</p>
-                        </div>
-                        <button className="p-1 text-gray-400 hover:text-gray-600">
-                          <Download className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200">
-              <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Timesheets</h3>
-                <button className="text-sm text-purple-600 hover:text-purple-700">Ver todos</button>
-              </div>
-              <div className="p-6">
-                <div className="space-y-3">
-                  {timesheets.map((timesheet, index) => (
-                    <div key={index} className="flex items-center justify-between py-2">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-blue-100 rounded">
-                          📊
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{timesheet.name}</p>
-                          <p className="text-sm text-gray-500">{timesheet.month}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-900">{timesheet.employee}</p>
-                        <p className="text-sm text-gray-500">{timesheet.time}</p>
-                      </div>
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                        timesheet.status === 'Aprovado' 
-                          ? 'bg-green-100 text-green-800' 
-                          : timesheet.status === 'Rejeitado'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {timesheet.status}
-                      </span>
-                    </div>
-                  ))}
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold mb-4">Próximas Tarefas</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 border rounded">
+                <div>
+                  <p className="font-medium">Aprovar timesheets</p>
+                  <p className="text-sm text-gray-500">3 pendentes</p>
                 </div>
+                <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">
+                  Urgente
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-3 border rounded">
+                <div>
+                  <p className="font-medium">Revisar documentos</p>
+                  <p className="text-sm text-gray-500">5 novos documentos</p>
+                </div>
+                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                  Normal
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-3 border rounded">
+                <div>
+                  <p className="font-medium">Reunião com equipe</p>
+                  <p className="text-sm text-gray-500">Amanhã às 14:00</p>
+                </div>
+                <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
+                  Agendado
+                </span>
               </div>
             </div>
           </div>

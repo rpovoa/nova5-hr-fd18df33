@@ -30,12 +30,14 @@ export const useUserRole = () => {
 
         if (error) {
           console.error('Error fetching user role:', error);
+          console.log('User not found in user_roles table. User ID:', user.id);
           setRole(null);
           setEmployeeId(null);
         } else {
           console.log('User role data:', data);
           setRole(data.role);
           setEmployeeId(data.employee_id);
+          console.log('Employee ID found:', data.employee_id);
         }
       } catch (error) {
         console.error('Error fetching user role:', error);
