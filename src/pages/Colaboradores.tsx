@@ -110,16 +110,24 @@ const Colaboradores = () => {
                         <div className="flex items-center space-x-2">
                           <Link 
                             to={`/colaboradores/${employee.id}`}
-                            className="text-gray-400 hover:text-gray-600"
+                            className="text-gray-400 hover:text-blue-600 transition-colors"
+                            title="Visualizar"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
-                          <button className="text-gray-400 hover:text-gray-600">
+                          <Link 
+                            to={`/colaboradores/${employee.id}/edit`}
+                            className="text-gray-400 hover:text-green-600 transition-colors"
+                            title="Editar"
+                          >
                             <Edit className="h-4 w-4" />
-                          </button>
+                          </Link>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <button className="text-gray-400 hover:text-red-600">
+                              <button 
+                                className="text-gray-400 hover:text-red-600 transition-colors"
+                                title="Excluir"
+                              >
                                 <Trash2 className="h-4 w-4" />
                               </button>
                             </AlertDialogTrigger>
