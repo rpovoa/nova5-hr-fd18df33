@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,12 +29,28 @@ interface DocumentFormProps {
 
 export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: DocumentFormProps) => {
   const [formData, setFormData] = useState({
-    name: document?.name || "",
-    type: document?.type || "",
-    employee_id: document?.employee_id || "",
+    name: "",
+    type: "",
+    employee_id: "",
   });
   const [loading, setLoading] = useState(false);
   const { employees } = useEmployees();
+
+  useEffect(() => {
+    if (document) {
+      setFormData({
+        name: document.name || "",
+        type: document.type || "",
+        employee_id: document.employee_id || "",
+      });
+    } else {
+      setFormData({
+        name: "",
+        type: "",
+        employee_id: "",
+      });
+    }
+  }, [document, isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +119,7 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
                 <SelectValue placeholder="Selecione um colaborador" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhum colaborador</SelectItem>
+                <SelectItem value="none">Nenhum colaborador</SelectItem>
                 {employees.map((employee) => (
                   <SelectItem key={employee.id} value={employee.id}>
                     {employee.name}

@@ -51,9 +51,15 @@ export const useDocuments = () => {
 
   const createDocument = async (documentData: Omit<Document, 'id' | 'created_at' | 'updated_at'>) => {
     try {
+      // Handle "none" value for employee_id
+      const processedData = {
+        ...documentData,
+        employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
+      };
+
       const { data, error } = await supabase
         .from('documents')
-        .insert([documentData])
+        .insert([processedData])
         .select()
         .single();
 
@@ -79,9 +85,15 @@ export const useDocuments = () => {
 
   const updateDocument = async (id: string, documentData: Partial<Document>) => {
     try {
+      // Handle "none" value for employee_id
+      const processedData = {
+        ...documentData,
+        employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
+      };
+
       const { error } = await supabase
         .from('documents')
-        .update(documentData)
+        .update(processedData)
         .eq('id', id);
 
       if (error) throw error;
