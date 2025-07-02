@@ -2,46 +2,17 @@
 import { Header } from "@/components/Header";
 import { MetricCard } from "@/components/MetricCard";
 import { Eye, Edit, Trash2, Download } from "lucide-react";
+import { useEmployees } from "@/hooks/useEmployees";
+import { useClients } from "@/hooks/useClients";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
-  const employees = [
-    {
-      id: 1,
-      name: "Filipa Macedo",
-      role: "Outsystems Developer",
-      project: "Fidelidade",
-      createdAt: "12.05.2023",
-      status: "Contrato",
-      avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b29c?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-    },
-    {
-      id: 2,
-      name: "Ana Ferreira",
-      role: ".NET Developer",
-      project: "Fidelidade",
-      createdAt: "12.05.2023",
-      status: "Empresa",
-      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-    },
-    {
-      id: 3,
-      name: "Lucas Araujo",
-      role: "Outsystems Developer",
-      project: "Fidelidade",
-      createdAt: "10.08.2023",
-      status: "Empresa",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-    },
-    {
-      id: 4,
-      name: "Jessica Dinis",
-      role: "Project Manager",
-      project: "Ageas",
-      createdAt: "10.10.2020",
-      status: "Contrato",
-      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-    }
-  ];
+  const navigate = useNavigate();
+  const { employees, loading: employeesLoading } = useEmployees();
+  const { clients, loading: clientsLoading } = useClients();
+
+  // Get the first 4 employees for display
+  const displayEmployees = employees.slice(0, 4);
 
   const documents = [
     { name: "Fatura_Abril", type: "Fatura", employee: "João Moura", time: "09:27 AM" },
@@ -57,6 +28,10 @@ const Dashboard = () => {
     { name: "Fatura", month: "Abril", employee: "Ana David", time: "09:10 AM", status: "Aprovado" }
   ];
 
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('pt-PT');
+  };
+
   return (
     <div className="flex-1 bg-gray-50">
       <Header title="Olá Rodrigo 👋" subtitle="Bom dia" />
@@ -65,14 +40,14 @@ const Dashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <MetricCard
             title="Colaboradores ativos"
-            value="560"
+            value={employeesLoading ? "..." : employees.length.toString()}
             change="+2%"
             changeType="increase"
             subtitle="Update: July 14, 2023"
           />
           <MetricCard
             title="Clientes ativos"
-            value="1050"
+            value={clientsLoading ? "..." : clients.length.toString()}
             change="+5%"
             changeType="increase"
             subtitle="Update: July 24, 2023"
@@ -90,37 +65,48 @@ const Dashboard = () => {
           <div className="bg-white rounded-lg border border-gray-200">
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">Colaboradores</h3>
-              <button className="text-sm text-purple-600 hover:text-purple-700">Ver todos</button>
+              <button 
+                onClick={() => navigate('/colaboradores')}
+                className="text-sm text-purple-600 hover:text-purple-700"
+              >
+                Ver todos
+              </button>
             </div>
             <div className="p-6">
-              <div className="space-y-4">
-                {employees.map((employee) => (
-                  <div key={employee.id} className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <img
-                        src={employee.avatar}
-                        alt={employee.name}
-                        className="h-10 w-10 rounded-full"
-                      />
-                      <div>
-                        <p className="font-medium text-gray-900">{employee.name}</p>
-                        <p className="text-sm text-gray-500">{employee.role}</p>
+              {employeesLoading ? (
+                <div className="text-center text-gray-500">Carregando...</div>
+              ) : displayEmployees.length === 0 ? (
+                <div className="text-center text-gray-500">Nenhum colaborador encontrado</div>
+              ) : (
+                <div className="space-y-4">
+                  {displayEmployees.map((employee) => (
+                    <div key={employee.id} className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <img
+                          src={employee.avatar_url || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"}
+                          alt={employee.name}
+                          className="h-10 w-10 rounded-full"
+                        />
+                        <div>
+                          <p className="font-medium text-gray-900">{employee.name}</p>
+                          <p className="text-sm text-gray-500">{employee.role}</p>
+                        </div>
                       </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-900">{employee.client || 'N/A'}</p>
+                        <p className="text-sm text-gray-500">{formatDate(employee.created_at)}</p>
+                      </div>
+                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                        employee.contract_type === 'Contrato' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {employee.contract_type}
+                      </span>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm text-gray-900">{employee.project}</p>
-                      <p className="text-sm text-gray-500">{employee.createdAt}</p>
-                    </div>
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                      employee.status === 'Contrato' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {employee.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
