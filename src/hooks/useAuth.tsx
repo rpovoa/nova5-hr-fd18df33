@@ -42,7 +42,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     console.log('Attempting sign in for:', email);
-    console.log('Supabase URL:', supabase.supabaseUrl);
     
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
