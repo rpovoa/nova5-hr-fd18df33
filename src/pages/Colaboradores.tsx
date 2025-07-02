@@ -1,13 +1,16 @@
+
 import { Header } from "@/components/Header";
 import { Plus, Filter, Eye, Edit, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEmployees } from "@/hooks/useEmployees";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const Colaboradores = () => {
   const navigate = useNavigate();
   const { employees, loading, deleteEmployee } = useEmployees();
+  const { isAdmin } = useUserRole();
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
@@ -21,7 +24,10 @@ const Colaboradores = () => {
 
   return (
     <div className="flex-1 bg-gray-50">
-      <Header title="Colaboradores" subtitle="Todas as informações" />
+      <Header 
+        title={isAdmin ? "Colaboradores" : "Meu Perfil"} 
+        subtitle={isAdmin ? "Todas as informações" : "Informações pessoais"}
+      />
       
       <div className="p-6">
         <div className="bg-white rounded-lg border border-gray-200">
@@ -36,17 +42,21 @@ const Colaboradores = () => {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <button className="flex items-center px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
-                <Filter className="mr-2 h-4 w-4" />
-                Filtros
-              </button>
-              <button 
-                onClick={() => navigate('/colaboradores/new')}
-                className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add novo colaborador
-              </button>
+              {isAdmin && (
+                <>
+                  <button className="flex items-center px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <Filter className="mr-2 h-4 w-4" />
+                    Filtros
+                  </button>
+                  <button 
+                    onClick={() => navigate('/colaboradores/new')}
+                    className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add novo colaborador
+                  </button>
+                </>
+              )}
             </div>
           </div>
           
@@ -122,30 +132,32 @@ const Colaboradores = () => {
                           >
                             <Edit className="h-4 w-4" />
                           </Link>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <button 
-                                className="text-gray-400 hover:text-red-600 transition-colors"
-                                title="Excluir"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Tem certeza de que deseja excluir o funcionário {employee.name}? Esta ação não pode ser desfeita.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(employee.id)}>
-                                  Excluir
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                          {isAdmin && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <button 
+                                  className="text-gray-400 hover:text-red-600 transition-colors"
+                                  title="Excluir"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Tem certeza de que deseja excluir o funcionário {employee.name}? Esta ação não pode ser desfeita.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDelete(employee.id)}>
+                                    Excluir
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
                         </div>
                       </td>
                     </tr>

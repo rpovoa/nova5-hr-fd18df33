@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useUserRole } from '@/hooks/useUserRole';
 
 export interface Employee {
   id: string;
@@ -58,6 +59,7 @@ export const useEmployees = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { isAdmin, employeeId } = useUserRole();
 
   const transformEmployee = (dbEmployee: EmployeeFromDB): Employee => ({
     ...dbEmployee,
@@ -82,10 +84,14 @@ export const useEmployees = () => {
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
-        .from('employees')
-        .select('*')
-        .order('created_at', { ascending: false });
+      let query = supabase.from('employees').select('*');
+      
+      // If not admin, only fetch own employee record
+      if (!isAdmin && employeeId) {
+        query = query.eq('id', employeeId);
+      }
+      
+      const { data, error } = await query.order('created_at', { ascending: false });
 
       if (error) throw error;
       setEmployees((data || []).map(transformEmployee));
@@ -102,6 +108,16 @@ export const useEmployees = () => {
   };
 
   const createEmployee = async (employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>) => {
+    // Only admins can create employees
+    if (!isAdmin) {
+      toast({
+        title: "Acesso negado",
+        description: "Apenas administradores podem criar funcionários.",
+        variant: "destructive",
+      });
+      return { data: null, error: new Error('Access denied') };
+    }
+
     try {
       const { data, error } = await supabase
         .from('employees')
@@ -129,6 +145,16 @@ export const useEmployees = () => {
   };
 
   const updateEmployee = async (id: string, employeeData: Partial<Omit<Employee, 'id' | 'created_at' | 'updated_at'>>) => {
+    // Check permissions: admin can update all, collaborator can only update their own
+    if (!isAdmin && (!employeeId || id !== employeeId)) {
+      toast({
+        title: "Acesso negado",
+        description: "Você só pode editar seu próprio perfil.",
+        variant: "destructive",
+      });
+      return { data: null, error: new Error('Access denied') };
+    }
+
     try {
       const { data, error } = await supabase
         .from('employees')
@@ -157,6 +183,16 @@ export const useEmployees = () => {
   };
 
   const deleteEmployee = async (id: string) => {
+    // Only admins can delete employees
+    if (!isAdmin) {
+      toast({
+        title: "Acesso negado",
+        description: "Apenas administradores podem excluir funcionários.",
+        variant: "destructive",
+      });
+      return { error: new Error('Access denied') };
+    }
+
     try {
       const { error } = await supabase
         .from('employees')
@@ -199,8 +235,10 @@ export const useEmployees = () => {
   };
 
   useEffect(() => {
-    fetchEmployees();
-  }, []);
+    if (isAdmin !== null && (isAdmin || employeeId)) {
+      fetchEmployees();
+    }
+  }, [isAdmin, employeeId]);
 
   return {
     employees,

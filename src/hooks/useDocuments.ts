@@ -1,7 +1,7 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useUserRole } from '@/hooks/useUserRole';
 
 export interface Document {
   id: string;
@@ -22,17 +22,24 @@ export const useDocuments = () => {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { isAdmin, employeeId } = useUserRole();
 
   const fetchDocuments = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      let query = supabase
         .from('documents')
         .select(`
           *,
           employee:employees(name)
-        `)
-        .order('created_at', { ascending: false });
+        `);
+      
+      // If not admin, only fetch own documents
+      if (!isAdmin && employeeId) {
+        query = query.eq('employee_id', employeeId);
+      }
+      
+      const { data, error } = await query.order('created_at', { ascending: false });
 
       if (error) throw error;
       
@@ -52,10 +59,15 @@ export const useDocuments = () => {
   const createDocument = async (documentData: Omit<Document, 'id' | 'created_at' | 'updated_at'>) => {
     try {
       // Handle "none" value for employee_id
-      const processedData = {
+      let processedData = {
         ...documentData,
         employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
       };
+
+      // If collaborator, force employee_id to their own id
+      if (!isAdmin && employeeId) {
+        processedData.employee_id = employeeId;
+      }
 
       const { data, error } = await supabase
         .from('documents')
@@ -86,10 +98,15 @@ export const useDocuments = () => {
   const updateDocument = async (id: string, documentData: Partial<Document>) => {
     try {
       // Handle "none" value for employee_id
-      const processedData = {
+      let processedData = {
         ...documentData,
         employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
       };
+
+      // If collaborator, ensure they can only update their own documents
+      if (!isAdmin && employeeId) {
+        processedData.employee_id = employeeId;
+      }
 
       const { error } = await supabase
         .from('documents')
@@ -142,8 +159,10 @@ export const useDocuments = () => {
   };
 
   useEffect(() => {
-    fetchDocuments();
-  }, []);
+    if (isAdmin !== null && (isAdmin || employeeId)) {
+      fetchDocuments();
+    }
+  }, [isAdmin, employeeId]);
 
   return {
     documents,

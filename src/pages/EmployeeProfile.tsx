@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Edit, Trash2, FileText, Clock, Calendar } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
+import { useUserRole } from "@/hooks/useUserRole";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const EmployeeProfile = () => {
@@ -15,8 +16,13 @@ const EmployeeProfile = () => {
   const navigate = useNavigate();
   const { getEmployee, deleteEmployee } = useEmployees();
   const { documents, loading: documentsLoading } = useDocuments();
+  const { isAdmin, employeeId } = useUserRole();
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // Check if current user can edit this employee
+  const canEdit = isAdmin || (employeeId && id === employeeId);
+  const canDelete = isAdmin;
 
   // Filter documents for this employee
   const employeeDocuments = documents.filter(doc => doc.employee_id === id);
@@ -135,43 +141,47 @@ const EmployeeProfile = () => {
         <div className="mb-6 flex items-center justify-between">
           <Button
             variant="ghost"
-            onClick={() => navigate("/colaboradores")}
+            onClick={() => navigate(isAdmin ? "/colaboradores" : "/")}
             className="flex items-center"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Voltar para Colaboradores
+            {isAdmin ? "Voltar para Colaboradores" : "Voltar ao Dashboard"}
           </Button>
           
           <div className="flex space-x-2">
-            <Button
-              variant="outline"
-              onClick={() => navigate(`/colaboradores/${id}/edit`)}
-            >
-              <Edit className="mr-2 h-4 w-4" />
-              Editar
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive">
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Excluir
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Tem certeza de que deseja excluir o colaborador {employee.name}? Esta ação não pode ser desfeita.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete}>
+            {canEdit && (
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/colaboradores/${id}/edit`)}
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                Editar
+              </Button>
+            )}
+            {canDelete && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive">
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Excluir
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Tem certeza de que deseja excluir o colaborador {employee.name}? Esta ação não pode ser desfeita.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>
+                      Excluir
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
 
