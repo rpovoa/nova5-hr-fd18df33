@@ -1,127 +1,235 @@
 
+import { useState } from "react";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
+import { TimesheetForm } from "@/components/TimesheetForm";
+import { useTimesheets } from "@/hooks/useTimesheets";
+import { useUserRole } from "@/hooks/useUserRole";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 const TimeSheet = () => {
-  const timesheets = [
-    {
-      name: "Fatura_Abril",
-      month: "Abril",
-      employee: "João Moura",
-      createdAt: "09:27 AM",
-      status: "Aprovado"
-    },
-    {
-      name: "Contrato",
-      month: "Abril",
-      employee: "Filipa Macedo",
-      createdAt: "10:15 AM",
-      status: "Por aprovar"
-    },
-    {
-      name: "Fatura Abril",
-      month: "Abril",
-      employee: "Julio Abreu",
-      createdAt: "10:24 AM",
-      status: "Rejeitado"
-    },
-    {
-      name: "Fatura",
-      month: "Abril",
-      employee: "Ana David",
-      createdAt: "09:10 AM",
-      status: "Aprovado"
-    },
-    {
-      name: "Fatura P&N",
-      month: "Fevereiro",
-      employee: "Jessica Dinis",
-      createdAt: "09:15 AM",
-      status: "Aprovado"
-    },
-    {
-      name: "Fatura-Fid",
-      month: "Fevereiro",
-      employee: "Lucas Araujo",
-      createdAt: "09:29 AM",
-      status: "Por aprovar"
-    },
-    {
-      name: "Fatura Rod",
-      month: "Fevereiro",
-      employee: "Rodolfo Leal",
-      createdAt: "11:30 AM",
-      status: "Aprovado"
-    }
-  ];
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTimesheet, setEditingTimesheet] = useState(null);
+  const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
+  
+  const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
+  const { isAdmin } = useUserRole();
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Aprovado':
+      case 'approved':
         return 'bg-green-100 text-green-800';
-      case 'Rejeitado':
+      case 'rejected':
         return 'bg-red-100 text-red-800';
-      case 'Por aprovar':
+      case 'submitted':
         return 'bg-yellow-100 text-yellow-800';
+      case 'draft':
+        return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
   };
 
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'Aprovado';
+      case 'rejected':
+        return 'Rejeitado';
+      case 'submitted':
+        return 'Para Aprovação';
+      case 'draft':
+        return 'Rascunho';
+      default:
+        return status;
+    }
+  };
+
+  const getPeriodTypeLabel = (type: string) => {
+    switch (type) {
+      case 'day':
+        return 'Diário';
+      case 'week':
+        return 'Semanal';
+      case 'month':
+        return 'Mensal';
+      default:
+        return type;
+    }
+  };
+
+  const handleCreateTimesheet = () => {
+    setEditingTimesheet(null);
+    setFormMode('create');
+    setIsFormOpen(true);
+  };
+
+  const handleEditTimesheet = (timesheet: any) => {
+    setEditingTimesheet(timesheet);
+    setFormMode('edit');
+    setIsFormOpen(true);
+  };
+
+  const handleFormSubmit = async (data: any) => {
+    if (formMode === 'create') {
+      await createTimesheet(data);
+    } else if (editingTimesheet) {
+      await updateTimesheet(editingTimesheet.id, data);
+    }
+  };
+
+  const canEditTimesheet = (timesheet: any) => {
+    if (isAdmin) return true;
+    return timesheet.status === 'draft' || timesheet.status === 'rejected';
+  };
+
   return (
-    <div className="flex-1 bg-gray-50">
+    <div className="flex-1 bg-background">
       <Header title="Timesheets" />
       
       <div className="p-6">
-        <div className="bg-white rounded-lg border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-card rounded-lg border">
+          <div className="p-6 border-b">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900">Todos os Timesheets</h3>
+              <h3 className="text-lg font-semibold">Timesheets</h3>
+              <Button onClick={handleCreateTimesheet}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nova Timesheet
+              </Button>
             </div>
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mês</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Colaborador</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Criação</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {timesheets.map((timesheet, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="p-2 bg-blue-100 rounded mr-3">
-                          📊
-                        </div>
-                        <span className="font-medium text-gray-900">{timesheet.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {timesheet.month}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {timesheet.employee}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {timesheet.createdAt}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(timesheet.status)}`}>
-                        {timesheet.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mês</TableHead>
+                  <TableHead>Tipo</TableHead>
+                  {isAdmin && <TableHead>Colaborador</TableHead>}
+                  <TableHead>Total Horas</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Data Criação</TableHead>
+                  <TableHead className="w-[50px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={isAdmin ? 7 : 6} className="text-center py-8">
+                      Carregando timesheets...
+                    </TableCell>
+                  </TableRow>
+                ) : timesheets.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={isAdmin ? 7 : 6} className="text-center py-8">
+                      Nenhuma timesheet encontrada
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  timesheets.map((timesheet) => (
+                    <TableRow key={timesheet.id}>
+                      <TableCell>
+                        {format(new Date(timesheet.month), 'MMMM yyyy', { locale: ptBR })}
+                      </TableCell>
+                      <TableCell>
+                        {getPeriodTypeLabel(timesheet.period_type)}
+                      </TableCell>
+                      {isAdmin && (
+                        <TableCell>
+                          {timesheet.employee?.name || 'N/A'}
+                        </TableCell>
+                      )}
+                      <TableCell>
+                        {timesheet.total_hours}h
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getStatusColor(timesheet.status)}>
+                          {getStatusLabel(timesheet.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {format(new Date(timesheet.created_at), 'dd/MM/yyyy HH:mm')}
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canEditTimesheet(timesheet) && (
+                              <DropdownMenuItem onClick={() => handleEditTimesheet(timesheet)}>
+                                <Edit className="w-4 h-4 mr-2" />
+                                Editar
+                              </DropdownMenuItem>
+                            )}
+                            
+                            {timesheet.status === 'draft' && !isAdmin && (
+                              <DropdownMenuItem onClick={() => submitTimesheet(timesheet.id)}>
+                                <Check className="w-4 h-4 mr-2" />
+                                Enviar para Aprovação
+                              </DropdownMenuItem>
+                            )}
+                            
+                            {isAdmin && timesheet.status === 'submitted' && (
+                              <>
+                                <DropdownMenuItem onClick={() => approveTimesheet(timesheet.id)}>
+                                  <Check className="w-4 h-4 mr-2" />
+                                  Aprovar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => rejectTimesheet(timesheet.id)}>
+                                  <X className="w-4 h-4 mr-2" />
+                                  Rejeitar
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            
+                            {isAdmin && (
+                              <DropdownMenuItem 
+                                onClick={() => deleteTimesheet(timesheet.id)}
+                                className="text-destructive"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Deletar
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           </div>
         </div>
       </div>
+
+      <TimesheetForm
+        open={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSubmit={handleFormSubmit}
+        timesheet={editingTimesheet}
+        mode={formMode}
+      />
     </div>
   );
 };

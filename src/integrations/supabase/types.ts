@@ -187,6 +187,45 @@ export type Database = {
         }
         Relationships: []
       }
+      timesheets: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          month: string
+          notes: string | null
+          period_type: Database["public"]["Enums"]["timesheet_period"]
+          status: Database["public"]["Enums"]["timesheet_status"]
+          timesheet_data: Json
+          total_hours: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          month: string
+          notes?: string | null
+          period_type?: Database["public"]["Enums"]["timesheet_period"]
+          status?: Database["public"]["Enums"]["timesheet_status"]
+          timesheet_data?: Json
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          month?: string
+          notes?: string | null
+          period_type?: Database["public"]["Enums"]["timesheet_period"]
+          status?: Database["public"]["Enums"]["timesheet_status"]
+          timesheet_data?: Json
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -245,6 +284,8 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "collaborator"
+      timesheet_period: "day" | "week" | "month"
+      timesheet_status: "draft" | "submitted" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -373,6 +414,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "collaborator"],
+      timesheet_period: ["day", "week", "month"],
+      timesheet_status: ["draft", "submitted", "approved", "rejected"],
     },
   },
 } as const
