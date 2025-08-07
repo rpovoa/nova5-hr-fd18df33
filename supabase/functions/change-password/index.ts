@@ -100,6 +100,20 @@ const handler = async (req: Request): Promise<Response> => {
       throw updateError;
     }
 
+    // Update employee registration status to confirmed
+    const { error: employeeUpdateError } = await supabaseAdmin
+      .from('employees')
+      .update({ 
+        registration_status: 'confirmado',
+        temporary_password: null // Clear temporary password
+      })
+      .eq('email', user.email);
+
+    if (employeeUpdateError) {
+      console.error('Error updating employee status:', employeeUpdateError);
+      // Don't throw error here to avoid blocking password change
+    }
+
     console.log('Password updated successfully for user:', user.id);
 
     return new Response(

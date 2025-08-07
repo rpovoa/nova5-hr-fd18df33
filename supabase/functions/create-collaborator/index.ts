@@ -113,7 +113,9 @@ const handler = async (req: Request): Promise<Response> => {
       zip_code: requestData.zip_code,
       start_date: requestData.start_date,
       rate: requestData.rate,
-      avatar_url: ''
+      avatar_url: '',
+      registration_status: 'não confirmado',
+      temporary_password: temporaryPassword
     };
 
     const { data: employee, error: employeeError } = await supabaseAdmin

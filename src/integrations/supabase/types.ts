@@ -121,11 +121,13 @@ export type Database = {
           name: string
           nationality: string | null
           rate: number | null
+          registration_status: string | null
           role: string
           start_date: string | null
           street: string | null
           street_number: string | null
           surname: string | null
+          temporary_password: string | null
           updated_at: string
           zip_code: string | null
         }
@@ -146,11 +148,13 @@ export type Database = {
           name: string
           nationality?: string | null
           rate?: number | null
+          registration_status?: string | null
           role: string
           start_date?: string | null
           street?: string | null
           street_number?: string | null
           surname?: string | null
+          temporary_password?: string | null
           updated_at?: string
           zip_code?: string | null
         }
@@ -171,11 +175,13 @@ export type Database = {
           name?: string
           nationality?: string | null
           rate?: number | null
+          registration_status?: string | null
           role?: string
           start_date?: string | null
           street?: string | null
           street_number?: string | null
           surname?: string | null
+          temporary_password?: string | null
           updated_at?: string
           zip_code?: string | null
         }
