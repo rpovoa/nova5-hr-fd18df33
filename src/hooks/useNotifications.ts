@@ -27,22 +27,24 @@ export const useNotifications = () => {
     try {
       setLoading(true);
       
-      // Use raw SQL query to fetch notifications since the table might not be in TypeScript types yet
-      const { data, error } = await supabase
-        .rpc('get_user_notifications')
-        .catch(async () => {
-          // Fallback: try direct query if RPC doesn't exist
-          return await supabase
-            .from('documents') // Using documents as fallback to avoid TypeScript errors
-            .select('*')
-            .limit(0); // Return empty array for now
-        });
+      // Try to fetch notifications directly from the table
+      try {
+        const { data, error } = await supabase
+          .from('notifications')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      
-      // For now, return empty notifications until the types are properly generated
-      setNotifications([]);
-      setUnreadCount(0);
+        if (error) throw error;
+        
+        setNotifications(data || []);
+        const unread = data?.filter(n => !n.read).length || 0;
+        setUnreadCount(unread);
+      } catch (notificationError) {
+        console.log('Notifications table not accessible yet, using fallback');
+        // Fallback: return empty notifications until the types are properly generated
+        setNotifications([]);
+        setUnreadCount(0);
+      }
     } catch (error) {
       console.error('Error fetching notifications:', error);
       toast({
@@ -59,11 +61,21 @@ export const useNotifications = () => {
 
   const markAsRead = async (id: string) => {
     try {
-      // For now, just update local state until types are properly generated
-      setNotifications(prev => 
-        prev.map(n => n.id === id ? { ...n, read: true } : n)
-      );
-      setUnreadCount(prev => Math.max(0, prev - 1));
+      // Try to update notification as read
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('id', id);
+
+      if (!error) {
+        // Update local state
+        setNotifications(prev => 
+          prev.map(n => n.id === id ? { ...n, read: true } : n)
+        );
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      } else {
+        console.log('Error marking notification as read:', error);
+      }
     } catch (error) {
       console.error('Error marking notification as read:', error);
     }
@@ -77,14 +89,21 @@ export const useNotifications = () => {
     relatedDocumentId?: string
   ) => {
     try {
-      // For now, just log the notification creation until types are properly generated
-      console.log('Creating notification:', {
-        recipientUserId,
+      const notificationData = {
+        recipient_user_id: recipientUserId,
         title,
         message,
         type,
-        relatedDocumentId
-      });
+        related_document_id: relatedDocumentId || null
+      };
+
+      const { error } = await supabase
+        .from('notifications')
+        .insert([notificationData]);
+
+      if (error) {
+        console.log('Error creating notification:', error);
+      }
     } catch (error) {
       console.error('Error creating notification:', error);
     }

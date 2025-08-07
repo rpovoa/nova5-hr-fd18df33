@@ -125,18 +125,22 @@ export const useDocuments = () => {
 
           const employeeName = employee?.name || 'Colaborador';
 
-          // Create notifications for all admins using raw SQL to avoid TypeScript issues
-          for (const adminRole of adminRoles) {
-            await supabase.rpc('create_notification', {
-              recipient_id: adminRole.user_id,
-              notification_title: 'Novo documento enviado',
-              notification_message: `${employeeName} enviou um novo documento: ${documentData.name}`,
-              notification_type: 'document_upload',
-              document_id: docData.id
-            }).catch(() => {
-              // Fallback: try direct insert if RPC doesn't exist
-              console.log('Creating notification for:', adminRole.user_id);
-            });
+          // Create notifications for all admins by direct insert
+          const notifications = adminRoles.map(adminRole => ({
+            recipient_user_id: adminRole.user_id,
+            title: 'Novo documento enviado',
+            message: `${employeeName} enviou um novo documento: ${documentData.name}`,
+            type: 'document_upload',
+            related_document_id: docData.id
+          }));
+
+          // Try to insert notifications directly
+          try {
+            await supabase
+              .from('notifications')
+              .insert(notifications);
+          } catch (notificationError) {
+            console.log('Error creating notifications:', notificationError);
           }
         }
       }
