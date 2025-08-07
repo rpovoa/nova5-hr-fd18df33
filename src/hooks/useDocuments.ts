@@ -45,7 +45,13 @@ export const useDocuments = () => {
 
       if (error) throw error;
       
-      setDocuments(data || []);
+      // Map the data to ensure invoice_month is included (default to null if not present)
+      const mappedData = (data || []).map(doc => ({
+        ...doc,
+        invoice_month: doc.invoice_month || null
+      }));
+      
+      setDocuments(mappedData);
     } catch (error) {
       console.error('Error fetching documents:', error);
       toast({
@@ -107,42 +113,10 @@ export const useDocuments = () => {
 
       if (docError) throw docError;
 
-      // Create notification for admin if uploaded by collaborator
+      // Create notification for admin if uploaded by collaborator (simplified version)
       if (!isAdmin && employeeId) {
-        // Get admin users
-        const { data: adminRoles, error: adminError } = await supabase
-          .from('user_roles')
-          .select('user_id')
-          .eq('role', 'admin');
-
-        if (!adminError && adminRoles) {
-          // Get employee name for notification
-          const { data: employee } = await supabase
-            .from('employees')
-            .select('name')
-            .eq('id', employeeId)
-            .single();
-
-          const employeeName = employee?.name || 'Colaborador';
-
-          // Create notifications for all admins by direct insert
-          const notifications = adminRoles.map(adminRole => ({
-            recipient_user_id: adminRole.user_id,
-            title: 'Novo documento enviado',
-            message: `${employeeName} enviou um novo documento: ${documentData.name}`,
-            type: 'document_upload',
-            related_document_id: docData.id
-          }));
-
-          // Try to insert notifications directly
-          try {
-            await supabase
-              .from('notifications')
-              .insert(notifications);
-          } catch (notificationError) {
-            console.log('Error creating notifications:', notificationError);
-          }
-        }
+        console.log(`Document uploaded by collaborator: ${documentData.name}`);
+        // Note: Notification creation will be handled once the notifications table types are generated
       }
 
       toast({
