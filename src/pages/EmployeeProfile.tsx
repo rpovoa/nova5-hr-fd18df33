@@ -9,6 +9,7 @@ import { ArrowLeft, Edit, Trash2, FileText, Clock, Calendar } from "lucide-react
 import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useTimesheets } from "@/hooks/useTimesheets";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const EmployeeProfile = () => {
@@ -17,6 +18,7 @@ const EmployeeProfile = () => {
   const { getEmployee, deleteEmployee } = useEmployees();
   const { documents, loading: documentsLoading } = useDocuments();
   const { isAdmin, employeeId } = useUserRole();
+  const { timesheets: allTimesheets, loading: timesheetsLoading } = useTimesheets();
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -38,26 +40,9 @@ const EmployeeProfile = () => {
   const canEdit = isAdmin || (employeeId && id === employeeId);
   const canDelete = isAdmin;
 
-  // Filter documents for this employee
+  // Filter documents and timesheets for this employee
   const employeeDocuments = documents.filter(doc => doc.employee_id === id);
-
-  // Mock data for timesheets and absences (replace with real data when implemented)
-  const timesheets = [
-    {
-      id: "1",
-      name: "Timesheet Janeiro 2025",
-      month: "Janeiro",
-      status: "Aprovado",
-      createdAt: "2025-01-15"
-    },
-    {
-      id: "2", 
-      name: "Timesheet Dezembro 2024",
-      month: "Dezembro",
-      status: "Por aprovar",
-      createdAt: "2024-12-30"
-    }
-  ];
+  const employeeTimesheets = allTimesheets.filter(timesheet => timesheet.employee_id === id);
 
   const absences = [
     {
@@ -104,14 +89,31 @@ const EmployeeProfile = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Aprovado':
+      case 'approved':
         return 'bg-green-100 text-green-800';
-      case 'Rejeitado':
+      case 'rejected':
         return 'bg-red-100 text-red-800';
-      case 'Por aprovar':
+      case 'submitted':
         return 'bg-yellow-100 text-yellow-800';
+      case 'draft':
+        return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'Aprovado';
+      case 'rejected':
+        return 'Rejeitado';
+      case 'submitted':
+        return 'Por aprovar';
+      case 'draft':
+        return 'Rascunho';
+      default:
+        return status;
     }
   };
 
@@ -302,31 +304,35 @@ const EmployeeProfile = () => {
           <CardHeader>
             <CardTitle className="flex items-center">
               <Clock className="mr-2 h-5 w-5" />
-              Timesheets ({timesheets.length})
+              Timesheets ({employeeTimesheets.length})
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {timesheets.length === 0 ? (
+            {timesheetsLoading ? (
+              <p className="text-gray-500">Carregando timesheets...</p>
+            ) : employeeTimesheets.length === 0 ? (
               <p className="text-gray-500">Nenhum timesheet encontrado</p>
             ) : (
               <div className="space-y-3">
-                {timesheets.map((timesheet) => (
+                {employeeTimesheets.map((timesheet) => (
                   <div key={timesheet.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center">
                       <div className="p-2 bg-green-100 rounded mr-3">
                         <Clock className="h-4 w-4 text-green-600" />
                       </div>
                       <div>
-                        <p className="font-medium">{timesheet.name}</p>
-                        <p className="text-sm text-gray-500">{timesheet.month}</p>
+                        <p className="font-medium">Timesheet {timesheet.month}</p>
+                        <p className="text-sm text-gray-500">
+                          {timesheet.total_hours}h • {timesheet.period_type}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3">
                       <Badge className={getStatusColor(timesheet.status)}>
-                        {timesheet.status}
+                        {getStatusLabel(timesheet.status)}
                       </Badge>
                       <span className="text-sm text-gray-500">
-                        {formatDate(timesheet.createdAt)}
+                        {formatDate(timesheet.created_at)}
                       </span>
                     </div>
                   </div>
