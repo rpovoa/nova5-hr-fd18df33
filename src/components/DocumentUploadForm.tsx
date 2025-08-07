@@ -200,7 +200,7 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
                   <SelectValue placeholder="Selecione um colaborador" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhum colaborador</SelectItem>
+                  <SelectItem value="none">Nenhum colaborador</SelectItem>
                   {employees.map((employee) => (
                     <SelectItem key={employee.id} value={employee.id}>
                       {employee.name}

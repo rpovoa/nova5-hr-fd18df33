@@ -32,7 +32,6 @@ export const useDocuments = () => {
         .from('documents')
         .select(`
           *,
-          invoice_month,
           employee:employees(name)
         `);
       
@@ -45,13 +44,12 @@ export const useDocuments = () => {
 
       if (error) throw error;
       
-      // Map the data to ensure invoice_month is included (default to null if not present)
-      const mappedData = (data || []).map(doc => ({
-        ...doc,
-        invoice_month: doc.invoice_month || null
-      }));
-      
-      setDocuments(mappedData);
+      if (data) {
+        setDocuments(data.map(doc => ({
+          ...doc,
+          invoice_month: (doc as any).invoice_month || null
+        })));
+      }
     } catch (error) {
       console.error('Error fetching documents:', error);
       toast({
