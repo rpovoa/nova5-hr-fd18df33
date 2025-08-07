@@ -189,6 +189,7 @@ export type Database = {
       }
       timesheets: {
         Row: {
+          admin_comments: string | null
           created_at: string
           employee_id: string
           id: string
@@ -201,6 +202,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          admin_comments?: string | null
           created_at?: string
           employee_id: string
           id?: string
@@ -213,6 +215,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_comments?: string | null
           created_at?: string
           employee_id?: string
           id?: string

@@ -12,6 +12,7 @@ export interface Timesheet {
   timesheet_data: any;
   total_hours: number;
   notes?: string;
+  admin_comments?: string;
   created_at: string;
   updated_at: string;
   employee?: {
@@ -183,11 +184,14 @@ export const useTimesheets = () => {
     }
   };
 
-  const approveTimesheet = async (id: string) => {
+  const approveTimesheet = async (id: string, admin_comments?: string) => {
     try {
       const { data, error } = await supabase
         .from('timesheets')
-        .update({ status: 'approved' })
+        .update({ 
+          status: 'approved',
+          admin_comments: admin_comments || null
+        })
         .eq('id', id)
         .select('*')
         .single();
@@ -212,11 +216,14 @@ export const useTimesheets = () => {
     }
   };
 
-  const rejectTimesheet = async (id: string) => {
+  const rejectTimesheet = async (id: string, admin_comments?: string) => {
     try {
       const { data, error } = await supabase
         .from('timesheets')
-        .update({ status: 'rejected' })
+        .update({ 
+          status: 'rejected',
+          admin_comments: admin_comments || null
+        })
         .eq('id', id)
         .select('*')
         .single();

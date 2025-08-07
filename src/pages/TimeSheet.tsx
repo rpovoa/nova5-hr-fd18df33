@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { TimesheetForm } from "@/components/TimesheetForm";
+import { TimesheetViewModal } from "@/components/TimesheetViewModal";
 import { useTimesheets } from "@/hooks/useTimesheets";
 import { useUserRole } from "@/hooks/useUserRole";
 import { format } from "date-fns";
@@ -26,7 +27,9 @@ import { Badge } from "@/components/ui/badge";
 
 const TimeSheet = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [editingTimesheet, setEditingTimesheet] = useState(null);
+  const [viewingTimesheet, setViewingTimesheet] = useState(null);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   
   const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
@@ -85,6 +88,11 @@ const TimeSheet = () => {
     setEditingTimesheet(timesheet);
     setFormMode('edit');
     setIsFormOpen(true);
+  };
+
+  const handleViewTimesheet = (timesheet: any) => {
+    setViewingTimesheet(timesheet);
+    setIsViewModalOpen(true);
   };
 
   const handleFormSubmit = async (data: any) => {
@@ -175,6 +183,11 @@ const TimeSheet = () => {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleViewTimesheet(timesheet)}>
+                              <Eye className="w-4 h-4 mr-2" />
+                              Visualizar
+                            </DropdownMenuItem>
+                            
                             {canEditTimesheet(timesheet) && (
                               <DropdownMenuItem onClick={() => handleEditTimesheet(timesheet)}>
                                 <Edit className="w-4 h-4 mr-2" />
@@ -193,11 +206,11 @@ const TimeSheet = () => {
                               <>
                                 <DropdownMenuItem onClick={() => approveTimesheet(timesheet.id)}>
                                   <Check className="w-4 h-4 mr-2" />
-                                  Aprovar
+                                  Aprovar Rapidamente
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => rejectTimesheet(timesheet.id)}>
                                   <X className="w-4 h-4 mr-2" />
-                                  Rejeitar
+                                  Rejeitar Rapidamente
                                 </DropdownMenuItem>
                               </>
                             )}
@@ -229,6 +242,17 @@ const TimeSheet = () => {
         onSubmit={handleFormSubmit}
         timesheet={editingTimesheet}
         mode={formMode}
+      />
+
+      <TimesheetViewModal
+        timesheet={viewingTimesheet}
+        open={isViewModalOpen}
+        onClose={() => {
+          setIsViewModalOpen(false);
+          setViewingTimesheet(null);
+        }}
+        onApprove={approveTimesheet}
+        onReject={rejectTimesheet}
       />
     </div>
   );
