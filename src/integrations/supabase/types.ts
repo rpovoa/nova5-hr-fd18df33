@@ -51,7 +51,15 @@ export type Database = {
           type?: Database["public"]["Enums"]["absence_type"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "fk_absences_employee_id"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       clients: {
         Row: {
