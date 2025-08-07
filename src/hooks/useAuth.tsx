@@ -93,6 +93,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
     setNeedsPasswordChange(!!forcePasswordChange);
+    
+    console.log('User refreshed. Force password change:', forcePasswordChange);
   };
 
   const value = {

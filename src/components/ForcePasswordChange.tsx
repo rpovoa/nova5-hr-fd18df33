@@ -70,7 +70,13 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
         description: "Senha alterada com sucesso!",
       });
 
-      onPasswordChanged();
+      // Force refresh user session to update metadata
+      await supabase.auth.refreshSession();
+      
+      // Wait a brief moment for the session to update
+      setTimeout(() => {
+        onPasswordChanged();
+      }, 1000);
     } catch (error: any) {
       console.error('Error changing password:', error);
       toast({
