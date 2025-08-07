@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, startOfWeek, endOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Timesheet, TimesheetData } from "@/hooks/useTimesheets";
+import { useEmployees } from "@/hooks/useEmployees";
+import { useUserRole } from "@/hooks/useUserRole";
 
 interface TimesheetFormProps {
   open: boolean;
@@ -23,9 +25,13 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
     month: "",
     period_type: "day" as "day" | "week" | "month",
     notes: "",
+    employee_id: "",
   });
   const [timesheetEntries, setTimesheetEntries] = useState<any>({});
   const [loading, setLoading] = useState(false);
+  
+  const { employees } = useEmployees();
+  const { isAdmin } = useUserRole();
 
   useEffect(() => {
     if (timesheet && mode === 'edit') {
@@ -33,6 +39,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         month: timesheet.month,
         period_type: timesheet.period_type,
         notes: timesheet.notes || "",
+        employee_id: timesheet.employee_id || "",
       });
       setTimesheetEntries(timesheet.timesheet_data || {});
     } else {
@@ -43,6 +50,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         month: monthString,
         period_type: "day",
         notes: "",
+        employee_id: "",
       });
       setTimesheetEntries({});
     }
@@ -118,10 +126,11 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         timesheet_data: timesheetEntries,
         total_hours: totalHours,
         notes: formData.notes,
+        employee_id: formData.employee_id,
       });
 
       onClose();
-      setFormData({ month: "", period_type: "day", notes: "" });
+      setFormData({ month: "", period_type: "day", notes: "", employee_id: "" });
       setTimesheetEntries({});
     } catch (error) {
       console.error('Error submitting timesheet:', error);
@@ -142,7 +151,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="month">Mês</Label>
               <Input
@@ -178,6 +187,29 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
                 </SelectContent>
               </Select>
             </div>
+
+            {isAdmin && (
+              <div className="space-y-2">
+                <Label htmlFor="employee">Funcionário</Label>
+                <Select
+                  value={formData.employee_id}
+                  onValueChange={(value) => setFormData({ ...formData, employee_id: value })}
+                  required={isAdmin}
+                  disabled={mode === 'edit'}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o funcionário" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {employees.map((employee) => (
+                      <SelectItem key={employee.id} value={employee.id}>
+                        {employee.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
 
           {formData.month && (

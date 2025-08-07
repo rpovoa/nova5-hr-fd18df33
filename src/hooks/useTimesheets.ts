@@ -27,6 +27,7 @@ export interface TimesheetData {
   timesheet_data: any;
   total_hours: number;
   notes?: string;
+  employee_id?: string;
 }
 
 export const useTimesheets = () => {
@@ -80,16 +81,20 @@ export const useTimesheets = () => {
     }
   };
 
-  const createTimesheet = async (timesheetData: TimesheetData) => {
+  const createTimesheet = async (timesheetData: TimesheetData & { employee_id?: string }) => {
     try {
-      if (!employeeId) {
-        throw new Error('Employee ID not found');
+      // For admins, use the employee_id from the form data
+      // For collaborators, use their own employee_id
+      const targetEmployeeId = isAdmin ? timesheetData.employee_id : employeeId;
+      
+      if (!targetEmployeeId) {
+        throw new Error(isAdmin ? 'Please select an employee' : 'Employee ID not found');
       }
 
       const { data, error } = await supabase
         .from('timesheets')
         .insert({
-          employee_id: employeeId,
+          employee_id: targetEmployeeId,
           month: timesheetData.month,
           period_type: timesheetData.period_type,
           timesheet_data: timesheetData.timesheet_data,
