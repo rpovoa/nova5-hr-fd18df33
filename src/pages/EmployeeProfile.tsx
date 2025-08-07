@@ -10,6 +10,7 @@ import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useTimesheets } from "@/hooks/useTimesheets";
+import { useAbsences } from "@/hooks/useAbsences";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const EmployeeProfile = () => {
@@ -19,6 +20,7 @@ const EmployeeProfile = () => {
   const { documents, loading: documentsLoading } = useDocuments();
   const { isAdmin, employeeId } = useUserRole();
   const { timesheets: allTimesheets, loading: timesheetsLoading } = useTimesheets();
+  const { absences: allAbsences, loading: absencesLoading } = useAbsences();
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,28 +42,11 @@ const EmployeeProfile = () => {
   const canEdit = isAdmin || (employeeId && id === employeeId);
   const canDelete = isAdmin;
 
-  // Filter documents and timesheets for this employee
+  // Filter documents, timesheets and absences for this employee
   const employeeDocuments = documents.filter(doc => doc.employee_id === id);
   const employeeTimesheets = allTimesheets.filter(timesheet => timesheet.employee_id === id);
+  const employeeAbsences = allAbsences.filter(absence => absence.employee_id === id);
 
-  const absences = [
-    {
-      id: "1",
-      type: "Férias",
-      startDate: "2025-02-15",
-      endDate: "2025-02-20",
-      status: "Aprovado",
-      days: 4
-    },
-    {
-      id: "2",
-      type: "Baixa médica",
-      startDate: "2024-12-10",
-      endDate: "2024-12-12",
-      status: "Aprovado", 
-      days: 3
-    }
-  ];
 
   useEffect(() => {
     const fetchEmployee = async () => {
@@ -115,6 +100,33 @@ const EmployeeProfile = () => {
       default:
         return status;
     }
+  };
+
+  const getAbsenceTypeLabel = (type: string) => {
+    switch (type) {
+      case 'vacation':
+        return 'Férias';
+      case 'sick_leave':
+        return 'Baixa médica';
+      case 'personal':
+        return 'Pessoal';
+      case 'maternity':
+        return 'Maternidade';
+      case 'paternity':
+        return 'Paternidade';
+      case 'other':
+        return 'Outro';
+      default:
+        return type;
+    }
+  };
+
+  const calculateDays = (startDate: string, endDate: string) => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end dates
+    return diffDays;
   };
 
   if (loading) {
@@ -347,30 +359,32 @@ const EmployeeProfile = () => {
           <CardHeader>
             <CardTitle className="flex items-center">
               <Calendar className="mr-2 h-5 w-5" />
-              Ausências ({absences.length})
+              Ausências ({employeeAbsences.length})
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {absences.length === 0 ? (
+            {absencesLoading ? (
+              <p className="text-gray-500">Carregando ausências...</p>
+            ) : employeeAbsences.length === 0 ? (
               <p className="text-gray-500">Nenhuma ausência encontrada</p>
             ) : (
               <div className="space-y-3">
-                {absences.map((absence) => (
+                {employeeAbsences.map((absence) => (
                   <div key={absence.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center">
                       <div className="p-2 bg-orange-100 rounded mr-3">
                         <Calendar className="h-4 w-4 text-orange-600" />
                       </div>
                       <div>
-                        <p className="font-medium">{absence.type}</p>
+                        <p className="font-medium">{getAbsenceTypeLabel(absence.type)}</p>
                         <p className="text-sm text-gray-500">
-                          {formatDate(absence.startDate)} - {formatDate(absence.endDate)} ({absence.days} dias)
+                          {formatDate(absence.start_date)} - {formatDate(absence.end_date)} ({calculateDays(absence.start_date, absence.end_date)} dias)
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3">
                       <Badge className={getStatusColor(absence.status)}>
-                        {absence.status}
+                        {getStatusLabel(absence.status)}
                       </Badge>
                     </div>
                   </div>

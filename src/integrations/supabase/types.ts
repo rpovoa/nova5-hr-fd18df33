@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      absences: {
+        Row: {
+          admin_comments: string | null
+          created_at: string
+          employee_id: string
+          end_date: string
+          id: string
+          reason: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["absence_status"]
+          type: Database["public"]["Enums"]["absence_type"]
+          updated_at: string
+        }
+        Insert: {
+          admin_comments?: string | null
+          created_at?: string
+          employee_id: string
+          end_date: string
+          id?: string
+          reason?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["absence_status"]
+          type: Database["public"]["Enums"]["absence_type"]
+          updated_at?: string
+        }
+        Update: {
+          admin_comments?: string | null
+          created_at?: string
+          employee_id?: string
+          end_date?: string
+          id?: string
+          reason?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["absence_status"]
+          type?: Database["public"]["Enums"]["absence_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           address: string | null
@@ -294,6 +333,14 @@ export type Database = {
       }
     }
     Enums: {
+      absence_status: "draft" | "submitted" | "approved" | "rejected"
+      absence_type:
+        | "vacation"
+        | "sick_leave"
+        | "personal"
+        | "maternity"
+        | "paternity"
+        | "other"
       app_role: "admin" | "collaborator"
       timesheet_period: "day" | "week" | "month"
       timesheet_status: "draft" | "submitted" | "approved" | "rejected"
@@ -424,6 +471,15 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      absence_status: ["draft", "submitted", "approved", "rejected"],
+      absence_type: [
+        "vacation",
+        "sick_leave",
+        "personal",
+        "maternity",
+        "paternity",
+        "other",
+      ],
       app_role: ["admin", "collaborator"],
       timesheet_period: ["day", "week", "month"],
       timesheet_status: ["draft", "submitted", "approved", "rejected"],
