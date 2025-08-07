@@ -3,8 +3,10 @@ import { useState } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { DocumentForm } from "@/components/DocumentForm";
+import { DocumentUploadForm } from "@/components/DocumentUploadForm";
 import { useDocuments, Document } from "@/hooks/useDocuments";
-import { Download, Edit, Trash2, Plus } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
+import { Download, Edit, Trash2, Plus, Upload } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,14 +19,20 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const Documentos = () => {
-  const { documents, loading, createDocument, updateDocument, deleteDocument } = useDocuments();
+  const { documents, loading, createDocument, updateDocument, deleteDocument, uploadDocument, downloadDocument } = useDocuments();
+  const { isAdmin } = useUserRole();
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
+  const [isUploadFormOpen, setIsUploadFormOpen] = useState(false);
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [documentToDelete, setDocumentToDelete] = useState<Document | null>(null);
 
   const handleCreateDocument = async (data: any) => {
     await createDocument(data);
+  };
+
+  const handleUploadDocument = async (file: File, data: any) => {
+    await uploadDocument(file, data);
   };
 
   const handleUpdateDocument = async (data: any) => {
@@ -40,6 +48,10 @@ const Documentos = () => {
 
   const handleDeleteClick = (document: Document) => {
     setDocumentToDelete(document);
+  };
+
+  const handleDownloadClick = async (document: Document) => {
+    await downloadDocument(document);
   };
 
   const confirmDelete = async () => {
@@ -59,6 +71,17 @@ const Documentos = () => {
     });
   };
 
+  const getDocumentTypeDisplay = (doc: Document) => {
+    if (doc.type === "Fatura" && doc.invoice_month) {
+      const monthNames = [
+        "", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+      ];
+      return `${doc.type} - ${monthNames[parseInt(doc.invoice_month)]}`;
+    }
+    return doc.type;
+  };
+
   return (
     <div className="flex-1 bg-gray-50">
       <Header title="Documentos" />
@@ -68,10 +91,18 @@ const Documentos = () => {
           <div className="p-6 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">Todos os Documentos</h3>
-              <Button onClick={() => setIsCreateFormOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Novo Documento
-              </Button>
+              <div className="flex space-x-2">
+                <Button onClick={() => setIsUploadFormOpen(true)}>
+                  <Upload className="h-4 w-4 mr-2" />
+                  Upload Documento
+                </Button>
+                {isAdmin && (
+                  <Button variant="outline" onClick={() => setIsCreateFormOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Novo Registro
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
           
@@ -87,6 +118,7 @@ const Documentos = () => {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Colaborador</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tamanho</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Criação</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                   </tr>
@@ -103,31 +135,43 @@ const Documentos = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {doc.type}
+                        {getDocumentTypeDisplay(doc)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {doc.employee?.name || 'N/A'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {doc.file_size ? `${Math.round(doc.file_size / 1024)} KB` : 'N/A'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(doc.created_at)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex space-x-2">
-                          <button 
-                            onClick={() => handleEditClick(doc)}
-                            className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          <button className="p-2 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded">
-                            <Download className="h-4 w-4" />
-                          </button>
-                          <button 
-                            onClick={() => handleDeleteClick(doc)}
-                            className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          {isAdmin && (
+                            <button 
+                              onClick={() => handleEditClick(doc)}
+                              className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </button>
+                          )}
+                          {doc.file_url && (
+                            <button 
+                              onClick={() => handleDownloadClick(doc)}
+                              className="p-2 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded"
+                            >
+                              <Download className="h-4 w-4" />
+                            </button>
+                          )}
+                          {(isAdmin || (!isAdmin && doc.employee_id)) && (
+                            <button 
+                              onClick={() => handleDeleteClick(doc)}
+                              className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -139,23 +183,33 @@ const Documentos = () => {
         </div>
       </div>
 
-      <DocumentForm
-        isOpen={isCreateFormOpen}
-        onClose={() => setIsCreateFormOpen(false)}
-        onSubmit={handleCreateDocument}
-        title="Criar Novo Documento"
+      <DocumentUploadForm
+        isOpen={isUploadFormOpen}
+        onClose={() => setIsUploadFormOpen(false)}
+        onSubmit={handleUploadDocument}
       />
 
-      <DocumentForm
-        isOpen={isEditFormOpen}
-        onClose={() => {
-          setIsEditFormOpen(false);
-          setSelectedDocument(null);
-        }}
-        onSubmit={handleUpdateDocument}
-        document={selectedDocument}
-        title="Editar Documento"
-      />
+      {isAdmin && (
+        <DocumentForm
+          isOpen={isCreateFormOpen}
+          onClose={() => setIsCreateFormOpen(false)}
+          onSubmit={handleCreateDocument}
+          title="Criar Novo Documento"
+        />
+      )}
+
+      {isAdmin && (
+        <DocumentForm
+          isOpen={isEditFormOpen}
+          onClose={() => {
+            setIsEditFormOpen(false);
+            setSelectedDocument(null);
+          }}
+          onSubmit={handleUpdateDocument}
+          document={selectedDocument}
+          title="Editar Documento"
+        />
+      )}
 
       <AlertDialog open={!!documentToDelete} onOpenChange={() => setDocumentToDelete(null)}>
         <AlertDialogContent>
