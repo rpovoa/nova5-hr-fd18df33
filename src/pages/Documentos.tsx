@@ -72,13 +72,6 @@ const Documentos = () => {
   };
 
   const getDocumentTypeDisplay = (doc: Document) => {
-    if (doc.type === "Fatura" && doc.invoice_month) {
-      const monthNames = [
-        "", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-      ];
-      return `${doc.type} - ${monthNames[parseInt(doc.invoice_month)]}`;
-    }
     return doc.type;
   };
 

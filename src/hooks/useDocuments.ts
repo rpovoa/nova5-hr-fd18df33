@@ -11,7 +11,6 @@ export interface Document {
   file_url: string | null;
   file_size: number | null;
   mime_type: string | null;
-  invoice_month: string | null;
   created_at: string;
   updated_at: string;
   employee?: {
@@ -45,10 +44,7 @@ export const useDocuments = () => {
       if (error) throw error;
       
       if (data) {
-        setDocuments(data.map(doc => ({
-          ...doc,
-          invoice_month: (doc as any).invoice_month || null
-        })));
+        setDocuments(data);
       }
     } catch (error) {
       console.error('Error fetching documents:', error);
@@ -68,7 +64,6 @@ export const useDocuments = () => {
       name: string;
       type: string;
       employee_id?: string;
-      invoice_month?: string;
     }
   ) => {
     try {
@@ -100,7 +95,6 @@ export const useDocuments = () => {
         file_url: urlData.publicUrl,
         file_size: file.size,
         mime_type: file.type,
-        invoice_month: documentData.invoice_month || null,
       };
 
       const { data: docData, error: docError } = await supabase
