@@ -95,7 +95,7 @@ export const useTimesheets = () => {
           timesheet_data: timesheetData.timesheet_data,
           total_hours: timesheetData.total_hours,
           notes: timesheetData.notes,
-          status: 'draft'
+          status: isAdmin ? 'draft' : 'submitted'
         })
         .select('*')
         .single();
@@ -104,7 +104,7 @@ export const useTimesheets = () => {
 
       toast({
         title: "Sucesso",
-        description: "Timesheet criada com sucesso",
+        description: isAdmin ? "Timesheet criada com sucesso" : "Timesheet enviada para aprovação",
       });
 
       await fetchTimesheets();
