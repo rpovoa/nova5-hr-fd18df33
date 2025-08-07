@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +32,7 @@ export const useDocuments = () => {
         .from('documents')
         .select(`
           *,
+          invoice_month,
           employee:employees(name)
         `);
       
@@ -113,10 +113,9 @@ export const useDocuments = () => {
 
       if (docError) throw docError;
 
-      // Create notification for admin if uploaded by collaborator (simplified version)
+      // Log successful upload by collaborator (notifications disabled temporarily)
       if (!isAdmin && employeeId) {
         console.log(`Document uploaded by collaborator: ${documentData.name}`);
-        // Note: Notification creation will be handled once the notifications table types are generated
       }
 
       toast({
