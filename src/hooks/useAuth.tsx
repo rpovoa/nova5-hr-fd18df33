@@ -7,8 +7,10 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  needsPasswordChange: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,6 +19,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [needsPasswordChange, setNeedsPasswordChange] = useState(false);
 
   useEffect(() => {
     // Set up auth state listener
@@ -25,6 +28,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.log('Auth state changed:', event, session);
         setSession(session);
         setUser(session?.user ?? null);
+        
+        // Check if user needs to change password
+        const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
+        setNeedsPasswordChange(!!forcePasswordChange);
+        
         setLoading(false);
       }
     );
@@ -34,6 +42,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.log('Existing session:', session);
       setSession(session);
       setUser(session?.user ?? null);
+      
+      // Check if user needs to change password
+      const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
+      setNeedsPasswordChange(!!forcePasswordChange);
+      
       setLoading(false);
     });
 
@@ -73,12 +86,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await supabase.auth.signOut();
   };
 
+  const refreshUser = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    setSession(session);
+    setUser(session?.user ?? null);
+    
+    const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
+    setNeedsPasswordChange(!!forcePasswordChange);
+  };
+
   const value = {
     user,
     session,
     loading,
+    needsPasswordChange,
     signIn,
     signOut,
+    refreshUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

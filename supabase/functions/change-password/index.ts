@@ -1,0 +1,133 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.2";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+interface ChangePasswordRequest {
+  new_password: string;
+}
+
+const handler = async (req: Request): Promise<Response> => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Get the authorization header
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Missing authorization header' }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Initialize Supabase client
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        global: {
+          headers: {
+            Authorization: authHeader,
+          },
+        },
+      }
+    );
+
+    // Get current user
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    
+    if (userError || !user) {
+      console.error('Error getting user:', userError);
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    console.log('Changing password for user:', user.id);
+
+    // Parse request body
+    const { new_password }: ChangePasswordRequest = await req.json();
+
+    if (!new_password || new_password.length < 8) {
+      return new Response(
+        JSON.stringify({ error: 'Password must be at least 8 characters long' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Use service role client to update password
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
+    );
+
+    // Update password and clear force_password_change flag
+    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+      user.id,
+      {
+        password: new_password,
+        user_metadata: {
+          ...user.user_metadata,
+          force_password_change: false
+        }
+      }
+    );
+
+    if (updateError) {
+      console.error('Error updating password:', updateError);
+      throw updateError;
+    }
+
+    console.log('Password updated successfully for user:', user.id);
+
+    return new Response(
+      JSON.stringify({ success: true, message: 'Password updated successfully' }),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          ...corsHeaders,
+        },
+      }
+    );
+
+  } catch (error: any) {
+    console.error('Error in change-password function:', error);
+    return new Response(
+      JSON.stringify({ 
+        error: error.message || 'Unknown error occurred' 
+      }),
+      {
+        status: 500,
+        headers: { 
+          'Content-Type': 'application/json', 
+          ...corsHeaders 
+        },
+      }
+    );
+  }
+};
+
+serve(handler);

@@ -119,27 +119,42 @@ export const useEmployees = () => {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('employees')
-        .insert([employeeData])
-        .select()
-        .single();
+      console.log('Creating collaborator with auth:', employeeData);
+      
+      const { data, error } = await supabase.functions.invoke('create-collaborator', {
+        body: employeeData
+      });
 
       if (error) throw error;
 
-      setEmployees(prev => [transformEmployee(data), ...prev]);
+      if (!data.success) {
+        throw new Error(data.error || 'Failed to create collaborator');
+      }
+
+      // Refresh employees list
+      await fetchEmployees();
+      
       toast({
-        title: "Funcionário criado",
-        description: "Funcionário criado com sucesso!",
+        title: "Colaborador criado",
+        description: "Colaborador criado com sucesso com credenciais temporárias!",
       });
-      return { data, error: null };
-    } catch (error) {
+      
+      // Return the full response including credentials
+      return {
+        data: data.employee,
+        error: null,
+        credentials: {
+          email: data.email,
+          temporary_password: data.temporary_password
+        }
+      };
+    } catch (error: any) {
+      console.error('Error creating employee:', error);
       toast({
-        title: "Erro ao criar funcionário",
-        description: "Não foi possível criar o funcionário.",
+        title: "Erro ao criar colaborador",
+        description: error.message || "Erro ao criar colaborador",
         variant: "destructive",
       });
-      console.error('Error creating employee:', error);
       return { data: null, error };
     }
   };

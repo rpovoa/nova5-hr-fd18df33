@@ -6,13 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useClients } from "@/hooks/useClients";
+import { CollaboratorCredentials } from "@/components/CollaboratorCredentials";
 import { ArrowLeft } from "lucide-react";
 
 const CreateEmployee = () => {
   const navigate = useNavigate();
   const { createEmployee } = useEmployees();
+  const [showCredentials, setShowCredentials] = useState(false);
+  const [credentials, setCredentials] = useState<{
+    email: string;
+    temporary_password: string;
+    collaboratorName: string;
+  } | null>(null);
   const { clients } = useClients();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -57,16 +65,28 @@ const CreateEmployee = () => {
     setLoading(true);
     
     try {
-      const { error } = await createEmployee(formData);
+      const result = await createEmployee(formData);
       
-      if (!error) {
-        navigate("/colaboradores");
+      if (result.data && result.credentials) {
+        // Show credentials dialog
+        setCredentials({
+          email: result.credentials.email,
+          temporary_password: result.credentials.temporary_password,
+          collaboratorName: `${formData.name} ${formData.surname || ''}`.trim()
+        });
+        setShowCredentials(true);
       }
     } catch (error) {
       console.error("Error creating employee:", error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCredentialsClose = () => {
+    setShowCredentials(false);
+    setCredentials(null);
+    navigate("/colaboradores");
   };
 
   return (
@@ -322,6 +342,24 @@ const CreateEmployee = () => {
           </div>
         </form>
       </div>
+
+      {/* Credentials Dialog */}
+      <Dialog open={showCredentials} onOpenChange={handleCredentialsClose}>
+        <DialogContent className="max-w-md p-0 border-0 bg-transparent shadow-none">
+          <div className="flex flex-col items-center space-y-4">
+            {credentials && (
+              <CollaboratorCredentials
+                email={credentials.email}
+                temporaryPassword={credentials.temporary_password}
+                collaboratorName={credentials.collaboratorName}
+              />
+            )}
+            <Button onClick={handleCredentialsClose} variant="outline" className="w-full max-w-xs">
+              Fechar e Continuar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
