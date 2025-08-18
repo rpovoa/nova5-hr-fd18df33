@@ -59,11 +59,22 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
 
     setLoading(true);
     try {
-      const { error } = await supabase.functions.invoke('change-password', {
+      const { data, error } = await supabase.functions.invoke('change-password', {
         body: { new_password: newPassword }
       });
 
-      if (error) throw error;
+      if (error) {
+        // Handle specific password validation errors from backend
+        if (error.message?.includes('requirements')) {
+          toast({
+            title: "Erro de validação",
+            description: "A senha não atende aos requisitos de segurança",
+            variant: "destructive",
+          });
+          return;
+        }
+        throw error;
+      }
 
       toast({
         title: "Sucesso",

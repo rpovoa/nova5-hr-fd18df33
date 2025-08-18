@@ -2,7 +2,9 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.2";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': Deno.env.get('NODE_ENV') === 'production' 
+    ? 'https://fc6c3dc1-c6ce-4072-a611-4da9375682b2.lovableproject.com' 
+    : '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -61,9 +63,31 @@ const handler = async (req: Request): Promise<Response> => {
     // Parse request body
     const { new_password }: ChangePasswordRequest = await req.json();
 
-    if (!new_password || new_password.length < 8) {
+    // Enhanced password validation
+    if (!new_password) {
       return new Response(
-        JSON.stringify({ error: 'Password must be at least 8 characters long' }),
+        JSON.stringify({ error: 'Password is required' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Comprehensive password validation
+    const passwordErrors = [];
+    if (new_password.length < 8) passwordErrors.push('At least 8 characters');
+    if (!/[A-Z]/.test(new_password)) passwordErrors.push('At least one uppercase letter');
+    if (!/[a-z]/.test(new_password)) passwordErrors.push('At least one lowercase letter');
+    if (!/\d/.test(new_password)) passwordErrors.push('At least one number');
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(new_password)) passwordErrors.push('At least one special character');
+
+    if (passwordErrors.length > 0) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Password does not meet requirements',
+          requirements: passwordErrors
+        }),
         {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders },
@@ -104,8 +128,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { error: employeeUpdateError } = await supabaseAdmin
       .from('employees')
       .update({ 
-        registration_status: 'confirmado',
-        temporary_password: null // Clear temporary password
+        registration_status: 'confirmado'
       })
       .eq('email', user.email);
 

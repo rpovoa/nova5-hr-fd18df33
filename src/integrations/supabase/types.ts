@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "13.0.4"
@@ -174,7 +174,6 @@ export type Database = {
           street: string | null
           street_number: string | null
           surname: string | null
-          temporary_password: string | null
           updated_at: string
           zip_code: string | null
         }
@@ -201,7 +200,6 @@ export type Database = {
           street?: string | null
           street_number?: string | null
           surname?: string | null
-          temporary_password?: string | null
           updated_at?: string
           zip_code?: string | null
         }
@@ -228,7 +226,6 @@ export type Database = {
           street?: string | null
           street_number?: string | null
           surname?: string | null
-          temporary_password?: string | null
           updated_at?: string
           zip_code?: string | null
         }
@@ -334,8 +331,8 @@ export type Database = {
       }
       has_role: {
         Args: {
-          user_uuid: string
           required_role: Database["public"]["Enums"]["app_role"]
+          user_uuid: string
         }
         Returns: boolean
       }

@@ -2,7 +2,9 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.2";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': process.env.NODE_ENV === 'production' 
+    ? 'https://fc6c3dc1-c6ce-4072-a611-4da9375682b2.lovableproject.com' 
+    : '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -54,6 +56,63 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Verify authentication and admin access
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Missing authorization header' }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Initialize Supabase client for user verification
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        global: {
+          headers: {
+            Authorization: authHeader,
+          },
+        },
+      }
+    );
+
+    // Get current user and verify admin role
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    
+    if (userError || !user) {
+      console.error('Error getting user:', userError);
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Check if user has admin role
+    const { data: roleData, error: roleError } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .single();
+
+    if (roleError || !roleData || roleData.role !== 'admin') {
+      console.error('User does not have admin role:', user.id);
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: Admin access required' }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
     // Initialize Supabase client with service role key for admin operations
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -68,6 +127,30 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Parse request body
     const requestData: CreateCollaboratorRequest = await req.json();
+    
+    // Input validation
+    if (!requestData.email || !requestData.name || !requestData.role || !requestData.contract_type) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields: email, name, role, contract_type' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(requestData.email)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid email format' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+    
     console.log('Creating collaborator:', requestData.email);
 
     // Generate temporary password
@@ -93,7 +176,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log('Auth user created:', authUser.user?.id);
 
-    // Create employee record
+    // Create employee record (without temporary password)
     const employeeData = {
       name: requestData.name,
       email: requestData.email,
@@ -114,8 +197,7 @@ const handler = async (req: Request): Promise<Response> => {
       start_date: requestData.start_date,
       rate: requestData.rate,
       avatar_url: '',
-      registration_status: 'não confirmado',
-      temporary_password: temporaryPassword
+      registration_status: 'não confirmado'
     };
 
     const { data: employee, error: employeeError } = await supabaseAdmin
