@@ -234,40 +234,32 @@ export type Database = {
       perf_assignments: {
         Row: {
           created_at: string
-          cycle_id: string
           due_at: string | null
           employee_id: string
           id: string
           status: string
+          template_id: string
           updated_at: string
         }
         Insert: {
           created_at?: string
-          cycle_id: string
           due_at?: string | null
           employee_id: string
           id?: string
           status?: string
+          template_id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          cycle_id?: string
           due_at?: string | null
           employee_id?: string
           id?: string
           status?: string
+          template_id?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "perf_assignments_cycle_id_fkey"
-            columns: ["cycle_id"]
-            isOneToOne: false
-            referencedRelation: "perf_cycles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       perf_audit: {
         Row: {
@@ -298,50 +290,6 @@ export type Database = {
           id?: number
         }
         Relationships: []
-      }
-      perf_cycles: {
-        Row: {
-          created_at: string
-          created_by: string
-          id: string
-          name: string
-          period_end: string
-          period_start: string
-          status: string
-          template_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by: string
-          id?: string
-          name: string
-          period_end: string
-          period_start: string
-          status?: string
-          template_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          id?: string
-          name?: string
-          period_end?: string
-          period_start?: string
-          status?: string
-          template_id?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fk_cycles_template"
-            columns: ["template_id"]
-            isOneToOne: false
-            referencedRelation: "perf_templates"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       perf_reviews: {
         Row: {
@@ -389,6 +337,7 @@ export type Database = {
           name: string
           scale: Json
           sections: Json
+          status: string
           updated_at: string
         }
         Insert: {
@@ -398,6 +347,7 @@ export type Database = {
           name: string
           scale?: Json
           sections?: Json
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -407,6 +357,7 @@ export type Database = {
           name?: string
           scale?: Json
           sections?: Json
+          status?: string
           updated_at?: string
         }
         Relationships: [

@@ -30,18 +30,21 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     const cycleId = url.searchParams.get('cycleId');
 
-    // GET /perf-assignments?cycleId=xxx
+    // GET /perf-assignments?templateId=xxx
     if (req.method === 'GET') {
+      const url = new URL(req.url);
+      const templateId = url.searchParams.get('templateId');
+
       let query = supabase
         .from('perf_assignments')
         .select(`
           *,
-          perf_cycles(name, status),
+          perf_templates(name, status),
           perf_reviews(id, submitted_at, score)
         `);
 
-      if (cycleId) {
-        query = query.eq('cycle_id', cycleId);
+      if (templateId) {
+        query = query.eq('template_id', templateId);
       }
 
       const { data, error } = await query.order('created_at', { ascending: false });
@@ -57,9 +60,8 @@ Deno.serve(async (req) => {
       const body = await req.json();
       console.log('Creating assignments:', body);
       
-      // Simplified: Just assign evaluation to employees
       const assignments = body.employee_ids.map((employeeId: string) => ({
-        cycle_id: body.cycle_id,
+        template_id: body.template_id,
         employee_id: employeeId,
         due_at: body.due_at || null,
         status: 'pending',
@@ -74,7 +76,7 @@ Deno.serve(async (req) => {
 
       await supabase.from('perf_audit').insert({
         entity: 'assignment',
-        entity_id: body.cycle_id,
+        entity_id: body.template_id,
         action: 'bulk_create',
         actor_id: user.id,
         diff: { count: assignments.length },

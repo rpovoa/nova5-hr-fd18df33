@@ -21,8 +21,7 @@ import TimeSheet from "@/pages/TimeSheet";
 import Ausencias from "@/pages/Ausencias";
 import EditEmployee from "@/pages/EditEmployee";
 import Configuracoes from "@/pages/Configuracoes";
-import Performance from "@/pages/Performance";
-import PerfCycles from "@/pages/PerfCycles";
+import Performance from "@/pages/PerfEvaluations";
 import PerfTemplates from "@/pages/PerfTemplates";
 import PerfAssignments from "@/pages/PerfAssignments";
 import MyReviews from "@/pages/MyReviews";
@@ -76,7 +75,6 @@ const App = () => (
               <Route path="/timesheet" element={<TimeSheet />} />
               <Route path="/ausencias" element={<Ausencias />} />
               <Route path="/perf" element={<Performance />} />
-              <Route path="/perf/cycles" element={<PerfCycles />} />
               <Route path="/perf/templates" element={<PerfTemplates />} />
               <Route path="/perf/assignments" element={<PerfAssignments />} />
               <Route path="/perf/my-reviews" element={<MyReviews />} />

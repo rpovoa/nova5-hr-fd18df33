@@ -49,7 +49,7 @@ const MyReviews = () => {
                       <div className="flex justify-between items-start">
                         <div>
                           <CardTitle className="text-lg">
-                            {assignment.perf_cycles?.name || 'Ciclo'}
+                            {assignment.perf_templates?.name || 'Avaliação'}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
                             Avaliação de Desempenho
@@ -98,7 +98,7 @@ const MyReviews = () => {
                       <div className="flex justify-between items-start">
                         <div>
                           <CardTitle className="text-lg">
-                            {assignment.perf_cycles?.name || 'Ciclo'}
+                            {assignment.perf_templates?.name || 'Avaliação'}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
                             Avaliação de Desempenho

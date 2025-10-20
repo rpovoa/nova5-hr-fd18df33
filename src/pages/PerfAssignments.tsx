@@ -25,16 +25,16 @@ import RoleProtectedRoute from "@/components/RoleProtectedRoute";
 import { Input } from "@/components/ui/input";
 
 const PerfAssignments = () => {
-  const { useCycles, useAssignments, createAssignments } = usePerformance();
-  const { data: cycles } = useCycles();
+  const { useTemplates, useAssignments, createAssignments } = usePerformance();
+  const { data: templates } = useTemplates();
   const { employees } = useEmployees();
   
-  const [selectedCycle, setSelectedCycle] = useState("");
-  const { data: assignments, isLoading } = useAssignments(selectedCycle);
+  const [selectedTemplate, setSelectedTemplate] = useState("");
+  const { data: assignments, isLoading } = useAssignments(selectedTemplate);
   
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
-    cycle_id: '',
+    template_id: '',
     employee_ids: [] as string[],
     due_at: '',
   });
@@ -43,7 +43,7 @@ const PerfAssignments = () => {
     e.preventDefault();
     
     const payload = {
-      cycle_id: formData.cycle_id,
+      template_id: formData.template_id,
       employee_ids: formData.employee_ids,
       due_at: formData.due_at ? new Date(formData.due_at).toISOString() : null,
     };
@@ -51,15 +51,15 @@ const PerfAssignments = () => {
     await createAssignments.mutateAsync(payload);
     setOpen(false);
     setFormData({
-      cycle_id: '',
+      template_id: '',
       employee_ids: [],
       due_at: '',
     });
   };
 
-  const activeCycles = cycles?.filter((c: any) => c.status === 'active' || c.status === 'draft') || [];
+  const publishedTemplates = templates?.filter((t: any) => t.status === 'published') || [];
 
-  if (isLoading && selectedCycle) {
+  if (isLoading && selectedTemplate) {
     return <div className="p-8">A carregar...</div>;
   }
 
@@ -87,19 +87,19 @@ const PerfAssignments = () => {
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <Label htmlFor="cycle">Ciclo</Label>
+                    <Label htmlFor="template">Template</Label>
                     <Select
-                      value={formData.cycle_id}
-                      onValueChange={(value) => setFormData({ ...formData, cycle_id: value })}
+                      value={formData.template_id}
+                      onValueChange={(value) => setFormData({ ...formData, template_id: value })}
                       required
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecionar ciclo" />
+                        <SelectValue placeholder="Selecionar template publicado" />
                       </SelectTrigger>
                       <SelectContent>
-                        {activeCycles.map((c: any) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.name}
+                        {publishedTemplates.map((t: any) => (
+                          <SelectItem key={t.id} value={t.id}>
+                            {t.name} - {t.clients?.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -152,28 +152,28 @@ const PerfAssignments = () => {
           </div>
 
           <div className="mb-6">
-            <Label htmlFor="filter-cycle">Filtrar por Ciclo</Label>
-            <Select value={selectedCycle} onValueChange={setSelectedCycle}>
+            <Label htmlFor="filter-template">Filtrar por Template</Label>
+            <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
               <SelectTrigger className="max-w-md">
-                <SelectValue placeholder="Selecionar ciclo" />
+                <SelectValue placeholder="Selecionar template" />
               </SelectTrigger>
               <SelectContent>
-                {cycles?.map((c: any) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
+                {publishedTemplates.map((t: any) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          {selectedCycle && assignments && (
+          {selectedTemplate && assignments && (
             <div className="space-y-4">
               {assignments.length === 0 ? (
                 <Card>
                   <CardContent className="p-8 text-center text-muted-foreground">
                     <Users className="mx-auto h-12 w-12 mb-4 opacity-50" />
-                    <p>Nenhuma atribuição encontrada para este ciclo.</p>
+                    <p>Nenhuma atribuição encontrada para este template.</p>
                   </CardContent>
                 </Card>
               ) : (

@@ -41,10 +41,34 @@ Deno.serve(async (req) => {
       });
     }
 
-    // POST /perf-templates - Create template
+    // POST /perf-templates - Create or publish template
     if (req.method === 'POST') {
       const body = await req.json();
-      
+
+      // If action is publish
+      if (body.action === 'publish' && body.id) {
+        const { data, error } = await supabase
+          .from('perf_templates')
+          .update({ status: 'published' })
+          .eq('id', body.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        await supabase.from('perf_audit').insert({
+          entity: 'template',
+          entity_id: body.id,
+          action: 'publish',
+          actor_id: user.id,
+        });
+
+        return new Response(JSON.stringify(data), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Create new template
       const { data, error } = await supabase
         .from('perf_templates')
         .insert({
@@ -52,6 +76,7 @@ Deno.serve(async (req) => {
           client_id: body.client_id || null,
           scale: body.scale || { min: 1, max: 5 },
           sections: body.sections || [],
+          status: 'draft',
         })
         .select()
         .single();

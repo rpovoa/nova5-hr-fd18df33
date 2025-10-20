@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePerformance } from "@/hooks/usePerformance";
 import { useClients } from "@/hooks/useClients";
-import { Plus, Trash2, PlusCircle } from "lucide-react";
+import { Plus, Trash2, PlusCircle, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +39,7 @@ interface Section {
 }
 
 const PerfTemplates = () => {
-  const { useTemplates, createTemplate } = usePerformance();
+  const { useTemplates, createTemplate, publishTemplate } = usePerformance();
   const { data: templates, isLoading } = useTemplates();
   const { clients } = useClients();
   const [open, setOpen] = useState(false);
@@ -355,15 +355,32 @@ const PerfTemplates = () => {
             {templates?.map((template: any) => (
               <Card key={template.id}>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-3">
-                    {template.name}
-                    <Badge variant="outline">
-                      Escala {template.scale.min}-{template.scale.max}
-                    </Badge>
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    Cliente: {template.clients?.name || 'N/A'}
-                  </p>
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <CardTitle className="flex items-center gap-3">
+                        {template.name}
+                        <Badge variant="outline">
+                          Escala {template.scale.min}-{template.scale.max}
+                        </Badge>
+                        <Badge variant={template.status === 'published' ? 'default' : 'secondary'}>
+                          {template.status === 'published' ? 'Publicado' : 'Rascunho'}
+                        </Badge>
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground">
+                        Cliente: {template.clients?.name || 'N/A'}
+                      </p>
+                    </div>
+                    {template.status === 'draft' && (
+                      <Button
+                        size="sm"
+                        onClick={() => publishTemplate.mutate(template.id)}
+                        disabled={publishTemplate.isPending}
+                      >
+                        <Check className="h-4 w-4 mr-2" />
+                        Publicar
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">

@@ -6,41 +6,10 @@ export const usePerformance = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Cycles
-  const useCycles = () => {
-    return useQuery({
-      queryKey: ['perf-cycles'],
-      queryFn: async () => {
-        const { data, error } = await supabase.functions.invoke('perf-cycles', {
-          method: 'GET',
-        });
-        if (error) throw error;
-        return data;
-      },
-    });
-  };
-
-  const createCycle = useMutation({
-    mutationFn: async (cycle: any) => {
-      const { data, error } = await supabase.functions.invoke('perf-cycles', {
-        method: 'POST',
-        body: cycle,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perf-cycles'] });
-      toast({ title: 'Ciclo criado com sucesso' });
-    },
-    onError: (error: any) => {
-      toast({ title: 'Erro ao criar ciclo', description: error.message, variant: 'destructive' });
-    },
-  });
-
-  const publishCycle = useMutation({
+  // Templates
+  const publishTemplate = useMutation({
     mutationFn: async (id: string) => {
-      const { data, error } = await supabase.functions.invoke('perf-cycles', {
+      const { data, error } = await supabase.functions.invoke('perf-templates', {
         method: 'POST',
         body: { action: 'publish', id },
       });
@@ -48,23 +17,8 @@ export const usePerformance = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perf-cycles'] });
-      toast({ title: 'Ciclo publicado com sucesso' });
-    },
-  });
-
-  const closeCycle = useMutation({
-    mutationFn: async (id: string) => {
-      const { data, error } = await supabase.functions.invoke('perf-cycles', {
-        method: 'POST',
-        body: { action: 'close', id },
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perf-cycles'] });
-      toast({ title: 'Ciclo encerrado com sucesso' });
+      queryClient.invalidateQueries({ queryKey: ['perf-templates'] });
+      toast({ title: 'Template publicado com sucesso' });
     },
   });
 
@@ -98,11 +52,11 @@ export const usePerformance = () => {
   });
 
   // Assignments
-  const useAssignments = (cycleId?: string) => {
+  const useAssignments = (templateId?: string) => {
     return useQuery({
-      queryKey: ['perf-assignments', cycleId],
+      queryKey: ['perf-assignments', templateId],
       queryFn: async () => {
-        const url = cycleId ? `perf-assignments?cycleId=${cycleId}` : 'perf-assignments';
+        const url = templateId ? `perf-assignments?templateId=${templateId}` : 'perf-assignments';
         const { data, error } = await supabase.functions.invoke(url, {
           method: 'GET',
         });
@@ -185,35 +139,15 @@ export const usePerformance = () => {
     },
   });
 
-  // Reports
-  const useReport = (cycleId: string) => {
-    return useQuery({
-      queryKey: ['perf-report', cycleId],
-      queryFn: async () => {
-        const { data, error } = await supabase.functions.invoke(
-          `perf-reports?cycleId=${cycleId}`,
-          { method: 'GET' }
-        );
-        if (error) throw error;
-        return data;
-      },
-      enabled: !!cycleId,
-    });
-  };
-
   return {
-    useCycles,
-    createCycle,
-    publishCycle,
-    closeCycle,
     useTemplates,
     createTemplate,
+    publishTemplate,
     useAssignments,
     createAssignments,
     useReviews,
     createReview,
     updateReview,
     submitReview,
-    useReport,
   };
 };
