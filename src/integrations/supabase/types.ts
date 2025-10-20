@@ -231,6 +231,189 @@ export type Database = {
         }
         Relationships: []
       }
+      perf_assignments: {
+        Row: {
+          created_at: string
+          cycle_id: string
+          due_at: string | null
+          evaluated_id: string
+          evaluator_id: string | null
+          id: string
+          kind: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cycle_id: string
+          due_at?: string | null
+          evaluated_id: string
+          evaluator_id?: string | null
+          id?: string
+          kind: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cycle_id?: string
+          due_at?: string | null
+          evaluated_id?: string
+          evaluator_id?: string | null
+          id?: string
+          kind?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perf_assignments_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "perf_cycles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perf_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          at: string
+          diff: Json | null
+          entity: string
+          entity_id: string
+          id: number
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          at?: string
+          diff?: Json | null
+          entity: string
+          entity_id: string
+          id?: number
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          at?: string
+          diff?: Json | null
+          entity?: string
+          entity_id?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      perf_cycles: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          period_end: string
+          period_start: string
+          status: string
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          period_end: string
+          period_start: string
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_cycles_template"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "perf_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perf_reviews: {
+        Row: {
+          answers: Json
+          assignment_id: string
+          created_at: string
+          id: string
+          score: number | null
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          answers?: Json
+          assignment_id: string
+          created_at?: string
+          id?: string
+          score?: number | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          answers?: Json
+          assignment_id?: string
+          created_at?: string
+          id?: string
+          score?: number | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perf_reviews_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "perf_assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perf_templates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          scale: Json
+          sections: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          scale?: Json
+          sections?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          scale?: Json
+          sections?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       timesheets: {
         Row: {
           admin_comments: string | null

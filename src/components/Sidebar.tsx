@@ -9,6 +9,7 @@ import {
   Clock, 
   UserX,
   Settings,
+  TrendingUp,
   Sun,
   Moon,
   LogOut
@@ -31,6 +32,7 @@ export const Sidebar = () => {
     { name: "Documentos", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
     { name: "Ausências", href: "/ausencias", icon: UserX },
+    { name: "Desempenho", href: "/perf", icon: TrendingUp },
     { name: "Configurações", href: "/configuracoes", icon: Settings },
   ];
 
@@ -40,6 +42,7 @@ export const Sidebar = () => {
     { name: "Documentos", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
     { name: "Ausências", href: "/ausencias", icon: UserX },
+    { name: "Desempenho", href: "/perf", icon: TrendingUp },
   ];
 
   const sidebarItems = isAdmin ? adminItems : collaboratorItems;

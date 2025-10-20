@@ -21,6 +21,8 @@ import TimeSheet from "@/pages/TimeSheet";
 import Ausencias from "@/pages/Ausencias";
 import EditEmployee from "@/pages/EditEmployee";
 import Configuracoes from "@/pages/Configuracoes";
+import Performance from "@/pages/Performance";
+import PerfCycles from "@/pages/PerfCycles";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -69,6 +71,8 @@ const App = () => (
               <Route path="/documentos" element={<Documentos />} />
               <Route path="/timesheet" element={<TimeSheet />} />
               <Route path="/ausencias" element={<Ausencias />} />
+              <Route path="/perf" element={<Performance />} />
+              <Route path="/perf/cycles" element={<PerfCycles />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
