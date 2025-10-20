@@ -109,6 +109,7 @@ export const usePerformance = () => {
         if (error) throw error;
         return data;
       },
+      retry: 0,
       enabled: true,
     });
   };

@@ -37,8 +37,7 @@ Deno.serve(async (req) => {
         .select(`
           *,
           perf_cycles(name, status),
-          perf_reviews(id, submitted_at, score),
-          employees(id, name, email)
+          perf_reviews(id, submitted_at, score)
         `);
 
       if (cycleId) {
