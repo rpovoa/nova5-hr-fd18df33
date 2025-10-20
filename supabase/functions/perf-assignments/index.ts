@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
           *,
           perf_cycles(name, status),
           perf_reviews(id, submitted_at, score),
-          employee:employees!perf_assignments_employee_id_fkey(id, name, email)
+          employees(id, name, email)
         `);
 
       if (cycleId) {
