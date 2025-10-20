@@ -24,6 +24,9 @@ import Configuracoes from "@/pages/Configuracoes";
 import Performance from "@/pages/Performance";
 import PerfCycles from "@/pages/PerfCycles";
 import PerfTemplates from "@/pages/PerfTemplates";
+import PerfAssignments from "@/pages/PerfAssignments";
+import MyReviews from "@/pages/MyReviews";
+import ReviewForm from "@/pages/ReviewForm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -75,6 +78,9 @@ const App = () => (
               <Route path="/perf" element={<Performance />} />
               <Route path="/perf/cycles" element={<PerfCycles />} />
               <Route path="/perf/templates" element={<PerfTemplates />} />
+              <Route path="/perf/assignments" element={<PerfAssignments />} />
+              <Route path="/perf/my-reviews" element={<MyReviews />} />
+              <Route path="/perf/review/:assignmentId" element={<ReviewForm />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

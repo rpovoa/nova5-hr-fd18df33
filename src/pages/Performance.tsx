@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useUserRole } from "@/hooks/useUserRole";
 import { usePerformance } from "@/hooks/usePerformance";
 import { Link } from "react-router-dom";
-import { ClipboardList, FileText, Target, TrendingUp } from "lucide-react";
+import { ClipboardList, FileText, Target, TrendingUp, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const Performance = () => {
@@ -86,13 +86,13 @@ const Performance = () => {
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Relatórios</CardTitle>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium">Atribuições</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <Link to="/perf/reports">
+                  <Link to="/perf/assignments">
                     <Button variant="link" className="p-0 h-auto mt-2">
-                      Ver relatórios
+                      Gerir atribuições
                     </Button>
                   </Link>
                 </CardContent>
@@ -157,7 +157,7 @@ const Performance = () => {
                         {assignment.kind === 'self' ? 'Autoavaliação' : 'Avaliação designada'}
                       </p>
                     </div>
-                    <Link to={`/perf/reviews/${assignment.id}`}>
+                    <Link to={`/perf/review/${assignment.id}`}>
                       <Button size="sm">Preencher</Button>
                     </Link>
                   </div>
