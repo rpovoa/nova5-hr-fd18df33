@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     if (req.method === 'GET') {
       const { data, error } = await supabase
         .from('perf_templates')
-        .select('*')
+        .select('*, clients(id, name)')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -49,6 +49,7 @@ Deno.serve(async (req) => {
         .from('perf_templates')
         .insert({
           name: body.name,
+          client_id: body.client_id || null,
           scale: body.scale || { min: 1, max: 5 },
           sections: body.sections || [],
         })

@@ -236,10 +236,8 @@ export type Database = {
           created_at: string
           cycle_id: string
           due_at: string | null
-          evaluated_id: string
-          evaluator_id: string | null
+          employee_id: string
           id: string
-          kind: string
           status: string
           updated_at: string
         }
@@ -247,10 +245,8 @@ export type Database = {
           created_at?: string
           cycle_id: string
           due_at?: string | null
-          evaluated_id: string
-          evaluator_id?: string | null
+          employee_id: string
           id?: string
-          kind: string
           status?: string
           updated_at?: string
         }
@@ -258,10 +254,8 @@ export type Database = {
           created_at?: string
           cycle_id?: string
           due_at?: string | null
-          evaluated_id?: string
-          evaluator_id?: string | null
+          employee_id?: string
           id?: string
-          kind?: string
           status?: string
           updated_at?: string
         }
@@ -389,6 +383,7 @@ export type Database = {
       }
       perf_templates: {
         Row: {
+          client_id: string | null
           created_at: string
           id: string
           name: string
@@ -397,6 +392,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          client_id?: string | null
           created_at?: string
           id?: string
           name: string
@@ -405,6 +401,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          client_id?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -412,7 +409,15 @@ export type Database = {
           sections?: Json
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "perf_templates_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       timesheets: {
         Row: {

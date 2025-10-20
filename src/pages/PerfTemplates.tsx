@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePerformance } from "@/hooks/usePerformance";
+import { useClients } from "@/hooks/useClients";
 import { Plus, Trash2, PlusCircle } from "lucide-react";
 import {
   Dialog,
@@ -12,6 +13,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import RoleProtectedRoute from "@/components/RoleProtectedRoute";
 import { Badge } from "@/components/ui/badge";
@@ -33,9 +41,11 @@ interface Section {
 const PerfTemplates = () => {
   const { useTemplates, createTemplate } = usePerformance();
   const { data: templates, isLoading } = useTemplates();
+  const { clients } = useClients();
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
+    client_id: '',
     scale: { min: 1, max: 5 },
     sections: [] as Section[],
   });
@@ -118,7 +128,7 @@ const PerfTemplates = () => {
     e.preventDefault();
     await createTemplate.mutateAsync(formData);
     setOpen(false);
-    setFormData({ name: '', scale: { min: 1, max: 5 }, sections: [] });
+    setFormData({ name: '', client_id: '', scale: { min: 1, max: 5 }, sections: [] });
   };
 
   if (isLoading) {
@@ -157,6 +167,26 @@ const PerfTemplates = () => {
                       placeholder="Ex: Avaliação Anual 2025"
                       required
                     />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="client">Cliente</Label>
+                    <Select
+                      value={formData.client_id}
+                      onValueChange={(value) => setFormData({ ...formData, client_id: value })}
+                      required
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecionar cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients?.map((client: any) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {client.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -331,6 +361,9 @@ const PerfTemplates = () => {
                       Escala {template.scale.min}-{template.scale.max}
                     </Badge>
                   </CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Cliente: {template.clients?.name || 'N/A'}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">

@@ -38,8 +38,7 @@ Deno.serve(async (req) => {
           *,
           perf_cycles(name, status),
           perf_reviews(id, submitted_at, score),
-          evaluated:employees!perf_assignments_evaluated_id_fkey(id, name, email),
-          evaluator:employees!perf_assignments_evaluator_id_fkey(id, name, email)
+          employee:employees!perf_assignments_employee_id_fkey(id, name, email)
         `);
 
       if (cycleId) {
@@ -59,34 +58,13 @@ Deno.serve(async (req) => {
       const body = await req.json();
       console.log('Creating assignments:', body);
       
-      const assignments = [];
-      
-      // Process each evaluated_id
-      for (const evaluatedId of body.evaluated_ids) {
-        // Self-assessment
-        if (body.include_self) {
-          assignments.push({
-            cycle_id: body.cycle_id,
-            evaluated_id: evaluatedId,
-            evaluator_id: evaluatedId,
-            kind: 'self',
-            due_at: body.due_at || null,
-            status: 'pending',
-          });
-        }
-        
-        // Manager/designated assessment
-        if (body.include_manager && body.evaluator_id) {
-          assignments.push({
-            cycle_id: body.cycle_id,
-            evaluated_id: evaluatedId,
-            evaluator_id: body.evaluator_id,
-            kind: 'designated',
-            due_at: body.due_at || null,
-            status: 'pending',
-          });
-        }
-      }
+      // Simplified: Just assign evaluation to employees
+      const assignments = body.employee_ids.map((employeeId: string) => ({
+        cycle_id: body.cycle_id,
+        employee_id: employeeId,
+        due_at: body.due_at || null,
+        status: 'pending',
+      }));
 
       const { data, error } = await supabase
         .from('perf_assignments')

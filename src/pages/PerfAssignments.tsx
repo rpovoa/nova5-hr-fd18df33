@@ -35,10 +35,7 @@ const PerfAssignments = () => {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     cycle_id: '',
-    evaluated_ids: [] as string[],
-    include_self: true,
-    include_manager: false,
-    evaluator_id: '',
+    employee_ids: [] as string[],
     due_at: '',
   });
 
@@ -47,10 +44,7 @@ const PerfAssignments = () => {
     
     const payload = {
       cycle_id: formData.cycle_id,
-      evaluated_ids: formData.evaluated_ids,
-      include_self: formData.include_self,
-      include_manager: formData.include_manager,
-      evaluator_id: formData.include_manager ? formData.evaluator_id : null,
+      employee_ids: formData.employee_ids,
       due_at: formData.due_at ? new Date(formData.due_at).toISOString() : null,
     };
     
@@ -58,10 +52,7 @@ const PerfAssignments = () => {
     setOpen(false);
     setFormData({
       cycle_id: '',
-      evaluated_ids: [],
-      include_self: true,
-      include_manager: false,
-      evaluator_id: '',
+      employee_ids: [],
       due_at: '',
     });
   };
@@ -116,22 +107,22 @@ const PerfAssignments = () => {
                   </div>
 
                   <div>
-                    <Label>Colaboradores a Avaliar</Label>
+                    <Label>Funcionários</Label>
                     <div className="border rounded-md p-4 space-y-2 max-h-48 overflow-y-auto">
                       {employees?.map((emp: any) => (
                         <div key={emp.id} className="flex items-center space-x-2">
                           <Checkbox
-                            checked={formData.evaluated_ids.includes(emp.id)}
+                            checked={formData.employee_ids.includes(emp.id)}
                             onCheckedChange={(checked) => {
                               if (checked) {
                                 setFormData({
                                   ...formData,
-                                  evaluated_ids: [...formData.evaluated_ids, emp.id],
+                                  employee_ids: [...formData.employee_ids, emp.id],
                                 });
                               } else {
                                 setFormData({
                                   ...formData,
-                                  evaluated_ids: formData.evaluated_ids.filter((id) => id !== emp.id),
+                                  employee_ids: formData.employee_ids.filter((id) => id !== emp.id),
                                 });
                               }
                             }}
@@ -141,48 +132,6 @@ const PerfAssignments = () => {
                       ))}
                     </div>
                   </div>
-
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={formData.include_self}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, include_self: checked as boolean })
-                      }
-                    />
-                    <Label>Incluir autoavaliação</Label>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={formData.include_manager}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, include_manager: checked as boolean })
-                      }
-                    />
-                    <Label>Incluir avaliador designado</Label>
-                  </div>
-
-                  {formData.include_manager && (
-                    <div>
-                      <Label htmlFor="evaluator">Avaliador</Label>
-                      <Select
-                        value={formData.evaluator_id}
-                        onValueChange={(value) => setFormData({ ...formData, evaluator_id: value })}
-                        required={formData.include_manager}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecionar avaliador" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {employees?.map((emp: any) => (
-                            <SelectItem key={emp.id} value={emp.id}>
-                              {emp.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
 
                   <div>
                     <Label htmlFor="due_at">Data Limite (opcional)</Label>
@@ -234,16 +183,11 @@ const PerfAssignments = () => {
                       <div className="flex justify-between items-start">
                         <div>
                           <CardTitle className="text-lg">
-                            {assignment.kind === 'self' ? 'Autoavaliação' : 'Avaliação Designada'}
+                            Avaliação
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
-                            Avaliado: {assignment.evaluated?.name || 'N/A'}
+                            Funcionário: {assignment.employee?.name || 'N/A'}
                           </p>
-                          {assignment.kind === 'designated' && (
-                            <p className="text-sm text-muted-foreground">
-                              Avaliador: {assignment.evaluator?.name || 'N/A'}
-                            </p>
-                          )}
                           {assignment.due_at && (
                             <p className="text-sm text-muted-foreground">
                               Data Limite: {new Date(assignment.due_at).toLocaleDateString('pt-PT')}

@@ -52,9 +52,7 @@ const MyReviews = () => {
                             {assignment.perf_cycles?.name || 'Ciclo'}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
-                            {assignment.kind === 'self'
-                              ? 'Autoavaliação'
-                              : `Avaliação de ${assignment.evaluated?.name || 'N/A'}`}
+                            Avaliação de Desempenho
                           </p>
                           {assignment.due_at && (
                             <p className="text-sm text-muted-foreground">
@@ -103,9 +101,7 @@ const MyReviews = () => {
                             {assignment.perf_cycles?.name || 'Ciclo'}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
-                            {assignment.kind === 'self'
-                              ? 'Autoavaliação'
-                              : `Avaliação de ${assignment.evaluated?.name || 'N/A'}`}
+                            Avaliação de Desempenho
                           </p>
                         </div>
                         <Badge>Submetida</Badge>

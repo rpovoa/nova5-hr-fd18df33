@@ -125,18 +125,13 @@ const ReviewForm = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-4xl font-bold text-foreground">
-              {assignment.kind === 'self' ? 'Autoavaliação' : 'Avaliação de Desempenho'}
+              Avaliação de Desempenho
             </h1>
             {isSubmitted && <Badge>Submetida</Badge>}
           </div>
           <p className="text-muted-foreground">
             {assignment.perf_cycles?.name} - {template.name}
           </p>
-          {assignment.kind === 'designated' && (
-            <p className="text-sm text-muted-foreground">
-              Avaliando: {assignment.evaluated?.name}
-            </p>
-          )}
         </div>
 
         <div className="space-y-6">
