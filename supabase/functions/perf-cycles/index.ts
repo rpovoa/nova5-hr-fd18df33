@@ -28,10 +28,7 @@ Deno.serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const pathParts = url.pathname.split('/').filter(Boolean);
-    const cycleId = pathParts[pathParts.length - 1];
-    const action = pathParts[pathParts.length - 1];
-
+    
     // GET /perf-cycles - List cycles
     if (req.method === 'GET') {
       const { data, error } = await supabase
@@ -46,10 +43,56 @@ Deno.serve(async (req) => {
       });
     }
 
-    // POST /perf-cycles - Create cycle
-    if (req.method === 'POST' && !cycleId.includes(':')) {
+    // POST /perf-cycles - Create or action on cycle
+    if (req.method === 'POST') {
       const body = await req.json();
       
+      // Check if it's an action (publish/close)
+      if (body.action === 'publish' && body.id) {
+        const { data, error } = await supabase
+          .from('perf_cycles')
+          .update({ status: 'active' })
+          .eq('id', body.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        await supabase.from('perf_audit').insert({
+          entity: 'cycle',
+          entity_id: body.id,
+          action: 'publish',
+          actor_id: user.id,
+        });
+
+        return new Response(JSON.stringify(data), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      if (body.action === 'close' && body.id) {
+        const { data, error } = await supabase
+          .from('perf_cycles')
+          .update({ status: 'closed' })
+          .eq('id', body.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        await supabase.from('perf_audit').insert({
+          entity: 'cycle',
+          entity_id: body.id,
+          action: 'close',
+          actor_id: user.id,
+        });
+
+        return new Response(JSON.stringify(data), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      // Create new cycle
       const { data, error } = await supabase
         .from('perf_cycles')
         .insert({
@@ -72,82 +115,6 @@ Deno.serve(async (req) => {
         action: 'create',
         actor_id: user.id,
         diff: { created: data },
-      });
-
-      return new Response(JSON.stringify(data), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // POST /perf-cycles/:id:publish - Publish cycle
-    if (req.method === 'POST' && action.includes(':publish')) {
-      const id = pathParts[pathParts.length - 2];
-
-      const { data, error } = await supabase
-        .from('perf_cycles')
-        .update({ status: 'active' })
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      await supabase.from('perf_audit').insert({
-        entity: 'cycle',
-        entity_id: id,
-        action: 'publish',
-        actor_id: user.id,
-      });
-
-      return new Response(JSON.stringify(data), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // POST /perf-cycles/:id:close - Close cycle
-    if (req.method === 'POST' && action.includes(':close')) {
-      const id = pathParts[pathParts.length - 2];
-
-      const { data, error } = await supabase
-        .from('perf_cycles')
-        .update({ status: 'closed' })
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      await supabase.from('perf_audit').insert({
-        entity: 'cycle',
-        entity_id: id,
-        action: 'close',
-        actor_id: user.id,
-      });
-
-      return new Response(JSON.stringify(data), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // PATCH /perf-cycles/:id - Update cycle
-    if (req.method === 'PATCH') {
-      const body = await req.json();
-      
-      const { data, error } = await supabase
-        .from('perf_cycles')
-        .update(body)
-        .eq('id', cycleId)
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      await supabase.from('perf_audit').insert({
-        entity: 'cycle',
-        entity_id: cycleId,
-        action: 'update',
-        actor_id: user.id,
-        diff: { updated: body },
       });
 
       return new Response(JSON.stringify(data), {

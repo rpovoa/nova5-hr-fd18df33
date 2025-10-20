@@ -34,7 +34,13 @@ Deno.serve(async (req) => {
     if (req.method === 'GET') {
       let query = supabase
         .from('perf_assignments')
-        .select('*, perf_cycles(name, status), perf_reviews(id, submitted_at, score)');
+        .select(`
+          *,
+          perf_cycles(name, status),
+          perf_reviews(id, submitted_at, score),
+          evaluated:employees!perf_assignments_evaluated_id_fkey(id, name, email),
+          evaluator:employees!perf_assignments_evaluator_id_fkey(id, name, email)
+        `);
 
       if (cycleId) {
         query = query.eq('cycle_id', cycleId);
@@ -48,71 +54,58 @@ Deno.serve(async (req) => {
       });
     }
 
-    // POST /perf-assignments:bulk - Bulk create assignments
+    // POST /perf-assignments - Bulk create assignments
     if (req.method === 'POST') {
       const body = await req.json();
+      console.log('Creating assignments:', body);
       
-      if (body.bulk) {
-        // Bulk creation for cycle
-        const assignments = [];
-        
-        for (const assignment of body.assignments) {
+      const assignments = [];
+      
+      // Process each evaluated_id
+      for (const evaluatedId of body.evaluated_ids) {
+        // Self-assessment
+        if (body.include_self) {
           assignments.push({
             cycle_id: body.cycle_id,
-            evaluated_id: assignment.evaluated_id,
-            evaluator_id: assignment.evaluator_id || null,
-            kind: assignment.kind,
-            due_at: assignment.due_at || null,
+            evaluated_id: evaluatedId,
+            evaluator_id: evaluatedId,
+            kind: 'self',
+            due_at: body.due_at || null,
             status: 'pending',
           });
         }
-
-        const { data, error } = await supabase
-          .from('perf_assignments')
-          .insert(assignments)
-          .select();
-
-        if (error) throw error;
-
-        await supabase.from('perf_audit').insert({
-          entity: 'assignment',
-          entity_id: body.cycle_id,
-          action: 'bulk_create',
-          actor_id: user.id,
-          diff: { count: assignments.length },
-        });
-
-        return new Response(JSON.stringify(data), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      } else {
-        // Single assignment creation
-        const { data, error } = await supabase
-          .from('perf_assignments')
-          .insert({
+        
+        // Manager/designated assessment
+        if (body.include_manager && body.evaluator_id) {
+          assignments.push({
             cycle_id: body.cycle_id,
-            evaluated_id: body.evaluated_id,
-            evaluator_id: body.evaluator_id || null,
-            kind: body.kind,
+            evaluated_id: evaluatedId,
+            evaluator_id: body.evaluator_id,
+            kind: 'designated',
             due_at: body.due_at || null,
             status: 'pending',
-          })
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        await supabase.from('perf_audit').insert({
-          entity: 'assignment',
-          entity_id: data.id,
-          action: 'create',
-          actor_id: user.id,
-        });
-
-        return new Response(JSON.stringify(data), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+          });
+        }
       }
+
+      const { data, error } = await supabase
+        .from('perf_assignments')
+        .insert(assignments)
+        .select();
+
+      if (error) throw error;
+
+      await supabase.from('perf_audit').insert({
+        entity: 'assignment',
+        entity_id: body.cycle_id,
+        action: 'bulk_create',
+        actor_id: user.id,
+        diff: { count: assignments.length },
+      });
+
+      return new Response(JSON.stringify(data), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {

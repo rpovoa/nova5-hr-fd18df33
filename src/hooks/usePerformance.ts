@@ -40,8 +40,9 @@ export const usePerformance = () => {
 
   const publishCycle = useMutation({
     mutationFn: async (id: string) => {
-      const { data, error } = await supabase.functions.invoke(`perf-cycles/${id}:publish`, {
+      const { data, error } = await supabase.functions.invoke('perf-cycles', {
         method: 'POST',
+        body: { action: 'publish', id },
       });
       if (error) throw error;
       return data;
@@ -54,8 +55,9 @@ export const usePerformance = () => {
 
   const closeCycle = useMutation({
     mutationFn: async (id: string) => {
-      const { data, error } = await supabase.functions.invoke(`perf-cycles/${id}:close`, {
+      const { data, error } = await supabase.functions.invoke('perf-cycles', {
         method: 'POST',
+        body: { action: 'close', id },
       });
       if (error) throw error;
       return data;
