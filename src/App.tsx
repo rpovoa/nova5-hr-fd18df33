@@ -23,6 +23,7 @@ import EditEmployee from "@/pages/EditEmployee";
 import Configuracoes from "@/pages/Configuracoes";
 import Performance from "@/pages/Performance";
 import PerfCycles from "@/pages/PerfCycles";
+import PerfTemplates from "@/pages/PerfTemplates";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -73,6 +74,7 @@ const App = () => (
               <Route path="/ausencias" element={<Ausencias />} />
               <Route path="/perf" element={<Performance />} />
               <Route path="/perf/cycles" element={<PerfCycles />} />
+              <Route path="/perf/templates" element={<PerfTemplates />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
