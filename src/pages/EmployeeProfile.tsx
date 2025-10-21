@@ -209,9 +209,19 @@ const EmployeeProfile = () => {
         {/* Documents Section */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <FileText className="mr-2 h-5 w-5" />
-              Documentos ({employeeDocuments.length})
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center">
+                <FileText className="mr-2 h-5 w-5" />
+                Documentos ({employeeDocuments.length})
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/documentos")}
+                className="text-sm text-purple-600 hover:text-purple-700"
+              >
+                Ver todos →
+              </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -245,9 +255,19 @@ const EmployeeProfile = () => {
         {/* Timesheets Section */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <Clock className="mr-2 h-5 w-5" />
-              Timesheets ({employeeTimesheets.length})
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Clock className="mr-2 h-5 w-5" />
+                Timesheets ({employeeTimesheets.length})
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/timesheet")}
+                className="text-sm text-purple-600 hover:text-purple-700"
+              >
+                Ver todos →
+              </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -288,9 +308,19 @@ const EmployeeProfile = () => {
         {/* Absences Section */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <Calendar className="mr-2 h-5 w-5" />
-              Ausências ({employeeAbsences.length})
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Calendar className="mr-2 h-5 w-5" />
+                Ausências ({employeeAbsences.length})
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/ausencias")}
+                className="text-sm text-purple-600 hover:text-purple-700"
+              >
+                Ver todos →
+              </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
