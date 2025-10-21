@@ -12,9 +12,10 @@ interface AbsenceViewModalProps {
   absence: Absence | null;
   isOpen: boolean;
   onClose: () => void;
+  onUpdate?: () => void;
 }
 
-const AbsenceViewModal = ({ absence, isOpen, onClose }: AbsenceViewModalProps) => {
+const AbsenceViewModal = ({ absence, isOpen, onClose, onUpdate }: AbsenceViewModalProps) => {
   const { approveAbsence, rejectAbsence } = useAbsences();
   const { isAdmin } = useUserRole();
   const [adminComments, setAdminComments] = useState("");
@@ -87,6 +88,7 @@ const AbsenceViewModal = ({ absence, isOpen, onClose }: AbsenceViewModalProps) =
     setLoading(true);
     try {
       await approveAbsence(absence.id, adminComments);
+      onUpdate?.();
       onClose();
     } catch (error) {
       console.error('Error approving absence:', error);
@@ -99,6 +101,7 @@ const AbsenceViewModal = ({ absence, isOpen, onClose }: AbsenceViewModalProps) =
     setLoading(true);
     try {
       await rejectAbsence(absence.id, adminComments);
+      onUpdate?.();
       onClose();
     } catch (error) {
       console.error('Error rejecting absence:', error);

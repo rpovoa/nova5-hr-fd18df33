@@ -13,11 +13,16 @@ import AbsenceForm from "@/components/AbsenceForm";
 import AbsenceViewModal from "@/components/AbsenceViewModal";
 
 const Ausencias = () => {
-  const { absences, loading, deleteAbsence } = useAbsences();
+  const { absences, loading, deleteAbsence, refetch } = useAbsences();
   const { isAdmin } = useUserRole();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedAbsence, setSelectedAbsence] = useState<Absence | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+
+  const handleFormSubmit = async () => {
+    setIsFormOpen(false);
+    await refetch();
+  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-PT');
@@ -88,6 +93,7 @@ const Ausencias = () => {
   const handleDelete = async (id: string) => {
     if (window.confirm('Tem certeza de que deseja excluir esta ausência?')) {
       await deleteAbsence(id);
+      await refetch();
     }
   };
 
@@ -129,7 +135,7 @@ const Ausencias = () => {
                 <DialogTitle>Criar Nova Ausência</DialogTitle>
               </DialogHeader>
               <AbsenceForm 
-                onSubmit={() => setIsFormOpen(false)}
+                onSubmit={handleFormSubmit}
                 onCancel={() => setIsFormOpen(false)}
               />
             </DialogContent>
@@ -222,6 +228,7 @@ const Ausencias = () => {
           setIsViewModalOpen(false);
           setSelectedAbsence(null);
         }}
+        onUpdate={refetch}
       />
     </div>
   );
