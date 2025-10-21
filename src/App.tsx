@@ -62,7 +62,7 @@ const App = () => (
           <AppLayout>
             <Routes>
               <Route path="/login" element={<Login />} />
-              <Route path="/" element={<Dashboard />} />
+              <Route path="/" element={<Colaboradores />} />
               <Route path="/colaboradores" element={<Colaboradores />} />
               <Route path="/colaboradores/new" element={<CreateEmployee />} />
               <Route path="/colaboradores/:id" element={<EmployeeProfile />} />
