@@ -8,7 +8,6 @@ import { Sidebar } from "@/components/Sidebar";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/Login";
-import Dashboard from "@/pages/Dashboard";
 import Colaboradores from "@/pages/Colaboradores";
 import CreateEmployee from "@/pages/CreateEmployee";
 import EmployeeProfile from "@/pages/EmployeeProfile";
