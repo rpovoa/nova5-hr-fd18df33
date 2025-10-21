@@ -4,7 +4,7 @@ import { Plus, Filter, Eye, Edit, Trash2, Key } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useUserRole } from "@/hooks/useUserRole";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,17 @@ import { TemporaryPasswordViewer } from "@/components/TemporaryPasswordViewer";
 const Colaboradores = () => {
   const navigate = useNavigate();
   const { employees, loading, deleteEmployee } = useEmployees();
-  const { isAdmin } = useUserRole();
+  const { isAdmin, isCollaborator, employeeId } = useUserRole();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showTempPassword, setShowTempPassword] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
+
+  // Redirect collaborators to their own profile
+  useEffect(() => {
+    if (isCollaborator && employeeId) {
+      navigate(`/colaboradores/${employeeId}`, { replace: true });
+    }
+  }, [isCollaborator, employeeId, navigate]);
 
   const handleDelete = async (id: string) => {
     await deleteEmployee(id);
