@@ -216,7 +216,7 @@ const handler = async (req: Request): Promise<Response> => {
     console.log('Employee created:', employee.id);
 
     // Create user role record
-    const { error: roleError } = await supabaseAdmin
+    const { error: roleInsertError } = await supabaseAdmin
       .from('user_roles')
       .insert([{
         user_id: authUser.user!.id,
@@ -224,12 +224,12 @@ const handler = async (req: Request): Promise<Response> => {
         employee_id: employee.id
       }]);
 
-    if (roleError) {
-      console.error('Error creating user role:', roleError);
+    if (roleInsertError) {
+      console.error('Error creating user role:', roleInsertError);
       // Clean up on error
       await supabaseAdmin.auth.admin.deleteUser(authUser.user!.id);
       await supabaseAdmin.from('employees').delete().eq('id', employee.id);
-      throw roleError;
+      throw roleInsertError;
     }
 
     console.log('User role created for:', authUser.user!.id);
