@@ -84,6 +84,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     console.log('Signing out');
     await supabase.auth.signOut();
+    window.location.href = '/login';
   };
 
   const refreshUser = async () => {
