@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
-  LayoutDashboard, 
   Users, 
   UserCheck, 
   FileText, 
@@ -26,7 +25,6 @@ export const Sidebar = () => {
 
   // Define menu items based on role
   const adminItems = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Colaboradores", href: "/colaboradores", icon: Users },
     { name: "Clientes", href: "/clientes", icon: UserCheck },
     { name: "Documentos", href: "/documentos", icon: FileText },
@@ -37,7 +35,6 @@ export const Sidebar = () => {
   ];
 
   const collaboratorItems = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Meu Perfil", href: employeeId ? `/colaboradores/${employeeId}` : "/colaboradores/null", icon: Users },
     { name: "Documentos", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
