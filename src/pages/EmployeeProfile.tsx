@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Edit, Trash2, FileText, Clock, Calendar } from "lucide-react";
+import { Edit, Trash2, FileText, Clock, Calendar } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -106,16 +106,7 @@ const EmployeeProfile = () => {
       <Header title={`${employee.name} ${employee.surname || ''}`} subtitle="Perfil do Colaborador" />
       
       <div className="p-6">
-        <div className="mb-6 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={() => navigate("/colaboradores")}
-            className="flex items-center"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Voltar para Colaboradores
-          </Button>
-          
+        <div className="mb-6 flex justify-end">
           <div className="flex space-x-2">
             {canEdit && (
               <Button
