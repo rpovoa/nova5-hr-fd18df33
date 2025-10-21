@@ -95,20 +95,22 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label>Arquivo</Label>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 w-full">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 flex-shrink-0"
               >
                 <Upload className="h-4 w-4" />
                 <span>Selecionar Arquivo</span>
               </Button>
               {selectedFile && (
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <File className="h-4 w-4" />
-                  <span>{selectedFile.name}</span>
+                <div className="flex items-center space-x-2 text-sm text-gray-600 flex-1 min-w-0">
+                  <File className="h-4 w-4 flex-shrink-0" />
+                  <span className="truncate" title={selectedFile.name}>
+                    {selectedFile.name}
+                  </span>
                 </div>
               )}
             </div>
