@@ -90,10 +90,10 @@ const EmployeeProfile = () => {
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
             <p className="text-gray-500">Colaborador não encontrado</p>
             <Button
-              onClick={() => navigate(isAdmin ? "/colaboradores" : "/")}
+              onClick={() => navigate("/colaboradores")}
               className="mt-4"
             >
-              {isAdmin ? "Voltar para Colaboradores" : "Voltar ao Dashboard"}
+              Voltar para Colaboradores
             </Button>
           </div>
         </div>
@@ -109,11 +109,11 @@ const EmployeeProfile = () => {
         <div className="mb-6 flex items-center justify-between">
           <Button
             variant="ghost"
-            onClick={() => navigate(isAdmin ? "/colaboradores" : "/")}
+            onClick={() => navigate("/colaboradores")}
             className="flex items-center"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            {isAdmin ? "Voltar para Colaboradores" : "Voltar ao Dashboard"}
+            Voltar para Colaboradores
           </Button>
           
           <div className="flex space-x-2">
