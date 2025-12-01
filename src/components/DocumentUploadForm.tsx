@@ -87,26 +87,26 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Upload de Documento</DialogTitle>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
             <Label>Arquivo</Label>
-            <div className="flex items-center space-x-2 w-full">
+            <div className="flex items-center gap-2 w-full">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center space-x-2 flex-shrink-0"
+                className="flex items-center gap-2 flex-shrink-0"
               >
                 <Upload className="h-4 w-4" />
                 <span>Selecionar Arquivo</span>
               </Button>
               {selectedFile && (
-                <div className="flex items-center space-x-2 text-sm text-gray-600 flex-1 min-w-0">
+                <div className="flex items-center gap-2 text-sm text-gray-600 flex-1 min-w-0">
                   <File className="h-4 w-4 flex-shrink-0" />
                   <span className="truncate" title={selectedFile.name}>
                     {selectedFile.name}
@@ -140,11 +140,12 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
             <Select
               value={formData.type}
               onValueChange={(value) => setFormData({ ...formData, type: value })}
+              required
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white z-50">
                 <SelectItem value="Fatura">Fatura</SelectItem>
                 <SelectItem value="Contrato">Contrato</SelectItem>
                 <SelectItem value="Relatório">Relatório</SelectItem>
@@ -165,7 +166,7 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione um colaborador" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white z-50 max-h-[200px]">
                   <SelectItem value="none">Nenhum colaborador</SelectItem>
                   {employees.map((employee) => (
                     <SelectItem key={employee.id} value={employee.id}>
@@ -177,7 +178,7 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
             </div>
           )}
 
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={handleClose}>
               Cancelar
             </Button>
