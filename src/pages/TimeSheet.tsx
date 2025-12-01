@@ -43,6 +43,7 @@ const TimeSheet = () => {
   const [viewingTimesheet, setViewingTimesheet] = useState(null);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [openMonths, setOpenMonths] = useState<string[]>([]);
+  const [selectedEmployee, setSelectedEmployee] = useState<string>('all');
   
   const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
   const { employees } = useEmployees();
@@ -57,12 +58,18 @@ const TimeSheet = () => {
     return months;
   }, []);
 
+  // Filter employees based on selection
+  const filteredEmployees = useMemo(() => {
+    if (selectedEmployee === 'all') return employees;
+    return employees.filter(emp => emp.id === selectedEmployee);
+  }, [employees, selectedEmployee]);
+
   // Group data by month and employee for admin view
   const monthlyData = useMemo(() => {
     return monthsToShow.map(monthDate => {
       const monthKey = format(monthDate, 'yyyy-MM');
       
-      const employeeStatuses = employees.map(employee => {
+      const employeeStatuses = filteredEmployees.map(employee => {
         const timesheet = timesheets.find(ts => 
           ts.employee_id === employee.id && 
           isSameMonth(new Date(ts.month), monthDate)
@@ -81,7 +88,7 @@ const TimeSheet = () => {
         employeeStatuses
       };
     });
-  }, [monthsToShow, employees, timesheets]);
+  }, [monthsToShow, filteredEmployees, timesheets]);
 
   const toggleMonth = (monthKey: string) => {
     setOpenMonths(prev => 
@@ -171,12 +178,27 @@ const TimeSheet = () => {
   // Admin view: grouped by month
   const renderAdminView = () => (
     <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <h3 className="text-2xl font-bold">Gestão de Timesheets</h3>
-        <Button onClick={handleCreateTimesheet}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nova Timesheet
-        </Button>
+        <div className="flex items-center gap-3">
+          <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
+            <SelectTrigger className="w-[220px]">
+              <SelectValue placeholder="Filtrar por colaborador" />
+            </SelectTrigger>
+            <SelectContent className="bg-white z-50">
+              <SelectItem value="all">Todos os colaboradores</SelectItem>
+              {employees.map(emp => (
+                <SelectItem key={emp.id} value={emp.id}>
+                  {emp.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button onClick={handleCreateTimesheet}>
+            <Plus className="w-4 h-4 mr-2" />
+            Nova Timesheet
+          </Button>
+        </div>
       </div>
 
       {loading ? (
