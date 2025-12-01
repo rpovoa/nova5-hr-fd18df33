@@ -1,22 +1,34 @@
 
 import { Header } from "@/components/Header";
-import { Plus, Filter, Eye, Edit, Trash2, Key } from "lucide-react";
+import { Plus, Filter, Eye, Edit, Trash2, Key, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useUserRole } from "@/hooks/useUserRole";
-import { useState, useEffect } from "react";
+import { useClients } from "@/hooks/useClients";
+import { useState, useEffect, useMemo } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { TemporaryPasswordViewer } from "@/components/TemporaryPasswordViewer";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const Colaboradores = () => {
   const navigate = useNavigate();
   const { employees, loading, deleteEmployee } = useEmployees();
+  const { clients } = useClients();
   const { isAdmin, isCollaborator, employeeId } = useUserRole();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showTempPassword, setShowTempPassword] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
+  
+  // Filter states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterClient, setFilterClient] = useState<string>("all");
+  const [filterContractType, setFilterContractType] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [showFilters, setShowFilters] = useState(false);
 
   // Redirect collaborators to their own profile
   useEffect(() => {
@@ -52,6 +64,41 @@ const Colaboradores = () => {
     );
   };
 
+  // Filter employees based on all active filters
+  const filteredEmployees = useMemo(() => {
+    return employees.filter(employee => {
+      // Search filter (name, email, role)
+      const matchesSearch = searchTerm === "" || 
+        employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        employee.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        employee.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (employee.surname && employee.surname.toLowerCase().includes(searchTerm.toLowerCase()));
+      
+      // Client filter
+      const matchesClient = filterClient === "all" || 
+        (filterClient === "none" && !employee.client) ||
+        employee.client === filterClient;
+      
+      // Contract type filter
+      const matchesContractType = filterContractType === "all" || 
+        employee.contract_type === filterContractType;
+      
+      // Status filter
+      const matchesStatus = filterStatus === "all" || 
+        (employee as any).registration_status === filterStatus;
+      
+      return matchesSearch && matchesClient && matchesContractType && matchesStatus;
+    });
+  }, [employees, searchTerm, filterClient, filterContractType, filterStatus]);
+
+  const hasActiveFilters = filterClient !== "all" || filterContractType !== "all" || filterStatus !== "all";
+
+  const clearFilters = () => {
+    setFilterClient("all");
+    setFilterContractType("all");
+    setFilterStatus("all");
+  };
+
   return (
     <div className="flex-1 bg-gray-50">
       <Header 
@@ -62,29 +109,108 @@ const Colaboradores = () => {
       <div className="p-6">
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <input
+            <div className="flex items-center space-x-4 flex-1">
+              <div className="relative w-80">
+                <Input
                   type="text"
-                  placeholder="Buscar"
-                  className="pl-4 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Buscar por nome, email ou cargo..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full"
                 />
               </div>
+              {searchTerm && (
+                <span className="text-sm text-gray-500">
+                  {filteredEmployees.length} resultado(s)
+                </span>
+              )}
             </div>
             <div className="flex items-center space-x-3">
               {isAdmin && (
                 <>
-                  <button className="flex items-center px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
-                    <Filter className="mr-2 h-4 w-4" />
-                    Filtros
-                  </button>
-                  <button 
+                  <Popover open={showFilters} onOpenChange={setShowFilters}>
+                    <PopoverTrigger asChild>
+                      <Button 
+                        variant="outline"
+                        className="flex items-center relative"
+                      >
+                        <Filter className="mr-2 h-4 w-4" />
+                        Filtros
+                        {hasActiveFilters && (
+                          <span className="absolute -top-1 -right-1 h-3 w-3 bg-purple-600 rounded-full" />
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80" align="end">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-medium text-sm">Filtros</h4>
+                          {hasActiveFilters && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={clearFilters}
+                              className="h-auto p-1 text-xs"
+                            >
+                              Limpar
+                            </Button>
+                          )}
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Cliente</label>
+                          <Select value={filterClient} onValueChange={setFilterClient}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Todos os clientes" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Todos os clientes</SelectItem>
+                              <SelectItem value="none">Sem cliente</SelectItem>
+                              {clients.map((client) => (
+                                <SelectItem key={client.id} value={client.name}>
+                                  {client.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Tipo de Contrato</label>
+                          <Select value={filterContractType} onValueChange={setFilterContractType}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Todos os tipos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Todos os tipos</SelectItem>
+                              <SelectItem value="Empresa">Empresa</SelectItem>
+                              <SelectItem value="Contrato">Contrato</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Status</label>
+                          <Select value={filterStatus} onValueChange={setFilterStatus}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Todos os status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Todos os status</SelectItem>
+                              <SelectItem value="confirmado">Confirmado</SelectItem>
+                              <SelectItem value="não confirmado">Não Confirmado</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  <Button 
                     onClick={() => navigate('/colaboradores/new')}
-                    className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Add novo colaborador
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -109,14 +235,16 @@ const Colaboradores = () => {
                       Carregando...
                     </td>
                   </tr>
-                ) : employees.length === 0 ? (
+                ) : filteredEmployees.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
-                      Nenhum funcionário encontrado
+                      {searchTerm || hasActiveFilters 
+                        ? "Nenhum funcionário encontrado com os filtros aplicados" 
+                        : "Nenhum funcionário encontrado"}
                     </td>
                   </tr>
                 ) : (
-                  employees.map((employee) => (
+                  filteredEmployees.map((employee) => (
                     <tr key={employee.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -208,7 +336,15 @@ const Colaboradores = () => {
           
           <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200">
             <div className="text-sm text-gray-500">
-              Total de {employees.length} funcionários
+              {searchTerm || hasActiveFilters ? (
+                <>
+                  Mostrando {filteredEmployees.length} de {employees.length} funcionários
+                </>
+              ) : (
+                <>
+                  Total de {employees.length} funcionários
+                </>
+              )}
             </div>
           </div>
         </div>
