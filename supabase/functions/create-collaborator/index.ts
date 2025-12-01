@@ -171,6 +171,24 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (authError) {
       console.error('Error creating auth user:', authError);
+      
+      // Handle specific error for duplicate email
+      if (authError.message?.includes('already been registered') || authError.code === 'email_exists') {
+        return new Response(
+          JSON.stringify({ 
+            success: false,
+            error: `O email ${requestData.email} já está registrado no sistema. Por favor, use um email diferente.`
+          }),
+          {
+            status: 400,
+            headers: {
+              'Content-Type': 'application/json',
+              ...corsHeaders,
+            },
+          }
+        );
+      }
+      
       throw authError;
     }
 

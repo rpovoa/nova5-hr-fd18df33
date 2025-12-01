@@ -125,7 +125,11 @@ export const useEmployees = () => {
         body: employeeData
       });
 
-      if (error) throw error;
+      if (error) {
+        // Extract error message from different error formats
+        const errorMessage = error.message || error.error || 'Erro ao criar colaborador';
+        throw new Error(errorMessage);
+      }
 
       if (!data.success) {
         throw new Error(data.error || 'Failed to create collaborator');
@@ -150,9 +154,18 @@ export const useEmployees = () => {
       };
     } catch (error: any) {
       console.error('Error creating employee:', error);
+      
+      // Extract the most specific error message available
+      let errorMessage = 'Erro ao criar colaborador';
+      if (error.message) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      }
+      
       toast({
         title: "Erro ao criar colaborador",
-        description: error.message || "Erro ao criar colaborador",
+        description: errorMessage,
         variant: "destructive",
       });
       return { data: null, error };
