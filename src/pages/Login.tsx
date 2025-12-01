@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [loginInput, setLoginInput] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,8 +21,8 @@ const Login = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password) {
-      toast.error("Por favor, preencha email e senha");
+    if (!loginInput || !password) {
+      toast.error("Por favor, preencha código de acesso/email e senha");
       return;
     }
 
@@ -29,8 +30,34 @@ const Login = () => {
 
     try {
       console.log('Submitting login form');
-      console.log('Email:', email);
+      console.log('Login input:', loginInput);
       console.log('Password length:', password.length);
+      
+      // Check if input is email or username
+      let email = loginInput;
+      const isEmail = loginInput.includes('@');
+      
+      // If not email, lookup email by username
+      if (!isEmail) {
+        console.log('Looking up email for username:', loginInput);
+        const { data: employeeData, error: lookupError } = await supabase
+          .from('employees')
+          .select('email')
+          .eq('username', loginInput)
+          .single();
+        
+        if (lookupError || !employeeData) {
+          console.error('Error looking up username:', lookupError);
+          toast.error("Código de acesso inválido", {
+            description: "Verifique se o código está correto"
+          });
+          setLoading(false);
+          return;
+        }
+        
+        email = employeeData.email;
+        console.log('Found email for username:', email);
+      }
       
       const { error } = await signIn(email, password);
       
@@ -91,16 +118,19 @@ const Login = () => {
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="loginInput">Código de Acesso ou Email</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Digite seu email"
+                  id="loginInput"
+                  type="text"
+                  value={loginInput}
+                  onChange={(e) => setLoginInput(e.target.value)}
+                  placeholder="Digite seu código de acesso ou email"
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                 />
+                <p className="text-xs text-muted-foreground">
+                  Use o código de acesso fornecido (ex: nome-1234) ou seu email
+                </p>
               </div>
               
               <div className="space-y-2">

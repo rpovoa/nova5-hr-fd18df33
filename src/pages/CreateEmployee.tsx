@@ -20,6 +20,7 @@ const CreateEmployee = () => {
     email: string;
     temporary_password: string;
     collaboratorName: string;
+    username: string;
   } | null>(null);
   const { clients } = useClients();
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,7 @@ const CreateEmployee = () => {
     name: "",
     surname: "",
     email: "",
+    username: "",
     mobile_phone: "",
     birth_day: "",
     gender: "",
@@ -43,6 +45,24 @@ const CreateEmployee = () => {
     country: "",
     zip_code: ""
   });
+
+  // Generate username from name
+  const generateUsername = (name: string) => {
+    if (!name) return "";
+    const cleanName = name.toLowerCase().trim().replace(/\s+/g, '');
+    const randomNumber = Math.floor(1000 + Math.random() * 9000);
+    return `${cleanName}-${randomNumber}`;
+  };
+
+  // Auto-generate username when name changes
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.value;
+    setFormData(prev => ({
+      ...prev,
+      name: name,
+      username: generateUsername(name)
+    }));
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -71,7 +91,8 @@ const CreateEmployee = () => {
         setCredentials({
           email: result.credentials.email,
           temporary_password: result.credentials.temporary_password,
-          collaboratorName: `${formData.name} ${formData.surname || ''}`.trim()
+          collaboratorName: `${formData.name} ${formData.surname || ''}`.trim(),
+          username: result.credentials.username
         });
         setShowCredentials(true);
       }
@@ -116,7 +137,7 @@ const CreateEmployee = () => {
                   id="name"
                   name="name"
                   value={formData.name}
-                  onChange={handleInputChange}
+                  onChange={handleNameChange}
                   required
                 />
               </div>
@@ -139,6 +160,20 @@ const CreateEmployee = () => {
                   onChange={handleInputChange}
                   required
                 />
+              </div>
+              <div>
+                <Label htmlFor="username">Código de Acesso *</Label>
+                <Input
+                  id="username"
+                  name="username"
+                  value={formData.username}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="Ex: nome-1234"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Este código será usado para login na aplicação
+                </p>
               </div>
               <div>
                 <Label htmlFor="mobile_phone">Telemóvel</Label>
@@ -341,6 +376,7 @@ const CreateEmployee = () => {
                 email={credentials.email}
                 temporaryPassword={credentials.temporary_password}
                 collaboratorName={credentials.collaboratorName}
+                username={credentials.username}
               />
             )}
             <Button onClick={handleCredentialsClose} variant="outline" className="w-full max-w-xs">

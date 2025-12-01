@@ -175,6 +175,7 @@ export type Database = {
           street_number: string | null
           surname: string | null
           updated_at: string
+          username: string | null
           zip_code: string | null
         }
         Insert: {
@@ -201,6 +202,7 @@ export type Database = {
           street_number?: string | null
           surname?: string | null
           updated_at?: string
+          username?: string | null
           zip_code?: string | null
         }
         Update: {
@@ -227,6 +229,7 @@ export type Database = {
           street_number?: string | null
           surname?: string | null
           updated_at?: string
+          username?: string | null
           zip_code?: string | null
         }
         Relationships: []
