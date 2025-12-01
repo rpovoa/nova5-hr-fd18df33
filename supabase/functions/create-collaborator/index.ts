@@ -10,6 +10,7 @@ const corsHeaders = {
 
 interface CreateCollaboratorRequest {
   email: string;
+  username: string;
   name: string;
   surname: string;
   role: string;
@@ -26,7 +27,7 @@ interface CreateCollaboratorRequest {
   country?: string;
   zip_code?: string;
   start_date?: string;
-  rate?: number;
+  dependents?: number;
 }
 
 const generateTemporaryPassword = (): string => {
@@ -129,9 +130,9 @@ const handler = async (req: Request): Promise<Response> => {
     const requestData: CreateCollaboratorRequest = await req.json();
     
     // Input validation
-    if (!requestData.email || !requestData.name || !requestData.role || !requestData.contract_type) {
+    if (!requestData.email || !requestData.name || !requestData.role || !requestData.contract_type || !requestData.username) {
       return new Response(
-        JSON.stringify({ error: 'Missing required fields: email, name, role, contract_type' }),
+        JSON.stringify({ error: 'Missing required fields: email, name, role, contract_type, username' }),
         {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders },
@@ -194,10 +195,11 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log('Auth user created:', authUser.user?.id);
 
-    // Create employee record (without temporary password)
+    // Create employee record
     const employeeData = {
       name: requestData.name,
       email: requestData.email,
+      username: requestData.username,
       role: requestData.role,
       client: requestData.client,
       contract_type: requestData.contract_type,
@@ -213,7 +215,7 @@ const handler = async (req: Request): Promise<Response> => {
       country: requestData.country,
       zip_code: requestData.zip_code,
       start_date: requestData.start_date,
-      rate: requestData.rate,
+      dependents: requestData.dependents,
       avatar_url: '',
       registration_status: 'não confirmado'
     };
@@ -258,7 +260,8 @@ const handler = async (req: Request): Promise<Response> => {
         employee: employee,
         auth_user_id: authUser.user!.id,
         temporary_password: temporaryPassword,
-        email: requestData.email
+        email: requestData.email,
+        username: requestData.username
       }),
       {
         status: 200,

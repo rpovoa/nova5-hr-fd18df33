@@ -8,6 +8,7 @@ export interface Employee {
   name: string;
   surname?: string;
   email: string;
+  username?: string;
   mobile_phone?: string;
   birth_day?: string;
   gender?: string;
@@ -34,6 +35,7 @@ type EmployeeFromDB = {
   name: string;
   surname: string | null;
   email: string;
+  username: string | null;
   mobile_phone: string | null;
   birth_day: string | null;
   gender: string | null;
@@ -64,6 +66,7 @@ export const useEmployees = () => {
   const transformEmployee = (dbEmployee: EmployeeFromDB): Employee => ({
     ...dbEmployee,
     surname: dbEmployee.surname || undefined,
+    username: dbEmployee.username || undefined,
     mobile_phone: dbEmployee.mobile_phone || undefined,
     birth_day: dbEmployee.birth_day || undefined,
     gender: dbEmployee.gender || undefined,
@@ -152,7 +155,8 @@ export const useEmployees = () => {
         error: null,
         credentials: {
           email: data.email,
-          temporary_password: data.temporary_password
+          temporary_password: data.temporary_password,
+          username: data.username
         }
       };
     } catch (error: any) {
