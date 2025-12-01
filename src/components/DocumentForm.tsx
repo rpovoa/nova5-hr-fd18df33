@@ -104,7 +104,8 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
                 <SelectItem value="Contrato">Contrato</SelectItem>
                 <SelectItem value="Relatório">Relatório</SelectItem>
                 <SelectItem value="Certificado">Certificado</SelectItem>
-                <SelectItem value="Outro">Outro</SelectItem>
+                <SelectItem value="Mapa de km">Mapa de km</SelectItem>
+                <SelectItem value="Outros">Outros</SelectItem>
               </SelectContent>
             </Select>
           </div>
