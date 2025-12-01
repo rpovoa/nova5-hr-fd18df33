@@ -159,6 +159,7 @@ export type Database = {
           contract_type: string
           country: string | null
           created_at: string
+          dependents: number | null
           email: string
           full_address: string | null
           gender: string | null
@@ -167,7 +168,6 @@ export type Database = {
           mobile_phone: string | null
           name: string
           nationality: string | null
-          rate: number | null
           registration_status: string | null
           role: string
           start_date: string | null
@@ -185,6 +185,7 @@ export type Database = {
           contract_type: string
           country?: string | null
           created_at?: string
+          dependents?: number | null
           email: string
           full_address?: string | null
           gender?: string | null
@@ -193,7 +194,6 @@ export type Database = {
           mobile_phone?: string | null
           name: string
           nationality?: string | null
-          rate?: number | null
           registration_status?: string | null
           role: string
           start_date?: string | null
@@ -211,6 +211,7 @@ export type Database = {
           contract_type?: string
           country?: string | null
           created_at?: string
+          dependents?: number | null
           email?: string
           full_address?: string | null
           gender?: string | null
@@ -219,7 +220,6 @@ export type Database = {
           mobile_phone?: string | null
           name?: string
           nationality?: string | null
-          rate?: number | null
           registration_status?: string | null
           role?: string
           start_date?: string | null

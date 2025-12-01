@@ -185,7 +185,7 @@ const EmployeeProfile = () => {
               <div><strong>Cargo:</strong> {employee.role}</div>
               <div><strong>Cliente:</strong> {employee.client || '-'}</div>
               <div><strong>Data de Início:</strong> {formatDate(employee.start_date)}</div>
-              <div><strong>Taxa/Salário:</strong> {employee.rate ? `€${employee.rate}` : '-'}</div>
+              <div><strong>Agregado Familiar:</strong> {employee.dependents !== undefined ? `${employee.dependents} dependente(s)` : '-'}</div>
               <div><strong>Tipo de Contrato:</strong> {employee.contract_type}</div>
             </CardContent>
           </Card>

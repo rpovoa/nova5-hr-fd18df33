@@ -36,6 +36,7 @@ const CreateEmployee = () => {
     client: "",
     contract_type: "Empresa" as "Empresa" | "Contrato",
     start_date: "",
+    dependents: 0,
     street: "",
     street_number: "",
     city: "",
@@ -190,6 +191,17 @@ const CreateEmployee = () => {
                   id="nationality"
                   name="nationality"
                   value={formData.nationality}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <Label htmlFor="dependents">Agregado Familiar (Nº Dependentes)</Label>
+                <Input
+                  id="dependents"
+                  name="dependents"
+                  type="number"
+                  min="0"
+                  value={formData.dependents}
                   onChange={handleInputChange}
                 />
               </div>
