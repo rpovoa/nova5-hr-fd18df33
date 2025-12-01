@@ -17,7 +17,7 @@ export interface Employee {
   client?: string;
   contract_type: 'Empresa' | 'Contrato';
   start_date?: string;
-  rate?: number;
+  dependents?: number;
   street?: string;
   street_number?: string;
   city?: string;
@@ -43,7 +43,7 @@ type EmployeeFromDB = {
   client: string | null;
   contract_type: string;
   start_date: string | null;
-  rate: number | null;
+  dependents: number | null;
   street: string | null;
   street_number: string | null;
   city: string | null;
@@ -72,7 +72,7 @@ export const useEmployees = () => {
     client: dbEmployee.client || undefined,
     contract_type: dbEmployee.contract_type as 'Empresa' | 'Contrato',
     start_date: dbEmployee.start_date || undefined,
-    rate: dbEmployee.rate || undefined,
+    dependents: dbEmployee.dependents || undefined,
     street: dbEmployee.street || undefined,
     street_number: dbEmployee.street_number || undefined,
     city: dbEmployee.city || undefined,
