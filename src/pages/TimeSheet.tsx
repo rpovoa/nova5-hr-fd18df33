@@ -719,10 +719,10 @@ const TimeSheet = () => {
                             </DropdownMenuItem>
                           )}
                           
-                          {timesheet.status === 'draft' && (
+                          {(timesheet.status === 'draft' || timesheet.status === 'rejected') && (
                             <DropdownMenuItem onClick={() => submitTimesheet(timesheet.id)}>
                               <Check className="w-4 h-4 mr-2" />
-                              Enviar para Aprovação
+                              {timesheet.status === 'rejected' ? 'Reenviar para Aprovação' : 'Enviar para Aprovação'}
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>

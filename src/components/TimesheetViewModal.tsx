@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Check, X, User, Calendar, Clock, FileText, MessageSquare } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -143,6 +144,21 @@ export const TimesheetViewModal = ({
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Alerta de Rejeição */}
+          {timesheet.status === 'rejected' && (
+            <Alert className="border-red-200 bg-red-50">
+              <X className="h-4 w-4 text-red-600" />
+              <AlertDescription className="text-red-800">
+                Esta timesheet foi rejeitada. Você pode editá-la e reenviá-la para nova aprovação.
+                {timesheet.admin_comments && (
+                  <div className="mt-2 p-2 bg-white rounded border border-red-100">
+                    <strong>Motivo da rejeição:</strong> {timesheet.admin_comments}
+                  </div>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
+
           {/* Informações Gerais */}
           <Card>
             <CardHeader>
