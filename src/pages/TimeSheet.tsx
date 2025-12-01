@@ -1,14 +1,15 @@
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { TimesheetForm } from "@/components/TimesheetForm";
 import { TimesheetViewModal } from "@/components/TimesheetViewModal";
 import { useTimesheets } from "@/hooks/useTimesheets";
 import { useUserRole } from "@/hooks/useUserRole";
-import { format } from "date-fns";
+import { useEmployees } from "@/hooks/useEmployees";
+import { format, startOfMonth, endOfMonth, isSameMonth, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2 } from "lucide-react";
+import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2, AlertCircle } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -24,6 +25,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const TimeSheet = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -31,9 +40,44 @@ const TimeSheet = () => {
   const [editingTimesheet, setEditingTimesheet] = useState(null);
   const [viewingTimesheet, setViewingTimesheet] = useState(null);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
+  const [selectedMonth, setSelectedMonth] = useState<string>('all');
   
   const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
+  const { employees } = useEmployees();
   const { isAdmin } = useUserRole();
+
+  // Get available months from timesheets
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>();
+    timesheets.forEach(ts => {
+      const monthKey = format(new Date(ts.month), 'yyyy-MM');
+      months.add(monthKey);
+    });
+    return Array.from(months).sort().reverse();
+  }, [timesheets]);
+
+  // Filter timesheets by selected month
+  const filteredTimesheets = useMemo(() => {
+    if (selectedMonth === 'all') return timesheets;
+    return timesheets.filter(ts => {
+      const tsMonth = format(new Date(ts.month), 'yyyy-MM');
+      return tsMonth === selectedMonth;
+    });
+  }, [timesheets, selectedMonth]);
+
+  // Find employees missing timesheets for selected month
+  const missingTimesheets = useMemo(() => {
+    if (!isAdmin || selectedMonth === 'all') return [];
+    
+    const selectedDate = parseISO(selectedMonth + '-01');
+    const employeesWithTimesheets = new Set(
+      timesheets
+        .filter(ts => isSameMonth(new Date(ts.month), selectedDate))
+        .map(ts => ts.employee_id)
+    );
+    
+    return employees.filter(emp => !employeesWithTimesheets.has(emp.id));
+  }, [employees, timesheets, selectedMonth, isAdmin]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -112,15 +156,47 @@ const TimeSheet = () => {
     <div className="flex-1 bg-background">
       <Header title="Timesheets" />
       
-      <div className="p-6">
+      <div className="p-6 space-y-6">
+        {/* Missing Timesheets Alert */}
+        {isAdmin && selectedMonth !== 'all' && missingTimesheets.length > 0 && (
+          <Alert className="border-orange-200 bg-orange-50">
+            <AlertCircle className="h-4 w-4 text-orange-600" />
+            <AlertDescription className="text-orange-900">
+              <strong>{missingTimesheets.length} colaborador(es) não preencheram timesheet para {format(parseISO(selectedMonth + '-01'), 'MMMM yyyy', { locale: ptBR })}:</strong>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {missingTimesheets.map(emp => (
+                  <Badge key={emp.id} variant="outline" className="border-orange-300 text-orange-900">
+                    {emp.name}
+                  </Badge>
+                ))}
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="bg-card rounded-lg border">
           <div className="p-6 border-b">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
               <h3 className="text-lg font-semibold">Timesheets</h3>
-              <Button onClick={handleCreateTimesheet}>
-                <Plus className="w-4 h-4 mr-2" />
-                Nova Timesheet
-              </Button>
+              <div className="flex items-center gap-4">
+                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue placeholder="Filtrar por mês" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white z-50">
+                    <SelectItem value="all">Todos os meses</SelectItem>
+                    {availableMonths.map(month => (
+                      <SelectItem key={month} value={month}>
+                        {format(parseISO(month + '-01'), 'MMMM yyyy', { locale: ptBR })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button onClick={handleCreateTimesheet}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nova Timesheet
+                </Button>
+              </div>
             </div>
           </div>
           
@@ -151,7 +227,7 @@ const TimeSheet = () => {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  timesheets.map((timesheet) => (
+                  filteredTimesheets.map((timesheet) => (
                     <TableRow key={timesheet.id}>
                       <TableCell>
                         {format(new Date(timesheet.month), 'MMMM yyyy', { locale: ptBR })}
