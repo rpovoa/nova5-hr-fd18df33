@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, FileText, Clock, Calendar } from "lucide-react";
+import { Edit, Trash2, FileText, Clock, Calendar, Download } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -18,7 +18,7 @@ const EmployeeProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getEmployee, deleteEmployee } = useEmployees();
-  const { documents, loading: documentsLoading } = useDocuments();
+  const { documents, loading: documentsLoading, downloadDocument } = useDocuments();
   const { isAdmin, employeeId } = useUserRole();
   const { timesheets: allTimesheets, loading: timesheetsLoading } = useTimesheets();
   const { absences: allAbsences, loading: absencesLoading } = useAbsences();
@@ -242,8 +242,20 @@ const EmployeeProfile = () => {
                         <p className="text-sm text-gray-500">{document.type}</p>
                       </div>
                     </div>
-                    <div className="text-sm text-gray-500">
-                      {formatDate(document.created_at)}
+                    <div className="flex items-center space-x-3">
+                      <span className="text-sm text-gray-500">
+                        {formatDate(document.created_at)}
+                      </span>
+                      {document.file_url && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => downloadDocument(document)}
+                          className="text-purple-600 hover:text-purple-700"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}
