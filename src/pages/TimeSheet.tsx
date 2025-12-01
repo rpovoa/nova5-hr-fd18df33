@@ -380,11 +380,6 @@ const TimeSheet = () => {
               </Button>
             </div>
           )}
-          
-          <Button onClick={handleCreateTimesheet}>
-            <Plus className="w-4 h-4 mr-2" />
-            Nova Timesheet
-          </Button>
         </div>
       </div>
 
