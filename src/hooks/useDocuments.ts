@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
+import { createNotification } from '@/utils/notificationHelpers';
 
 export interface Document {
   id: string;
@@ -105,9 +106,23 @@ export const useDocuments = () => {
 
       if (docError) throw docError;
 
-      // Log successful upload by collaborator (notifications disabled temporarily)
+      // Create notification if collaborator uploaded document
       if (!isAdmin && employeeId) {
-        console.log(`Document uploaded by collaborator: ${documentData.name}`);
+        const { data: employeeData } = await supabase
+          .from('employees')
+          .select('name')
+          .eq('id', employeeId)
+          .single();
+
+        if (employeeData) {
+          await createNotification({
+            type: 'document',
+            employeeId: employeeId,
+            employeeName: employeeData.name,
+            action: 'upload',
+            link: '/documentos'
+          });
+        }
       }
 
       toast({

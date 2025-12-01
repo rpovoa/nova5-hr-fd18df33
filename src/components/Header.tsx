@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NotificationBell } from "@/components/NotificationBell";
 
 interface HeaderProps {
   title: string;
@@ -41,7 +42,7 @@ export const Header = ({ title, subtitle }: HeaderProps) => {
           </div>
           
           <button className="p-2 text-gray-400 hover:text-gray-600">
-            <Bell className="h-5 w-5" />
+            <NotificationBell />
           </button>
           
           <DropdownMenu>

@@ -1,56 +1,62 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { useUserRole } from '@/hooks/useUserRole';
 
 export interface Notification {
   id: string;
-  recipient_user_id: string;
+  user_id: string;
+  employee_id: string | null;
+  type: string;
   title: string;
   message: string;
-  type: string;
+  link: string | null;
   read: boolean;
-  related_document_id: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export const useNotifications = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
   const { toast } = useToast();
-  const { isAdmin } = useUserRole();
 
   const fetchNotifications = async () => {
     try {
       setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
       
-      // For now, return empty notifications until the notifications table types are properly generated
-      console.log('Notifications feature temporarily disabled until database types are generated');
-      setNotifications([]);
-      setUnreadCount(0);
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+
+      setNotifications(data || []);
+      setUnreadCount((data || []).filter(n => !n.read).length);
     } catch (error) {
       console.error('Error fetching notifications:', error);
-      toast({
-        title: "Erro",
-        description: "Erro ao carregar notificações",
-        variant: "destructive",
-      });
-      setNotifications([]);
-      setUnreadCount(0);
     } finally {
       setLoading(false);
     }
   };
 
-  const markAsRead = async (id: string) => {
+  const markAsRead = async (notificationId: string) => {
     try {
-      // For now, just update local state until types are properly generated
-      console.log('Mark as read temporarily disabled:', id);
-      setNotifications(prev => 
-        prev.map(n => n.id === id ? { ...n, read: true } : n)
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('id', notificationId);
+
+      if (error) throw error;
+
+      setNotifications(prev =>
+        prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error) {
@@ -58,39 +64,107 @@ export const useNotifications = () => {
     }
   };
 
-  const createNotification = async (
-    recipientUserId: string,
-    title: string,
-    message: string,
-    type: string = 'info',
-    relatedDocumentId?: string
-  ) => {
+  const markAllAsRead = async () => {
     try {
-      // For now, just log the notification creation until types are properly generated
-      console.log('Create notification temporarily disabled:', {
-        recipientUserId,
-        title,
-        message,
-        type,
-        relatedDocumentId
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('user_id', user.id)
+        .eq('read', false);
+
+      if (error) throw error;
+
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      setUnreadCount(0);
+
+      toast({
+        title: "Sucesso",
+        description: "Todas as notificações foram marcadas como lidas",
       });
     } catch (error) {
-      console.error('Error creating notification:', error);
+      console.error('Error marking all as read:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao marcar notificações como lidas",
+        variant: "destructive",
+      });
     }
   };
 
-  useEffect(() => {
-    if (isAdmin !== null) {
-      fetchNotifications();
+  const deleteNotification = async (notificationId: string) => {
+    try {
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', notificationId);
+
+      if (error) throw error;
+
+      setNotifications(prev => prev.filter(n => n.id !== notificationId));
+      
+      toast({
+        title: "Sucesso",
+        description: "Notificação excluída",
+      });
+    } catch (error) {
+      console.error('Error deleting notification:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao excluir notificação",
+        variant: "destructive",
+      });
     }
-  }, [isAdmin]);
+  };
+
+  // Setup realtime subscription
+  useEffect(() => {
+    fetchNotifications();
+
+    const setupRealtime = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const channel = supabase
+        .channel('notifications-changes')
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'notifications',
+            filter: `user_id=eq.${user.id}`
+          },
+          (payload) => {
+            const newNotification = payload.new as Notification;
+            setNotifications(prev => [newNotification, ...prev]);
+            setUnreadCount(prev => prev + 1);
+
+            toast({
+              title: newNotification.title,
+              description: newNotification.message,
+            });
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    };
+
+    setupRealtime();
+  }, []);
 
   return {
     notifications,
-    unreadCount,
     loading,
-    fetchNotifications,
+    unreadCount,
     markAsRead,
-    createNotification,
+    markAllAsRead,
+    deleteNotification,
+    refetch: fetchNotifications,
   };
 };
