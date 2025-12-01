@@ -24,6 +24,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
   const [formData, setFormData] = useState({
     month: "",
     period_type: "day" as "day" | "week" | "month",
+    unit_type: "hours" as "hours" | "days",
     notes: "",
     employee_id: "",
   });
@@ -38,6 +39,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
       setFormData({
         month: timesheet.month,
         period_type: timesheet.period_type,
+        unit_type: (timesheet.timesheet_data as any)?.unit_type || "hours",
         notes: timesheet.notes || "",
         employee_id: timesheet.employee_id || "",
       });
@@ -49,6 +51,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
       setFormData({
         month: monthString,
         period_type: "day",
+        unit_type: "hours",
         notes: "",
         employee_id: "",
       });
@@ -101,11 +104,11 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
     }
   };
 
-  const calculateTotalHours = (): number => {
+  const calculateTotal = (): number => {
     const values = Object.values(timesheetEntries);
     let total = 0;
-    for (const hours of values) {
-      const numericValue = parseFloat(String(hours));
+    for (const value of values) {
+      const numericValue = parseFloat(String(value));
       if (!isNaN(numericValue)) {
         total += numericValue;
       }
@@ -113,24 +116,38 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
     return total;
   };
 
+  const getUnitLabel = () => {
+    return formData.unit_type === 'hours' ? 'horas' : 'dias';
+  };
+
+  const getMaxValue = () => {
+    if (formData.unit_type === 'days') {
+      return formData.period_type === 'day' ? 1 : 31;
+    }
+    return formData.period_type === 'day' ? 24 : 744; // 24h per day or 31*24 for month
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const totalHours = calculateTotalHours();
+      const total = calculateTotal();
       
       await onSubmit({
         month: formData.month,
         period_type: formData.period_type,
-        timesheet_data: timesheetEntries,
-        total_hours: totalHours,
+        timesheet_data: { 
+          ...timesheetEntries, 
+          unit_type: formData.unit_type 
+        },
+        total_hours: total,
         notes: formData.notes,
         employee_id: formData.employee_id,
       });
 
       onClose();
-      setFormData({ month: "", period_type: "day", notes: "", employee_id: "" });
+      setFormData({ month: "", period_type: "day", unit_type: "hours", notes: "", employee_id: "" });
       setTimesheetEntries({});
     } catch (error) {
       console.error('Error submitting timesheet:', error);
@@ -151,7 +168,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label htmlFor="month">Mês</Label>
               <Input
@@ -180,10 +197,30 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione o tipo" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white z-50">
                   <SelectItem value="day">Por Dia</SelectItem>
                   <SelectItem value="week">Por Semana</SelectItem>
-                  <SelectItem value="month">Por Mês</SelectItem>
+                  <SelectItem value="month">Total do Mês</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="unit_type">Unidade</Label>
+              <Select
+                value={formData.unit_type}
+                onValueChange={(value: "hours" | "days") => {
+                  setFormData({ ...formData, unit_type: value });
+                  setTimesheetEntries({});
+                }}
+                disabled={mode === 'edit'}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione a unidade" />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50">
+                  <SelectItem value="hours">Horas</SelectItem>
+                  <SelectItem value="days">Dias</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -215,32 +252,36 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
           {formData.month && (
             <Card>
               <CardHeader>
-                <CardTitle>Horas Trabalhadas</CardTitle>
+                <CardTitle>
+                  {formData.unit_type === 'hours' ? 'Horas Trabalhadas' : 'Dias Trabalhados'}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {timeEntries.map((date) => {
                     const key = getPeriodKey(date);
                     return (
-                      <div key={key} className="flex items-center justify-between">
+                      <div key={key} className="flex items-center justify-between gap-4">
                         <Label className="flex-1">
                           {formatPeriodLabel(date)}
                         </Label>
                         <div className="flex items-center space-x-2">
                           <Input
                             type="number"
-                            step="0.5"
+                            step={formData.unit_type === 'hours' ? '0.5' : '0.25'}
                             min="0"
-                            max="24"
+                            max={getMaxValue()}
                             placeholder="0"
                             value={timesheetEntries[key] || ""}
                             onChange={(e) => setTimesheetEntries({
                               ...timesheetEntries,
                               [key]: e.target.value
                             })}
-                            className="w-20"
+                            className="w-24"
                           />
-                          <span className="text-sm text-muted-foreground">horas</span>
+                          <span className="text-sm text-muted-foreground w-12">
+                            {getUnitLabel()}
+                          </span>
                         </div>
                       </div>
                     );
@@ -248,8 +289,8 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
                   
                   <div className="border-t pt-4">
                     <div className="flex items-center justify-between font-semibold">
-                      <span>Total de Horas:</span>
-                      <span>{calculateTotalHours().toFixed(1)} horas</span>
+                      <span>Total:</span>
+                      <span>{calculateTotal().toFixed(formData.unit_type === 'hours' ? 1 : 2)} {getUnitLabel()}</span>
                     </div>
                   </div>
                 </div>

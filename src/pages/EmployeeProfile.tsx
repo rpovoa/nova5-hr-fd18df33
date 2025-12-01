@@ -298,7 +298,7 @@ const EmployeeProfile = () => {
                       <div>
                         <p className="font-medium">Timesheet {timesheet.month}</p>
                         <p className="text-sm text-gray-500">
-                          {timesheet.total_hours}h • {timesheet.period_type}
+                          {timesheet.total_hours}{timesheet.timesheet_data?.unit_type === 'days' ? 'd' : 'h'} • {timesheet.period_type}
                         </p>
                       </div>
                     </div>

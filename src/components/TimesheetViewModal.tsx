@@ -90,12 +90,21 @@ export const TimesheetViewModal = ({
       }
     }
     
-    return { dateLabel, hours: parseFloat(value) };
+    return { dateLabel, value: parseFloat(value) };
+  };
+
+  const getUnitType = () => {
+    return (timesheet.timesheet_data as any)?.unit_type || 'hours';
+  };
+
+  const getUnitLabel = () => {
+    return getUnitType() === 'hours' ? 'horas' : 'dias';
   };
 
   const timeEntries = Object.entries(timesheet.timesheet_data || {})
+    .filter(([key]) => key !== 'unit_type')
     .map(([key, value]) => formatTimeEntry(key, String(value)))
-    .filter(entry => entry !== null && entry.hours > 0);
+    .filter(entry => entry !== null && entry.value > 0);
 
   const handleApprove = async () => {
     setLoading(true);
@@ -170,8 +179,12 @@ export const TimesheetViewModal = ({
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-medium text-muted-foreground">Total de Horas</Label>
-                  <p className="text-lg font-bold text-primary">{timesheet.total_hours}h</p>
+                  <Label className="text-sm font-medium text-muted-foreground">
+                    Total de {getUnitType() === 'hours' ? 'Horas' : 'Dias'}
+                  </Label>
+                  <p className="text-lg font-bold text-primary">
+                    {timesheet.total_hours}{getUnitType() === 'hours' ? 'h' : 'd'}
+                  </p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">Data de Criação</Label>
@@ -188,7 +201,7 @@ export const TimesheetViewModal = ({
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Clock className="w-4 h-4" />
-                Detalhes das Horas Trabalhadas
+                Detalhes {getUnitType() === 'hours' ? 'das Horas' : 'dos Dias'} Trabalhados
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -197,7 +210,9 @@ export const TimesheetViewModal = ({
                   timeEntries.map((entry, index) => (
                     <div key={index} className="flex justify-between items-center py-2 px-3 bg-muted/50 rounded">
                       <span className="text-sm">{entry.dateLabel}</span>
-                      <span className="text-sm font-medium">{entry.hours}h</span>
+                      <span className="text-sm font-medium">
+                        {entry.value}{getUnitType() === 'hours' ? 'h' : 'd'}
+                      </span>
                     </div>
                   ))
                 ) : (
