@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
+import { createNotification } from '@/utils/notificationHelpers';
 
 export interface Timesheet {
   id: string;
@@ -107,6 +108,25 @@ export const useTimesheets = () => {
         .single();
 
       if (error) throw error;
+
+      // Create notification if collaborator submitted timesheet
+      if (!isAdmin && employeeId) {
+        const { data: employeeData } = await supabase
+          .from('employees')
+          .select('name')
+          .eq('id', employeeId)
+          .single();
+
+        if (employeeData) {
+          await createNotification({
+            type: 'timesheet',
+            employeeId: employeeId,
+            employeeName: employeeData.name,
+            action: 'submit',
+            link: '/timesheet'
+          });
+        }
+      }
 
       toast({
         title: "Sucesso",
