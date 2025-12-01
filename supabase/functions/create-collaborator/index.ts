@@ -216,7 +216,6 @@ const handler = async (req: Request): Promise<Response> => {
       zip_code: requestData.zip_code,
       start_date: requestData.start_date,
       dependents: requestData.dependents,
-      avatar_url: '',
       registration_status: 'não confirmado'
     };
 

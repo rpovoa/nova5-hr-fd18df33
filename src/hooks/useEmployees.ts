@@ -25,7 +25,6 @@ export interface Employee {
   country?: string;
   zip_code?: string;
   full_address?: string;
-  avatar_url?: string;
   created_at: string;
   updated_at: string;
 }
@@ -52,7 +51,6 @@ type EmployeeFromDB = {
   country: string | null;
   zip_code: string | null;
   full_address: string | null;
-  avatar_url: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -82,7 +80,6 @@ export const useEmployees = () => {
     country: dbEmployee.country || undefined,
     zip_code: dbEmployee.zip_code || undefined,
     full_address: dbEmployee.full_address || undefined,
-    avatar_url: dbEmployee.avatar_url || undefined,
   });
 
   const fetchEmployees = async () => {
