@@ -48,14 +48,13 @@ export const Header = ({ title, subtitle }: HeaderProps) => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center space-x-2">
-                <img
-                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                  alt="User"
-                  className="h-8 w-8 rounded-full"
-                />
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                  <span className="text-xs font-semibold text-white">
+                    {user?.email?.charAt(0).toUpperCase()}
+                  </span>
+                </div>
                 <div className="text-sm text-left">
                   <p className="font-medium text-gray-900">{user?.email}</p>
-                  <p className="text-gray-500">HR Manager</p>
                 </div>
                 <ChevronDown className="h-4 w-4 text-gray-400" />
               </Button>

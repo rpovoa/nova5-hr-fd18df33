@@ -149,17 +149,19 @@ const EmployeeProfile = () => {
             <CardHeader>
               <CardTitle>Informações Básicas</CardTitle>
             </CardHeader>
-            <CardContent className="text-center">
-              <img
-                src={employee.avatar_url || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"}
-                alt={employee.name}
-                className="w-24 h-24 rounded-full mx-auto mb-4"
-              />
-              <h3 className="text-lg font-semibold">{employee.name} {employee.surname}</h3>
-              <p className="text-gray-600">{employee.role}</p>
-              <Badge className="mt-2">
-                {employee.contract_type}
-              </Badge>
+            <CardContent className="text-center space-y-3">
+              <div className="flex flex-col items-center">
+                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mb-4">
+                  <span className="text-3xl font-bold text-white">
+                    {employee.name.charAt(0)}{employee.surname ? employee.surname.charAt(0) : ''}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold">{employee.name} {employee.surname}</h3>
+                <p className="text-gray-600">{employee.role}</p>
+                <Badge className="mt-2">
+                  {employee.contract_type}
+                </Badge>
+              </div>
             </CardContent>
           </Card>
 

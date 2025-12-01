@@ -152,7 +152,6 @@ export type Database = {
       }
       employees: {
         Row: {
-          avatar_url: string | null
           birth_day: string | null
           city: string | null
           client: string | null
@@ -179,7 +178,6 @@ export type Database = {
           zip_code: string | null
         }
         Insert: {
-          avatar_url?: string | null
           birth_day?: string | null
           city?: string | null
           client?: string | null
@@ -206,7 +204,6 @@ export type Database = {
           zip_code?: string | null
         }
         Update: {
-          avatar_url?: string | null
           birth_day?: string | null
           city?: string | null
           client?: string | null
