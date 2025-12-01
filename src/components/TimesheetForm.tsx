@@ -25,6 +25,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
     month: "",
     period_type: "day" as "day" | "week" | "month",
     unit_type: "hours" as "hours" | "days",
+    hours_per_day: 8,
     notes: "",
     employee_id: "",
   });
@@ -40,6 +41,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         month: timesheet.month,
         period_type: timesheet.period_type,
         unit_type: (timesheet.timesheet_data as any)?.unit_type || "hours",
+        hours_per_day: (timesheet.timesheet_data as any)?.hours_per_day || 8,
         notes: timesheet.notes || "",
         employee_id: timesheet.employee_id || "",
       });
@@ -52,6 +54,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         month: monthString,
         period_type: "day",
         unit_type: "hours",
+        hours_per_day: 8,
         notes: "",
         employee_id: "",
       });
@@ -105,15 +108,31 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
   };
 
   const calculateTotal = (): number => {
-    const values = Object.values(timesheetEntries);
     let total = 0;
-    for (const value of values) {
+    for (const [key, value] of Object.entries(timesheetEntries)) {
+      // Skip metadata fields
+      if (key === 'unit_type' || key === 'hours_per_day') continue;
+      
       const numericValue = parseFloat(String(value));
       if (!isNaN(numericValue)) {
         total += numericValue;
       }
     }
     return total;
+  };
+
+  const calculateDaysWorked = (): number => {
+    if (formData.unit_type === 'days') {
+      return calculateTotal();
+    }
+    return calculateTotal() / formData.hours_per_day;
+  };
+
+  const calculateHoursWorked = (): number => {
+    if (formData.unit_type === 'hours') {
+      return calculateTotal();
+    }
+    return calculateTotal() * formData.hours_per_day;
   };
 
   const getUnitLabel = () => {
@@ -139,7 +158,8 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         period_type: formData.period_type,
         timesheet_data: { 
           ...timesheetEntries, 
-          unit_type: formData.unit_type 
+          unit_type: formData.unit_type,
+          hours_per_day: formData.hours_per_day
         },
         total_hours: total,
         notes: formData.notes,
@@ -147,7 +167,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
       });
 
       onClose();
-      setFormData({ month: "", period_type: "day", unit_type: "hours", notes: "", employee_id: "" });
+      setFormData({ month: "", period_type: "day", unit_type: "hours", hours_per_day: 8, notes: "", employee_id: "" });
       setTimesheetEntries({});
     } catch (error) {
       console.error('Error submitting timesheet:', error);
@@ -168,7 +188,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="space-y-2">
               <Label htmlFor="month">Mês</Label>
               <Input
@@ -223,6 +243,23 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
                   <SelectItem value="days">Dias</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="hours_per_day">Horas por Dia</Label>
+              <Input
+                id="hours_per_day"
+                type="number"
+                step="0.5"
+                min="1"
+                max="24"
+                value={formData.hours_per_day}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  hours_per_day: parseFloat(e.target.value) || 8
+                })}
+                disabled={mode === 'edit'}
+              />
             </div>
 
             {isAdmin && (
@@ -287,11 +324,29 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
                     );
                   })}
                   
-                  <div className="border-t pt-4">
+                  <div className="border-t pt-4 space-y-3">
                     <div className="flex items-center justify-between font-semibold">
                       <span>Total:</span>
                       <span>{calculateTotal().toFixed(formData.unit_type === 'hours' ? 1 : 2)} {getUnitLabel()}</span>
                     </div>
+                    
+                    {formData.unit_type === 'hours' && (
+                      <div className="flex items-center justify-between text-sm bg-blue-50 p-3 rounded-lg">
+                        <span className="text-blue-900 font-medium">Dias Trabalhados (calculado):</span>
+                        <span className="text-blue-900 font-bold">
+                          {calculateDaysWorked().toFixed(2)} dias
+                        </span>
+                      </div>
+                    )}
+                    
+                    {formData.unit_type === 'days' && (
+                      <div className="flex items-center justify-between text-sm bg-blue-50 p-3 rounded-lg">
+                        <span className="text-blue-900 font-medium">Total de Horas (calculado):</span>
+                        <span className="text-blue-900 font-bold">
+                          {calculateHoursWorked().toFixed(1)} horas
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>
