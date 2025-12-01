@@ -3,13 +3,15 @@ import { Header } from "@/components/Header";
 import { Plus, Filter, Eye, Edit, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useClients } from "@/hooks/useClients";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const Clientes = () => {
   const navigate = useNavigate();
@@ -23,6 +25,13 @@ const Clientes = () => {
     address: "",
     contact_person: ""
   });
+
+  // Filter states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterPeriod, setFilterPeriod] = useState<string>("all");
+  const [filterHasEmail, setFilterHasEmail] = useState<string>("all");
+  const [filterHasPhone, setFilterHasPhone] = useState<string>("all");
+  const [showFilters, setShowFilters] = useState(false);
 
   const resetForm = () => {
     setFormData({ name: "", email: "", phone: "", address: "", contact_person: "" });
@@ -62,6 +71,65 @@ const Clientes = () => {
     return new Date(dateString).toLocaleDateString('pt-PT');
   };
 
+  // Filter clients based on all active filters
+  const filteredClients = useMemo(() => {
+    return clients.filter(client => {
+      // Search filter (name, email, phone, contact person)
+      const matchesSearch = searchTerm === "" || 
+        client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (client.email && client.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (client.phone && client.phone.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (client.contact_person && client.contact_person.toLowerCase().includes(searchTerm.toLowerCase()));
+      
+      // Period filter
+      let matchesPeriod = true;
+      if (filterPeriod !== "all") {
+        const clientDate = new Date(client.created_at);
+        const now = new Date();
+        const daysAgo = new Date();
+        
+        switch (filterPeriod) {
+          case "30days":
+            daysAgo.setDate(now.getDate() - 30);
+            matchesPeriod = clientDate >= daysAgo;
+            break;
+          case "3months":
+            daysAgo.setMonth(now.getMonth() - 3);
+            matchesPeriod = clientDate >= daysAgo;
+            break;
+          case "6months":
+            daysAgo.setMonth(now.getMonth() - 6);
+            matchesPeriod = clientDate >= daysAgo;
+            break;
+          case "1year":
+            daysAgo.setFullYear(now.getFullYear() - 1);
+            matchesPeriod = clientDate >= daysAgo;
+            break;
+        }
+      }
+      
+      // Email filter
+      const matchesEmail = filterHasEmail === "all" || 
+        (filterHasEmail === "yes" && client.email) ||
+        (filterHasEmail === "no" && !client.email);
+      
+      // Phone filter
+      const matchesPhone = filterHasPhone === "all" || 
+        (filterHasPhone === "yes" && client.phone) ||
+        (filterHasPhone === "no" && !client.phone);
+      
+      return matchesSearch && matchesPeriod && matchesEmail && matchesPhone;
+    });
+  }, [clients, searchTerm, filterPeriod, filterHasEmail, filterHasPhone]);
+
+  const hasActiveFilters = filterPeriod !== "all" || filterHasEmail !== "all" || filterHasPhone !== "all";
+
+  const clearFilters = () => {
+    setFilterPeriod("all");
+    setFilterHasEmail("all");
+    setFilterHasPhone("all");
+  };
+
   return (
     <div className="flex-1 bg-gray-50">
       <Header title="Clientes" subtitle="Gerir todos os clientes" />
@@ -69,20 +137,98 @@ const Clientes = () => {
       <div className="p-6">
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div className="flex items-center space-x-4">
-              <div className="relative">
+            <div className="flex items-center space-x-4 flex-1">
+              <div className="relative w-80">
                 <Input
                   type="text"
-                  placeholder="Buscar clientes..."
-                  className="w-64"
+                  placeholder="Buscar por nome, email, telefone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full"
                 />
               </div>
+              {searchTerm && (
+                <span className="text-sm text-gray-500">
+                  {filteredClients.length} resultado(s)
+                </span>
+              )}
             </div>
             <div className="flex items-center space-x-3">
-              <Button variant="outline">
-                <Filter className="mr-2 h-4 w-4" />
-                Filtros
-              </Button>
+              <Popover open={showFilters} onOpenChange={setShowFilters}>
+                <PopoverTrigger asChild>
+                  <Button 
+                    variant="outline"
+                    className="flex items-center relative"
+                  >
+                    <Filter className="mr-2 h-4 w-4" />
+                    Filtros
+                    {hasActiveFilters && (
+                      <span className="absolute -top-1 -right-1 h-3 w-3 bg-purple-600 rounded-full" />
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80" align="end">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-sm">Filtros</h4>
+                      {hasActiveFilters && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearFilters}
+                          className="h-auto p-1 text-xs"
+                        >
+                          Limpar
+                        </Button>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Período de Criação</label>
+                      <Select value={filterPeriod} onValueChange={setFilterPeriod}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Todo o período" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todo o período</SelectItem>
+                          <SelectItem value="30days">Últimos 30 dias</SelectItem>
+                          <SelectItem value="3months">Últimos 3 meses</SelectItem>
+                          <SelectItem value="6months">Últimos 6 meses</SelectItem>
+                          <SelectItem value="1year">Último ano</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Tem Email?</label>
+                      <Select value={filterHasEmail} onValueChange={setFilterHasEmail}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Todos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos</SelectItem>
+                          <SelectItem value="yes">Com email</SelectItem>
+                          <SelectItem value="no">Sem email</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Tem Telefone?</label>
+                      <Select value={filterHasPhone} onValueChange={setFilterHasPhone}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Todos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos</SelectItem>
+                          <SelectItem value="yes">Com telefone</SelectItem>
+                          <SelectItem value="no">Sem telefone</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
                 <DialogTrigger asChild>
                   <Button onClick={() => resetForm()}>
@@ -172,14 +318,16 @@ const Clientes = () => {
                       Carregando...
                     </td>
                   </tr>
-                ) : clients.length === 0 ? (
+                ) : filteredClients.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-4 text-center text-gray-500">
-                      Nenhum cliente encontrado
+                      {searchTerm || hasActiveFilters 
+                        ? "Nenhum cliente encontrado com os filtros aplicados" 
+                        : "Nenhum cliente encontrado"}
                     </td>
                   </tr>
                 ) : (
-                  clients.map((client) => (
+                  filteredClients.map((client) => (
                     <tr key={client.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="font-medium text-gray-900">{client.name}</span>
@@ -253,7 +401,15 @@ const Clientes = () => {
           
           <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200">
             <div className="text-sm text-gray-500">
-              Total de {clients.length} clientes
+              {searchTerm || hasActiveFilters ? (
+                <>
+                  Mostrando {filteredClients.length} de {clients.length} clientes
+                </>
+              ) : (
+                <>
+                  Total de {clients.length} clientes
+                </>
+              )}
             </div>
           </div>
         </div>
