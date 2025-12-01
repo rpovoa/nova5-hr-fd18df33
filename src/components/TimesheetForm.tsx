@@ -188,7 +188,7 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label htmlFor="month">Mês</Label>
               <Input
@@ -209,7 +209,12 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
               <Select
                 value={formData.period_type}
                 onValueChange={(value: "day" | "week" | "month") => {
-                  setFormData({ ...formData, period_type: value });
+                  setFormData({ 
+                    ...formData, 
+                    period_type: value,
+                    // Force hours when selecting "day" period
+                    unit_type: value === 'day' ? 'hours' : formData.unit_type
+                  });
                   setTimesheetEntries({});
                 }}
                 disabled={mode === 'edit'}
@@ -225,25 +230,27 @@ export const TimesheetForm = ({ open, onClose, onSubmit, timesheet, mode }: Time
               </Select>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="unit_type">Unidade</Label>
-              <Select
-                value={formData.unit_type}
-                onValueChange={(value: "hours" | "days") => {
-                  setFormData({ ...formData, unit_type: value });
-                  setTimesheetEntries({});
-                }}
-                disabled={mode === 'edit'}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione a unidade" />
-                </SelectTrigger>
-                <SelectContent className="bg-white z-50">
-                  <SelectItem value="hours">Horas</SelectItem>
-                  <SelectItem value="days">Dias</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {formData.period_type !== 'day' && (
+              <div className="space-y-2">
+                <Label htmlFor="unit_type">Unidade</Label>
+                <Select
+                  value={formData.unit_type}
+                  onValueChange={(value: "hours" | "days") => {
+                    setFormData({ ...formData, unit_type: value });
+                    setTimesheetEntries({});
+                  }}
+                  disabled={mode === 'edit'}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione a unidade" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white z-50">
+                    <SelectItem value="hours">Horas</SelectItem>
+                    <SelectItem value="days">Dias</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="hours_per_day">Horas por Dia</Label>
