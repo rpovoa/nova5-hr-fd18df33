@@ -9,9 +9,11 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useEmployees } from "@/hooks/useEmployees";
 import { format, startOfMonth, isSameMonth, parseISO, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2, Calendar, User } from "lucide-react";
+import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2, Calendar, User, CalendarDays, Users, CheckSquare } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
   TableBody,
@@ -43,7 +45,10 @@ const TimeSheet = () => {
   const [viewingTimesheet, setViewingTimesheet] = useState(null);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [openMonths, setOpenMonths] = useState<string[]>([]);
+  const [openEmployees, setOpenEmployees] = useState<string[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>('all');
+  const [viewMode, setViewMode] = useState<'by-month' | 'by-employee'>('by-month');
+  const [selectedTimesheets, setSelectedTimesheets] = useState<Set<string>>(new Set());
   
   const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
   const { employees } = useEmployees();
@@ -96,6 +101,57 @@ const TimeSheet = () => {
         ? prev.filter(m => m !== monthKey)
         : [...prev, monthKey]
     );
+  };
+
+  const toggleEmployee = (employeeId: string) => {
+    setOpenEmployees(prev => 
+      prev.includes(employeeId) 
+        ? prev.filter(e => e !== employeeId)
+        : [...prev, employeeId]
+    );
+  };
+
+  // Group data by employee for by-employee view
+  const employeeData = useMemo(() => {
+    return filteredEmployees.map(employee => {
+      const employeeTimesheets = timesheets
+        .filter(ts => ts.employee_id === employee.id)
+        .sort((a, b) => new Date(b.month).getTime() - new Date(a.month).getTime());
+      
+      const pendingCount = employeeTimesheets.filter(ts => ts.status === 'submitted').length;
+      const approvedCount = employeeTimesheets.filter(ts => ts.status === 'approved').length;
+      
+      return {
+        employee,
+        timesheets: employeeTimesheets,
+        pendingCount,
+        approvedCount
+      };
+    });
+  }, [filteredEmployees, timesheets]);
+
+  const toggleTimesheetSelection = (timesheetId: string) => {
+    setSelectedTimesheets(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(timesheetId)) {
+        newSet.delete(timesheetId);
+      } else {
+        newSet.add(timesheetId);
+      }
+      return newSet;
+    });
+  };
+
+  const handleBulkApprove = async () => {
+    const promises = Array.from(selectedTimesheets).map(id => approveTimesheet(id));
+    await Promise.all(promises);
+    setSelectedTimesheets(new Set());
+  };
+
+  const handleBulkReject = async () => {
+    const promises = Array.from(selectedTimesheets).map(id => rejectTimesheet(id));
+    await Promise.all(promises);
+    setSelectedTimesheets(new Set());
   };
 
   const getStatusColor = (status: string) => {
@@ -180,12 +236,25 @@ const TimeSheet = () => {
     return timesheet.status === 'draft' || timesheet.status === 'rejected';
   };
 
-  // Admin view: grouped by month
+  // Admin view: grouped by month or by employee
   const renderAdminView = () => (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <h3 className="text-2xl font-bold">Gestão de Timesheets</h3>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'by-month' | 'by-employee')}>
+            <TabsList>
+              <TabsTrigger value="by-month" className="gap-2">
+                <CalendarDays className="w-4 h-4" />
+                Por Mês
+              </TabsTrigger>
+              <TabsTrigger value="by-employee" className="gap-2">
+                <Users className="w-4 h-4" />
+                Por Colaborador
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          
           <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
             <SelectTrigger className="w-[220px]">
               <SelectValue placeholder="Filtrar por colaborador" />
@@ -199,6 +268,23 @@ const TimeSheet = () => {
               ))}
             </SelectContent>
           </Select>
+          
+          {selectedTimesheets.size > 0 && (
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                {selectedTimesheets.size} selecionadas
+              </Badge>
+              <Button size="sm" variant="default" onClick={handleBulkApprove}>
+                <Check className="w-4 h-4 mr-1" />
+                Aprovar
+              </Button>
+              <Button size="sm" variant="destructive" onClick={handleBulkReject}>
+                <X className="w-4 h-4 mr-1" />
+                Rejeitar
+              </Button>
+            </div>
+          )}
+          
           <Button onClick={handleCreateTimesheet}>
             <Plus className="w-4 h-4 mr-2" />
             Nova Timesheet
@@ -212,7 +298,7 @@ const TimeSheet = () => {
             Carregando timesheets...
           </CardContent>
         </Card>
-      ) : (
+      ) : viewMode === 'by-month' ? (
         <div className="space-y-3">
           {monthlyData.map(({ monthDate, monthKey, employeeStatuses }) => {
             const isOpen = openMonths.includes(monthKey);
@@ -262,6 +348,12 @@ const TimeSheet = () => {
                             className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
                           >
                             <div className="flex items-center gap-3 flex-1">
+                              {timesheet && timesheet.status === 'submitted' && (
+                                <Checkbox
+                                  checked={selectedTimesheets.has(timesheet.id)}
+                                  onCheckedChange={() => toggleTimesheetSelection(timesheet.id)}
+                                />
+                              )}
                               <User className="w-4 h-4 text-muted-foreground" />
                               <span className="font-medium">{employee.name}</span>
                             </div>
@@ -322,6 +414,129 @@ const TimeSheet = () => {
                             </div>
                           </div>
                         ))}
+                      </div>
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+            );
+          })}
+        </div>
+      ) : (
+        // By Employee View
+        <div className="space-y-3">
+          {employeeData.map(({ employee, timesheets: empTimesheets, pendingCount, approvedCount }) => {
+            const isOpen = openEmployees.includes(employee.id);
+            
+            return (
+              <Collapsible key={employee.id} open={isOpen} onOpenChange={() => toggleEmployee(employee.id)}>
+                <Card>
+                  <CollapsibleTrigger className="w-full">
+                    <CardHeader className="hover:bg-muted/50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <User className="w-5 h-5 text-primary" />
+                          <CardTitle className="text-xl">
+                            {employee.name}
+                          </CardTitle>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
+                            {empTimesheets.length} timesheets
+                          </Badge>
+                          {pendingCount > 0 && (
+                            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                              {pendingCount} pendentes
+                            </Badge>
+                          )}
+                          {approvedCount > 0 && (
+                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                              {approvedCount} aprovadas
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  
+                  <CollapsibleContent>
+                    <CardContent className="pt-0">
+                      <div className="space-y-2">
+                        {empTimesheets.length > 0 ? (
+                          empTimesheets.map((timesheet) => (
+                            <div
+                              key={timesheet.id}
+                              className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+                            >
+                              <div className="flex items-center gap-3 flex-1">
+                                {timesheet.status === 'submitted' && (
+                                  <Checkbox
+                                    checked={selectedTimesheets.has(timesheet.id)}
+                                    onCheckedChange={() => toggleTimesheetSelection(timesheet.id)}
+                                  />
+                                )}
+                                <Calendar className="w-4 h-4 text-muted-foreground" />
+                                <span className="font-medium">
+                                  {format(new Date(timesheet.month), 'MMMM yyyy', { locale: ptBR })}
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                  ({getPeriodTypeLabel(timesheet.period_type)})
+                                </span>
+                              </div>
+                              
+                              <div className="flex items-center gap-3">
+                                <span className="text-sm text-muted-foreground">
+                                  {timesheet.total_hours}{getTimesheetUnit(timesheet)}
+                                </span>
+                                
+                                <Badge className={getStatusColor(timesheet.status)}>
+                                  {getStatusLabel(timesheet.status)}
+                                </Badge>
+                                
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm">
+                                      <MoreHorizontal className="w-4 h-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => handleViewTimesheet(timesheet)}>
+                                      <Eye className="w-4 h-4 mr-2" />
+                                      Visualizar
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleEditTimesheet(timesheet)}>
+                                      <Edit className="w-4 h-4 mr-2" />
+                                      Editar
+                                    </DropdownMenuItem>
+                                    {timesheet.status === 'submitted' && (
+                                      <>
+                                        <DropdownMenuItem onClick={() => approveTimesheet(timesheet.id)}>
+                                          <Check className="w-4 h-4 mr-2" />
+                                          Aprovar
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => rejectTimesheet(timesheet.id)}>
+                                          <X className="w-4 h-4 mr-2" />
+                                          Rejeitar
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                    <DropdownMenuItem 
+                                      onClick={() => deleteTimesheet(timesheet.id)}
+                                      className="text-destructive"
+                                    >
+                                      <Trash2 className="w-4 h-4 mr-2" />
+                                      Deletar
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-center py-4 text-muted-foreground">
+                            Nenhuma timesheet encontrada
+                          </p>
+                        )}
                       </div>
                     </CardContent>
                   </CollapsibleContent>
