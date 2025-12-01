@@ -149,6 +149,7 @@ export const DocumentUploadForm = ({ isOpen, onClose, onSubmit }: DocumentUpload
                 <SelectItem value="Contrato">Contrato</SelectItem>
                 <SelectItem value="Relatório">Relatório</SelectItem>
                 <SelectItem value="Certificado">Certificado</SelectItem>
+                <SelectItem value="Mapa de km">Mapa de km</SelectItem>
                 <SelectItem value="Outros">Outros</SelectItem>
               </SelectContent>
             </Select>
