@@ -9,11 +9,12 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useEmployees } from "@/hooks/useEmployees";
 import { format, startOfMonth, isSameMonth, parseISO, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2, Calendar, User, CalendarDays, Users, CheckSquare } from "lucide-react";
+import { MoreHorizontal, Plus, Eye, Edit, Check, X, Trash2, Calendar, User, CalendarDays, Users, CheckSquare, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
 import {
   Table,
   TableBody,
@@ -53,6 +54,7 @@ const TimeSheet = () => {
   const { timesheets, loading, createTimesheet, updateTimesheet, submitTimesheet, approveTimesheet, rejectTimesheet, deleteTimesheet } = useTimesheets();
   const { employees } = useEmployees();
   const { isAdmin } = useUserRole();
+  const { toast } = useToast();
 
   // Generate last 6 months
   const monthsToShow = useMemo(() => {
@@ -152,6 +154,91 @@ const TimeSheet = () => {
     const promises = Array.from(selectedTimesheets).map(id => rejectTimesheet(id));
     await Promise.all(promises);
     setSelectedTimesheets(new Set());
+  };
+
+  const handleExportToExcel = () => {
+    try {
+      // Filter timesheets based on current view
+      const timesheetsToExport = selectedEmployee === 'all' 
+        ? timesheets 
+        : timesheets.filter(ts => ts.employee_id === selectedEmployee);
+
+      if (timesheetsToExport.length === 0) {
+        toast({
+          title: "Nenhuma timesheet para exportar",
+          description: "Não há timesheets disponíveis com os filtros selecionados.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Create CSV content
+      const headers = [
+        'Colaborador',
+        'Email',
+        'Mês',
+        'Tipo de Período',
+        'Unidade',
+        'Total',
+        'Status',
+        'Data de Criação',
+        'Observações',
+        'Comentários Admin'
+      ];
+
+      const rows = timesheetsToExport.map(ts => {
+        const employee = employees.find(e => e.id === ts.employee_id);
+        const unitType = ts.timesheet_data?.unit_type || 'hours';
+        const unit = unitType === 'hours' ? 'Horas' : 'Dias';
+        
+        return [
+          employee?.name || 'N/A',
+          employee?.email || 'N/A',
+          format(new Date(ts.month), 'MMMM yyyy', { locale: ptBR }),
+          getPeriodTypeLabel(ts.period_type),
+          unit,
+          `${ts.total_hours}`,
+          getStatusLabel(ts.status),
+          format(new Date(ts.created_at), 'dd/MM/yyyy HH:mm'),
+          ts.notes || '',
+          ts.admin_comments || ''
+        ];
+      });
+
+      // Convert to CSV
+      const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+
+      // Create and download file
+      const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      const fileName = selectedEmployee === 'all'
+        ? `timesheets_todas_${format(new Date(), 'yyyy-MM-dd')}.csv`
+        : `timesheets_${employees.find(e => e.id === selectedEmployee)?.name}_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast({
+        title: "Exportação concluída",
+        description: `${timesheetsToExport.length} timesheet(s) exportada(s) com sucesso.`,
+      });
+    } catch (error) {
+      console.error('Error exporting timesheets:', error);
+      toast({
+        title: "Erro ao exportar",
+        description: "Ocorreu um erro ao exportar as timesheets.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -268,6 +355,15 @@ const TimeSheet = () => {
               ))}
             </SelectContent>
           </Select>
+          
+          <Button 
+            variant="outline" 
+            onClick={handleExportToExcel}
+            className="gap-2"
+          >
+            <Download className="w-4 h-4" />
+            Exportar Excel
+          </Button>
           
           {selectedTimesheets.size > 0 && (
             <div className="flex items-center gap-2">
