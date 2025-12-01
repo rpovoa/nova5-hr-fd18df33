@@ -73,12 +73,12 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nome do Documento</Label>
             <Input
@@ -95,11 +95,12 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
             <Select
               value={formData.type}
               onValueChange={(value) => setFormData({ ...formData, type: value })}
+              required
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white z-50">
                 <SelectItem value="Fatura">Fatura</SelectItem>
                 <SelectItem value="Contrato">Contrato</SelectItem>
                 <SelectItem value="Relatório">Relatório</SelectItem>
@@ -119,7 +120,7 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
               <SelectTrigger>
                 <SelectValue placeholder="Selecione um colaborador" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white z-50 max-h-[200px]">
                 <SelectItem value="none">Nenhum colaborador</SelectItem>
                 {employees.map((employee) => (
                   <SelectItem key={employee.id} value={employee.id}>
@@ -130,7 +131,7 @@ export const DocumentForm = ({ isOpen, onClose, onSubmit, document, title }: Doc
             </Select>
           </div>
 
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
