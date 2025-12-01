@@ -145,6 +145,11 @@ const TimeSheet = () => {
     }
   };
 
+  const getTimesheetUnit = (timesheet: any) => {
+    const unitType = timesheet.timesheet_data?.unit_type || 'hours';
+    return unitType === 'hours' ? 'h' : 'd';
+  };
+
   const handleCreateTimesheet = () => {
     setEditingTimesheet(null);
     setFormMode('create');
@@ -264,7 +269,7 @@ const TimeSheet = () => {
                             <div className="flex items-center gap-3">
                               {timesheet && (
                                 <span className="text-sm text-muted-foreground">
-                                  {timesheet.total_hours}h
+                                  {timesheet.total_hours}{getTimesheetUnit(timesheet)}
                                 </span>
                               )}
                               
@@ -349,7 +354,7 @@ const TimeSheet = () => {
               <TableRow>
                 <TableHead>Mês</TableHead>
                 <TableHead>Tipo</TableHead>
-                <TableHead>Total Horas</TableHead>
+                <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Data Criação</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
@@ -378,7 +383,7 @@ const TimeSheet = () => {
                       {getPeriodTypeLabel(timesheet.period_type)}
                     </TableCell>
                     <TableCell>
-                      {timesheet.total_hours}h
+                      {timesheet.total_hours}{getTimesheetUnit(timesheet)}
                     </TableCell>
                     <TableCell>
                       <Badge className={getStatusColor(timesheet.status)}>
