@@ -30,13 +30,11 @@ const EditEmployee = () => {
     client: "",
     contract_type: "Empresa" as "Empresa" | "Contrato",
     start_date: "",
-    rate: 0,
     street: "",
     street_number: "",
     city: "",
     country: "",
-    zip_code: "",
-    avatar_url: ""
+    zip_code: ""
   });
 
   useEffect(() => {
@@ -57,13 +55,11 @@ const EditEmployee = () => {
             client: data.client || "",
             contract_type: data.contract_type || "Empresa",
             start_date: data.start_date || "",
-            rate: data.rate || 0,
             street: data.street || "",
             street_number: data.street_number || "",
             city: data.city || "",
             country: data.country || "",
-            zip_code: data.zip_code || "",
-            avatar_url: data.avatar_url || ""
+            zip_code: data.zip_code || ""
           });
         }
       }
@@ -77,7 +73,7 @@ const EditEmployee = () => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'rate' ? Number(value) : value
+      [name]: value
     }));
   };
 
@@ -324,17 +320,6 @@ const EditEmployee = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="rate">Taxa/Salário</Label>
-                <Input
-                  id="rate"
-                  name="rate"
-                  type="number"
-                  step="0.01"
-                  value={formData.rate}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div>
                 <Label htmlFor="contract_type">Tipo de Contrato</Label>
                 <Select value={formData.contract_type} onValueChange={(value) => handleSelectChange('contract_type', value)}>
                   <SelectTrigger>
@@ -345,16 +330,6 @@ const EditEmployee = () => {
                     <SelectItem value="Contrato">Contrato</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-              <div>
-                <Label htmlFor="avatar_url">URL do Avatar</Label>
-                <Input
-                  id="avatar_url"
-                  name="avatar_url"
-                  value={formData.avatar_url}
-                  onChange={handleInputChange}
-                  placeholder="https://..."
-                />
               </div>
             </CardContent>
           </Card>
