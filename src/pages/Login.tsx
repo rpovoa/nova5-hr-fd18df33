@@ -22,7 +22,7 @@ const Login = () => {
     e.preventDefault();
     
     if (!loginInput || !password) {
-      toast.error("Por favor, preencha código de acesso/email e senha");
+      toast.error("Por favor, preencha o código de acesso e senha");
       return;
     }
 
@@ -33,31 +33,25 @@ const Login = () => {
       console.log('Login input:', loginInput);
       console.log('Password length:', password.length);
       
-      // Check if input is email or username
-      let email = loginInput;
-      const isEmail = loginInput.includes('@');
+      // Lookup email by username
+      console.log('Looking up email for username:', loginInput);
+      const { data: employeeData, error: lookupError } = await supabase
+        .from('employees')
+        .select('email')
+        .eq('username', loginInput)
+        .single();
       
-      // If not email, lookup email by username
-      if (!isEmail) {
-        console.log('Looking up email for username:', loginInput);
-        const { data: employeeData, error: lookupError } = await supabase
-          .from('employees')
-          .select('email')
-          .eq('username', loginInput)
-          .single();
-        
-        if (lookupError || !employeeData) {
-          console.error('Error looking up username:', lookupError);
-          toast.error("Código de acesso inválido", {
-            description: "Verifique se o código está correto"
-          });
-          setLoading(false);
-          return;
-        }
-        
-        email = employeeData.email;
-        console.log('Found email for username:', email);
+      if (lookupError || !employeeData) {
+        console.error('Error looking up username:', lookupError);
+        toast.error("Código de acesso inválido", {
+          description: "Verifique se o código está correto"
+        });
+        setLoading(false);
+        return;
       }
+      
+      const email = employeeData.email;
+      console.log('Found email for username:', email);
       
       const { error } = await signIn(email, password);
       
@@ -69,7 +63,7 @@ const Login = () => {
         
         switch (error.message) {
           case "Invalid login credentials":
-            errorDescription = "Email ou senha incorretos. Verifique se o email está confirmado no Supabase.";
+            errorDescription = "Código de acesso ou senha incorretos.";
             break;
           case "Email not confirmed":
             errorDescription = "Email não confirmado. Verifique sua caixa de entrada ou confirme o email no Supabase.";
@@ -118,18 +112,18 @@ const Login = () => {
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="loginInput">Código de Acesso ou Email</Label>
+                <Label htmlFor="loginInput">Código de Acesso</Label>
                 <Input
                   id="loginInput"
                   type="text"
                   value={loginInput}
                   onChange={(e) => setLoginInput(e.target.value)}
-                  placeholder="Digite seu código de acesso ou email"
+                  placeholder="Digite seu código de acesso"
                   required
                   autoComplete="username"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Use o código de acesso fornecido (ex: nome-1234) ou seu email
+                  Use o código de acesso fornecido (ex: nome-1234)
                 </p>
               </div>
               
