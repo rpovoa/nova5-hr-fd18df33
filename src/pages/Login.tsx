@@ -158,11 +158,6 @@ const Login = () => {
                 {loading ? "Entrando..." : "Entrar"}
               </Button>
             </form>
-            
-            <div className="mt-6 text-center text-sm text-gray-600">
-              <p>Problemas com o login?</p>
-              <p className="text-xs">Verifique se o email está confirmado no Supabase</p>
-            </div>
           </CardContent>
         </Card>
       </div>
