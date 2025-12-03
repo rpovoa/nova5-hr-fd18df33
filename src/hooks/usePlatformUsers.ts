@@ -83,7 +83,6 @@ export const usePlatformUsers = () => {
         return { data: null, error: new Error(message) };
       }
 
-      // Atualizar lista
       await fetchUsers();
 
       toast({
@@ -104,10 +103,93 @@ export const usePlatformUsers = () => {
     }
   };
 
+  const updatePlatformUser = async (
+    id: string,
+    updates: Pick<PlatformUser, 'name' | 'username'>,
+  ) => {
+    if (!isAdmin) {
+      toast({
+        title: 'Acesso negado',
+        description: 'Apenas administradores podem editar utilizadores da plataforma.',
+        variant: 'destructive',
+      });
+      return { data: null, error: new Error('Access denied') };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('platform_users')
+        .update({
+          name: updates.name,
+          username: updates.username,
+        })
+        .eq('id', id)
+        .select('*')
+        .single();
+
+      if (error) throw error;
+
+      setUsers((current) =>
+        current.map((user) => (user.id === id ? { ...user, ...(data as PlatformUser) } : user)),
+      );
+
+      toast({
+        title: 'Utilizador atualizado',
+        description: 'Os dados do utilizador foram atualizados com sucesso.',
+      });
+
+      return { data, error: null };
+    } catch (err: any) {
+      console.error('Error updating platform user:', err);
+      const message = err?.message || 'Erro ao atualizar utilizador';
+      toast({
+        title: 'Erro ao atualizar utilizador',
+        description: message,
+        variant: 'destructive',
+      });
+      return { data: null, error: err };
+    }
+  };
+
+  const deletePlatformUser = async (id: string) => {
+    if (!isAdmin) {
+      toast({
+        title: 'Acesso negado',
+        description: 'Apenas administradores podem remover utilizadores da plataforma.',
+        variant: 'destructive',
+      });
+      return { error: new Error('Access denied') };
+    }
+
+    try {
+      const { error } = await supabase.from('platform_users').delete().eq('id', id);
+
+      if (error) throw error;
+
+      setUsers((current) => current.filter((user) => user.id !== id));
+
+      toast({
+        title: 'Utilizador removido',
+        description: 'Este utilizador já não pode aceder à plataforma.',
+      });
+
+      return { error: null };
+    } catch (err: any) {
+      console.error('Error deleting platform user:', err);
+      const message = err?.message || 'Erro ao remover utilizador';
+      toast({
+        title: 'Erro ao remover utilizador',
+        description: message,
+        variant: 'destructive',
+      });
+      return { error: err };
+    }
+  };
+
   useEffect(() => {
     fetchUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin]);
 
-  return { users, loading, refetch: fetchUsers, createPlatformUser };
+  return { users, loading, refetch: fetchUsers, createPlatformUser, updatePlatformUser, deletePlatformUser };
 };
