@@ -25,9 +25,8 @@ const ReviewForm = () => {
   const [reviewId, setReviewId] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const template = assignment?.perf_cycles?.perf_templates;
+  const template = assignment?.perf_templates;
   const scale = template?.scale || { min: 1, max: 5 };
-
   useEffect(() => {
     if (existingReview) {
       setReviewId(existingReview.id);
@@ -130,7 +129,7 @@ const ReviewForm = () => {
             {isSubmitted && <Badge>Submetida</Badge>}
           </div>
           <p className="text-muted-foreground">
-            {assignment.perf_cycles?.name} - {template.name}
+            {template.name}
           </p>
           <p className="text-sm text-muted-foreground mt-2">
             Escala de {scale.min} a {scale.max} (valores mais altos indicam melhor
