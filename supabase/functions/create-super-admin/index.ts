@@ -130,22 +130,42 @@ serve(async (req) => {
     console.log('Platform user created:', platformUser.id);
 
     // 3. Create user_roles record
-    const { error: roleError } = await supabaseAdmin
+    // 3. Garantir que existe registo em user_roles (admin)
+    const { data: existingRole, error: existingRoleError } = await supabaseAdmin
       .from('user_roles')
-      .insert({
-        user_id: userId,
-        employee_id: null,
-        role: 'admin'
-      });
+      .select('id')
+      .eq('user_id', userId)
+      .eq('role', 'admin')
+      .maybeSingle();
 
-    if (roleError) {
-      console.error('Error creating user role:', roleError);
-      // Cleanup
+    if (existingRoleError) {
+      console.error('Error checking existing user role:', existingRoleError);
+      // Cleanup do platform_user criado nesta chamada
       await supabaseAdmin.from('platform_users').delete().eq('id', platformUser.id);
       if (createdNewUser && userId) {
         await supabaseAdmin.auth.admin.deleteUser(userId);
       }
-      throw roleError;
+      throw existingRoleError;
+    }
+
+    if (!existingRole) {
+      const { error: roleError } = await supabaseAdmin
+        .from('user_roles')
+        .insert({
+          user_id: userId,
+          employee_id: null,
+          role: 'admin'
+        });
+
+      if (roleError) {
+        console.error('Error creating user role:', roleError);
+        // Cleanup
+        await supabaseAdmin.from('platform_users').delete().eq('id', platformUser.id);
+        if (createdNewUser && userId) {
+          await supabaseAdmin.auth.admin.deleteUser(userId);
+        }
+        throw roleError;
+      }
     }
 
     console.log('Super admin created successfully');
