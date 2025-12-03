@@ -39,7 +39,6 @@ Deno.serve(async (req) => {
         .from('perf_assignments')
         .select(`
           *,
-          perf_templates(name, status),
           perf_reviews(id, submitted_at, score)
         `);
 
@@ -50,7 +49,38 @@ Deno.serve(async (req) => {
       const { data, error } = await query.order('created_at', { ascending: false });
       if (error) throw error;
 
-      return new Response(JSON.stringify(data), {
+      const assignments = data || [];
+
+      // Manually load template information since there is no FK relationship
+      const templateIds = Array.from(
+        new Set(
+          assignments
+            .map((a: any) => a.template_id)
+            .filter((id: string | null) => !!id),
+        ),
+      );
+
+      let templatesById: Record<string, any> = {};
+
+      if (templateIds.length > 0) {
+        const { data: templates, error: templatesError } = await supabase
+          .from('perf_templates')
+          .select('id, name, status')
+          .in('id', templateIds as string[]);
+
+        if (templatesError) throw templatesError;
+
+        templatesById = Object.fromEntries(
+          (templates || []).map((t: any) => [t.id, t]),
+        );
+      }
+
+      const enriched = assignments.map((a: any) => ({
+        ...a,
+        perf_templates: templatesById[a.template_id] || null,
+      }));
+
+      return new Response(JSON.stringify(enriched), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
