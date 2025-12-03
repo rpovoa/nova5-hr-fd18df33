@@ -48,20 +48,34 @@ const AdminDashboard = () => {
           aria-label="Indicadores principais"
           className="grid gap-6 md:grid-cols-2 xl:grid-cols-4"
         >
-          <MetricCard
-            title="Colaboradores"
-            value={isLoading ? "..." : totalEmployees.toString()}
-            trend="Total de colaboradores registados"
-            color="blue"
-            icon={Users}
-          />
-          <MetricCard
-            title="Clientes"
-            value={isLoading ? "..." : totalClients.toString()}
-            trend="Total de clientes activos"
-            color="green"
-            icon={Briefcase}
-          />
+          <button
+            type="button"
+            onClick={() => navigate("/colaboradores")}
+            className="block w-full text-left bg-transparent border-0 p-0 m-0"
+            aria-label="Ver colaboradores"
+          >
+            <MetricCard
+              title="Colaboradores"
+              value={isLoading ? "..." : totalEmployees.toString()}
+              trend="Total de colaboradores registados"
+              color="blue"
+              icon={Users}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/clientes")}
+            className="block w-full text-left bg-transparent border-0 p-0 m-0"
+            aria-label="Ver clientes"
+          >
+            <MetricCard
+              title="Clientes"
+              value={isLoading ? "..." : totalClients.toString()}
+              trend="Total de clientes activos"
+              color="green"
+              icon={Briefcase}
+            />
+          </button>
           <button
             type="button"
             onClick={() => navigate("/ausencias")}
