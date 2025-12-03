@@ -29,6 +29,7 @@ import MyReviews from "@/pages/MyReviews";
 import ReviewForm from "@/pages/ReviewForm";
 import NotFound from "./pages/NotFound";
 import PlatformUsers from "@/pages/PlatformUsers";
+import AdminDashboard from "@/pages/AdminDashboard";
 
 const queryClient = new QueryClient();
 
@@ -132,6 +133,16 @@ const App = () => (
                 element={
                   <RoleProtectedRoute requiredRole="admin">
                     <PlatformUsers />
+                  </RoleProtectedRoute>
+                }
+              />
+
+              {/* Admin-only: dashboard */}
+              <Route
+                path="/admin"
+                element={
+                  <RoleProtectedRoute requiredRole="admin">
+                    <AdminDashboard />
                   </RoleProtectedRoute>
                 }
               />
