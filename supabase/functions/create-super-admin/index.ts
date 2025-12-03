@@ -36,23 +36,74 @@ serve(async (req) => {
     // Generate username if not provided
     const generatedUsername = username || `${name.toLowerCase().replace(/\s+/g, '-')}-${Math.floor(Math.random() * 10000)}`;
 
-    // 1. Create auth user
+    // 1. Create or reuse auth user
+    let userId: string | null = null;
+    let createdNewUser = false;
+
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
       user_metadata: {
         name,
-        force_password_change: false
-      }
+        force_password_change: false,
+      },
     });
 
     if (authError) {
       console.error('Error creating auth user:', authError);
-      throw authError;
+
+      // If the email já existe, reutilizamos esse utilizador em vez de falhar
+      if ((authError as any).code === 'email_exists') {
+        console.log('User already exists, trying to reuse existing auth user');
+
+        const { data: usersData, error: listError } =
+          await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 100 });
+
+        if (listError) {
+          console.error('Error listing users to find existing email:', listError);
+          throw listError;
+        }
+
+        const existingUser = usersData?.users?.find(
+          (u: any) => u.email?.toLowerCase() === email.toLowerCase(),
+        );
+
+        if (!existingUser) {
+          console.error('Email reported as existing but user not found via listUsers');
+          throw authError;
+        }
+
+        userId = existingUser.id;
+
+        // Opcional: atualizar password e metadados para este utilizador
+        const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+          password,
+          email_confirm: true,
+          user_metadata: {
+            name,
+            force_password_change: false,
+          },
+        });
+
+        if (updateError) {
+          console.error('Error updating existing auth user:', updateError);
+          throw updateError;
+        }
+
+        console.log('Reused existing auth user:', userId);
+      } else {
+        throw authError;
+      }
+    } else if (authData?.user?.id) {
+      createdNewUser = true;
+      userId = authData.user.id;
+      console.log('Auth user created:', userId);
     }
 
-    console.log('Auth user created:', authData.user.id);
+    if (!userId) {
+      throw new Error('Could not determine auth user id');
+    }
 
     // 2. Create employee record
     const { data: employeeData, error: employeeError } = await supabaseAdmin
@@ -70,8 +121,10 @@ serve(async (req) => {
 
     if (employeeError) {
       console.error('Error creating employee:', employeeError);
-      // Cleanup: delete auth user
-      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      // Cleanup: only delete auth user if we just created it in this request
+      if (createdNewUser && userId) {
+        await supabaseAdmin.auth.admin.deleteUser(userId);
+      }
       throw employeeError;
     }
 
@@ -81,7 +134,7 @@ serve(async (req) => {
     const { error: roleError } = await supabaseAdmin
       .from('user_roles')
       .insert({
-        user_id: authData.user.id,
+        user_id: userId,
         employee_id: employeeData.id,
         role: 'admin'
       });
@@ -90,7 +143,9 @@ serve(async (req) => {
       console.error('Error creating user role:', roleError);
       // Cleanup
       await supabaseAdmin.from('employees').delete().eq('id', employeeData.id);
-      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      if (createdNewUser && userId) {
+        await supabaseAdmin.auth.admin.deleteUser(userId);
+      }
       throw roleError;
     }
 
@@ -99,7 +154,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        user_id: authData.user.id,
+        user_id: userId,
         employee_id: employeeData.id,
         email,
         username: generatedUsername,
