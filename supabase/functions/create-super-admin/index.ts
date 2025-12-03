@@ -113,7 +113,7 @@ serve(async (req) => {
         email,
         username: generatedUsername,
         role: 'Super Administrador',
-        contract_type: 'Permanente',
+        contract_type: 'Empresa',
         registration_status: 'confirmado'
       })
       .select()
