@@ -106,43 +106,42 @@ serve(async (req) => {
     }
 
     // 2. Create employee record
-    const { data: employeeData, error: employeeError } = await supabaseAdmin
-      .from('employees')
+    // 2. Create platform user record (admin/gestor que não é funcionário)
+    const { data: platformUser, error: platformError } = await supabaseAdmin
+      .from('platform_users')
       .insert({
+        user_id: userId,
         name,
         email,
-        username: generatedUsername,
-        role: 'Super Administrador',
-        contract_type: 'Empresa',
-        registration_status: 'confirmado'
+        username: generatedUsername
       })
       .select()
       .single();
 
-    if (employeeError) {
-      console.error('Error creating employee:', employeeError);
+    if (platformError) {
+      console.error('Error creating platform user:', platformError);
       // Cleanup: only delete auth user if we just created it in this request
       if (createdNewUser && userId) {
         await supabaseAdmin.auth.admin.deleteUser(userId);
       }
-      throw employeeError;
+      throw platformError;
     }
 
-    console.log('Employee created:', employeeData.id);
+    console.log('Platform user created:', platformUser.id);
 
     // 3. Create user_roles record
     const { error: roleError } = await supabaseAdmin
       .from('user_roles')
       .insert({
         user_id: userId,
-        employee_id: employeeData.id,
+        employee_id: null,
         role: 'admin'
       });
 
     if (roleError) {
       console.error('Error creating user role:', roleError);
       // Cleanup
-      await supabaseAdmin.from('employees').delete().eq('id', employeeData.id);
+      await supabaseAdmin.from('platform_users').delete().eq('id', platformUser.id);
       if (createdNewUser && userId) {
         await supabaseAdmin.auth.admin.deleteUser(userId);
       }
@@ -155,7 +154,7 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         user_id: userId,
-        employee_id: employeeData.id,
+        platform_user_id: platformUser.id,
         email,
         username: generatedUsername,
         temporary_password: password
@@ -166,10 +165,16 @@ serve(async (req) => {
       }
     );
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in create-super-admin:', error);
+    const message =
+      typeof error?.message === 'string'
+        ? error.message
+        : typeof error?.code === 'string'
+          ? error.code
+          : 'Unknown error';
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: message }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 400,
