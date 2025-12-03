@@ -132,6 +132,10 @@ const ReviewForm = () => {
           <p className="text-muted-foreground">
             {assignment.perf_cycles?.name} - {template.name}
           </p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Escala de {scale.min} a {scale.max} (valores mais altos indicam melhor
+            desempenho).
+          </p>
         </div>
 
         <div className="space-y-6">
