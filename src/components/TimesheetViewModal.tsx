@@ -102,8 +102,34 @@ export const TimesheetViewModal = ({
     return getUnitType() === 'hours' ? 'horas' : 'dias';
   };
 
+  const getHoursPerDay = () => {
+    return (timesheet.timesheet_data as any)?.hours_per_day || 8;
+  };
+
+  const calculateDaysWorked = () => {
+    const unitType = getUnitType();
+    const hoursPerDay = getHoursPerDay();
+
+    if (unitType === 'hours') {
+      return timesheet.total_hours / hoursPerDay;
+    }
+
+    return timesheet.total_hours;
+  };
+
+  const calculateHoursWorked = () => {
+    const unitType = getUnitType();
+    const hoursPerDay = getHoursPerDay();
+
+    if (unitType === 'hours') {
+      return timesheet.total_hours;
+    }
+
+    return timesheet.total_hours * hoursPerDay;
+  };
+
   const timeEntries = Object.entries(timesheet.timesheet_data || {})
-    .filter(([key]) => key !== 'unit_type')
+    .filter(([key]) => key !== 'unit_type' && key !== 'hours_per_day')
     .map(([key, value]) => formatTimeEntry(key, String(value)))
     .filter(entry => entry !== null && entry.value > 0);
 
@@ -193,15 +219,26 @@ export const TimesheetViewModal = ({
               
               <Separator className="my-4" />
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">
                     Total de {getUnitType() === 'hours' ? 'Horas' : 'Dias'}
                   </Label>
                   <p className="text-lg font-bold text-primary">
-                    {timesheet.total_hours}{getUnitType() === 'hours' ? 'h' : 'd'}
+                    {timesheet.total_hours}
+                    {getUnitType() === 'hours' ? 'h' : 'd'}
                   </p>
                 </div>
+                {getUnitType() === 'hours' && (
+                  <div>
+                    <Label className="text-sm font-medium text-muted-foreground">
+                      Dias Trabalhados (calculado)
+                    </Label>
+                    <p className="text-lg font-bold text-primary">
+                      {calculateDaysWorked().toFixed(2)}d
+                    </p>
+                  </div>
+                )}
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">Data de Criação</Label>
                   <p className="text-sm font-medium">
