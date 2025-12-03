@@ -27,6 +27,7 @@ import PerfAssignments from "@/pages/PerfAssignments";
 import MyReviews from "@/pages/MyReviews";
 import ReviewForm from "@/pages/ReviewForm";
 import NotFound from "./pages/NotFound";
+import PlatformUsers from "@/pages/PlatformUsers";
 
 const queryClient = new QueryClient();
 
@@ -73,6 +74,7 @@ const App = () => (
               <Route path="/clientes/new" element={<CreateClient />} />
               <Route path="/clientes/:id" element={<ClientProfile />} />
               <Route path="/clientes/:id/edit" element={<EditClient />} />
+              <Route path="/utilizadores" element={<PlatformUsers />} />
               <Route path="/documentos" element={<Documentos />} />
               <Route path="/timesheet" element={<TimeSheet />} />
               <Route path="/ausencias" element={<Ausencias />} />
