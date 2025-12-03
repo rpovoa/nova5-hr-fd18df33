@@ -49,6 +49,20 @@ const PerfTemplates = () => {
     scale: { min: 1, max: 5 },
     sections: [] as Section[],
   });
+  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'published'>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredTemplates = (templates || []).filter((template: any) => {
+    if (statusFilter !== 'all' && template.status !== statusFilter) return false;
+
+    const search = searchTerm.trim().toLowerCase();
+    if (!search) return true;
+
+    const name = (template.name || '').toLowerCase();
+    const clientName = (template.clients?.name || '').toLowerCase();
+
+    return name.includes(search) || clientName.includes(search);
+  });
 
   const addSection = () => {
     const newSection: Section = {
@@ -351,59 +365,103 @@ const PerfTemplates = () => {
             </Dialog>
           </div>
 
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant={statusFilter === 'all' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setStatusFilter('all')}
+              >
+                Todos
+              </Button>
+              <Button
+                type="button"
+                variant={statusFilter === 'draft' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setStatusFilter('draft')}
+              >
+                Rascunhos
+              </Button>
+              <Button
+                type="button"
+                variant={statusFilter === 'published' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setStatusFilter('published')}
+              >
+                Publicados
+              </Button>
+            </div>
+            <div className="w-full md:w-64">
+              <Input
+                placeholder="Procurar por nome ou cliente..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
+
           <div className="grid gap-4">
-            {templates?.map((template: any) => (
-              <Card key={template.id}>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <CardTitle className="flex items-center gap-3">
-                        {template.name}
-                        <Badge variant="outline">
-                          Escala {template.scale.min}-{template.scale.max}
-                        </Badge>
-                        <Badge variant={template.status === 'published' ? 'default' : 'secondary'}>
-                          {template.status === 'published' ? 'Publicado' : 'Rascunho'}
-                        </Badge>
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        Cliente: {template.clients?.name || 'N/A'}
-                      </p>
-                    </div>
-                    {template.status === 'draft' && (
-                      <Button
-                        size="sm"
-                        onClick={() => publishTemplate.mutate(template.id)}
-                        disabled={publishTemplate.isPending}
-                      >
-                        <Check className="h-4 w-4 mr-2" />
-                        Publicar
-                      </Button>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground mb-2">
-                        Secções ({template.sections?.length || 0})
-                      </p>
-                      {template.sections?.map((section: any, idx: number) => (
-                        <div key={idx} className="ml-4 mb-3">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{section.title}</span>
-                            <Badge variant="secondary">{section.weight}%</Badge>
-                          </div>
-                          <p className="text-sm text-muted-foreground ml-4">
-                            {section.questions?.length || 0} pergunta(s)
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+            {filteredTemplates.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center text-muted-foreground">
+                  Nenhum template encontrado com os filtros atuais.
                 </CardContent>
               </Card>
-            ))}
+            ) : (
+              filteredTemplates.map((template: any) => (
+                <Card key={template.id}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <CardTitle className="flex items-center gap-3">
+                          {template.name}
+                          <Badge variant="outline">
+                            Escala {template.scale.min}-{template.scale.max}
+                          </Badge>
+                          <Badge variant={template.status === 'published' ? 'default' : 'secondary'}>
+                            {template.status === 'published' ? 'Publicado' : 'Rascunho'}
+                          </Badge>
+                        </CardTitle>
+                        <p className="text-sm text-muted-foreground">
+                          Cliente: {template.clients?.name || 'N/A'}
+                        </p>
+                      </div>
+                      {template.status === 'draft' && (
+                        <Button
+                          size="sm"
+                          onClick={() => publishTemplate.mutate(template.id)}
+                          disabled={publishTemplate.isPending}
+                        >
+                          <Check className="h-4 w-4 mr-2" />
+                          Publicar
+                        </Button>
+                      )}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground mb-2">
+                          Secções ({template.sections?.length || 0})
+                        </p>
+                        {template.sections?.map((section: any, idx: number) => (
+                          <div key={idx} className="ml-4 mb-3">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">{section.title}</span>
+                              <Badge variant="secondary">{section.weight}%</Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground ml-4">
+                              {section.questions?.length || 0} pergunta(s)
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
         </div>
       </div>

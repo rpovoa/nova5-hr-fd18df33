@@ -13,6 +13,7 @@ const MyReviews = () => {
 
   const pendingAssignments = assignments?.filter((a: any) => a.status === 'pending') || [];
   const submittedAssignments = assignments?.filter((a: any) => a.status === 'submitted') || [];
+  const today = new Date();
 
   if (isLoading) {
     return <div className="p-8">A carregar...</div>;
@@ -43,37 +44,51 @@ const MyReviews = () => {
                   </CardContent>
                 </Card>
               ) : (
-                pendingAssignments.map((assignment: any) => (
-                  <Card key={assignment.id} className="hover:shadow-md transition-shadow">
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <CardTitle className="text-lg">
-                            {assignment.perf_templates?.name || 'Avaliação'}
-                          </CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Avaliação de Desempenho
-                          </p>
-                          {assignment.due_at && (
-                            <p className="text-sm text-muted-foreground">
-                              Data Limite: {new Date(assignment.due_at).toLocaleDateString('pt-PT')}
+                pendingAssignments.map((assignment: any) => {
+                  const isOverdue =
+                    assignment.due_at && new Date(assignment.due_at) < today;
+
+                  return (
+                    <Card key={assignment.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader>
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-lg">
+                              {assignment.perf_templates?.name || 'Avaliação'}
+                            </CardTitle>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Avaliação de Desempenho
                             </p>
-                          )}
+                            {assignment.due_at && (
+                              <p
+                                className={`text-sm mt-1 ${
+                                  isOverdue
+                                    ? 'text-destructive font-semibold'
+                                    : 'text-muted-foreground'
+                                }`}
+                              >
+                                Data Limite:{' '}
+                                {new Date(assignment.due_at).toLocaleDateString('pt-PT')}
+                              </p>
+                            )}
+                          </div>
+                          <Badge variant={isOverdue ? 'destructive' : 'outline'}>
+                            {isOverdue ? 'Atrasada' : 'Pendente'}
+                          </Badge>
                         </div>
-                        <Badge variant="outline">Pendente</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <Button
-                        onClick={() => navigate(`/perf/review/${assignment.id}`)}
-                        className="w-full"
-                      >
-                        <Edit className="mr-2 h-4 w-4" />
-                        Preencher Avaliação
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))
+                      </CardHeader>
+                      <CardContent>
+                        <Button
+                          onClick={() => navigate(`/perf/review/${assignment.id}`)}
+                          className="w-full"
+                        >
+                          <Edit className="mr-2 h-4 w-4" />
+                          Preencher Avaliação
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  );
+                })
               )}
             </div>
           </div>
