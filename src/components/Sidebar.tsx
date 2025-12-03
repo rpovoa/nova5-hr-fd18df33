@@ -11,7 +11,8 @@ import {
   TrendingUp,
   Sun,
   Moon,
-  LogOut
+  LogOut,
+  Key
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -26,6 +27,7 @@ export const Sidebar = () => {
   // Define menu items based on role
   const adminItems = [
     { name: "Colaboradores", href: "/colaboradores", icon: Users },
+    { name: "Utilizadores", href: "/utilizadores", icon: Key },
     { name: "Clientes", href: "/clientes", icon: UserCheck },
     { name: "Documentos", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
