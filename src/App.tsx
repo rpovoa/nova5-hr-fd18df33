@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/Login";
+import SetupSuperAdmin from "@/pages/SetupSuperAdmin";
 import Colaboradores from "@/pages/Colaboradores";
 import CreateEmployee from "@/pages/CreateEmployee";
 import EmployeeProfile from "@/pages/EmployeeProfile";
@@ -31,11 +32,12 @@ const queryClient = new QueryClient();
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
-  const isLoginPage = location.pathname === "/login";
+  const publicPaths = ["/login", "/setup-super-admin"];
+  const isPublicPage = publicPaths.includes(location.pathname);
 
-  console.log('AppLayout - isLoginPage:', isLoginPage, 'pathname:', location.pathname);
+  console.log('AppLayout - isPublicPage:', isPublicPage, 'pathname:', location.pathname);
 
-  if (isLoginPage) {
+  if (isPublicPage) {
     return <>{children}</>;
   }
 
@@ -61,6 +63,7 @@ const App = () => (
           <AppLayout>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/setup-super-admin" element={<SetupSuperAdmin />} />
               <Route path="/" element={<Colaboradores />} />
               <Route path="/colaboradores" element={<Colaboradores />} />
               <Route path="/colaboradores/new" element={<CreateEmployee />} />
