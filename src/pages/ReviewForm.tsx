@@ -138,63 +138,71 @@ const ReviewForm = () => {
         </div>
 
         <div className="space-y-6">
-          {template.sections.map((section: any) => (
-            <Card key={section.id}>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>{section.title}</span>
-                  <Badge variant="secondary">{section.weight}%</Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {section.questions.map((question: any) => {
-                  const answer = answers.find(
-                    (a) => a.sectionId === section.id && a.questionId === question.id
-                  );
-
-                  return (
-                    <div key={question.id} className="space-y-3 pb-6 border-b last:border-b-0">
-                      <Label className="text-base">{question.text}</Label>
-                      
-                      <RadioGroup
-                        value={answer?.rating?.toString() || ''}
-                        onValueChange={(value) =>
-                          updateAnswer(section.id, question.id, 'rating', parseInt(value))
-                        }
-                        disabled={isSubmitted}
-                        className="flex gap-4"
-                      >
-                        {Array.from({ length: scale.max - scale.min + 1 }, (_, i) => scale.min + i).map(
-                          (value) => (
-                            <div key={value} className="flex items-center space-x-2">
-                              <RadioGroupItem value={value.toString()} id={`${question.id}-${value}`} />
-                              <Label htmlFor={`${question.id}-${value}`}>{value}</Label>
-                            </div>
-                          )
-                        )}
-                      </RadioGroup>
-
-                      <div>
-                        <Label htmlFor={`comment-${question.id}`} className="text-sm">
-                          Comentário (opcional)
-                        </Label>
-                        <Textarea
-                          id={`comment-${question.id}`}
-                          value={answer?.comment || ''}
-                          onChange={(e) =>
-                            updateAnswer(section.id, question.id, 'comment', e.target.value)
-                          }
-                          disabled={isSubmitted}
-                          rows={3}
-                          placeholder="Adicione observações ou justificações..."
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+          {(template.sections ?? []).length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-muted-foreground">
+                Este template ainda não tem secções configuradas.
               </CardContent>
             </Card>
-          ))}
+          ) : (
+            (template.sections ?? []).map((section: any) => (
+              <Card key={section.id}>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>{section.title}</span>
+                    <Badge variant="secondary">{section.weight}%</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {(section.questions ?? []).map((question: any) => {
+                    const answer = answers.find(
+                      (a) => a.sectionId === section.id && a.questionId === question.id
+                    );
+
+                    return (
+                      <div key={question.id} className="space-y-3 pb-6 border-b last:border-b-0">
+                        <Label className="text-base">{question.text}</Label>
+                        
+                        <RadioGroup
+                          value={answer?.rating?.toString() || ''}
+                          onValueChange={(value) =>
+                            updateAnswer(section.id, question.id, 'rating', parseInt(value))
+                          }
+                          disabled={isSubmitted}
+                          className="flex gap-4"
+                        >
+                          {Array.from({ length: scale.max - scale.min + 1 }, (_, i) => scale.min + i).map(
+                            (value) => (
+                              <div key={value} className="flex items-center space-x-2">
+                                <RadioGroupItem value={value.toString()} id={`${question.id}-${value}`} />
+                                <Label htmlFor={`${question.id}-${value}`}>{value}</Label>
+                              </div>
+                            )
+                          )}
+                        </RadioGroup>
+
+                        <div>
+                          <Label htmlFor={`comment-${question.id}`} className="text-sm">
+                            Comentário (opcional)
+                          </Label>
+                          <Textarea
+                            id={`comment-${question.id}`}
+                            value={answer?.comment || ''}
+                            onChange={(e) =>
+                              updateAnswer(section.id, question.id, 'comment', e.target.value)
+                            }
+                            disabled={isSubmitted}
+                            rows={3}
+                            placeholder="Adicione observações ou justificações..."
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            ))
+          )}
         </div>
 
         {!isSubmitted && (
