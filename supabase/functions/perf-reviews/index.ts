@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       
       let query = supabase
         .from('perf_reviews')
-        .select('*, perf_assignments(*, perf_cycles(*, perf_templates(*)))');
+        .select('*');
 
       if (assignmentId) {
         query = query.eq('assignment_id', assignmentId);
@@ -136,14 +136,36 @@ Deno.serve(async (req) => {
       // Get review with template
       const { data: review, error: reviewError } = await supabase
         .from('perf_reviews')
-        .select('*, perf_assignments(*, perf_cycles(*, perf_templates(*)))')
+        .select('*')
         .eq('id', id)
         .single();
 
       if (reviewError) throw reviewError;
+      if (!review) throw new Error('Avaliação não encontrada');
+
+      // Load assignment to get template_id
+      const { data: assignment, error: assignmentError } = await supabase
+        .from('perf_assignments')
+        .select('template_id')
+        .eq('id', review.assignment_id)
+        .single();
+
+      if (assignmentError) throw assignmentError;
+      if (!assignment?.template_id) {
+        throw new Error('Template não encontrado para esta avaliação');
+      }
+
+      // Load template definition
+      const { data: template, error: templateError } = await supabase
+        .from('perf_templates')
+        .select('*')
+        .eq('id', assignment.template_id)
+        .single();
+
+      if (templateError) throw templateError;
+      if (!template) throw new Error('Template não encontrado');
 
       // Calculate score
-      const template = review.perf_assignments.perf_cycles.perf_templates;
       const score = calculateScore(review.answers, template);
 
       // Update review
