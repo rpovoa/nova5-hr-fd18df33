@@ -26,6 +26,7 @@ export const Sidebar = () => {
 
   // Define menu items based on role
   const adminItems = [
+    { name: "Dashboard", href: "/admin", icon: TrendingUp },
     { name: "Colaboradores", href: "/colaboradores", icon: Users },
     { name: "Utilizadores", href: "/utilizadores", icon: Key },
     { name: "Clientes", href: "/clientes", icon: UserCheck },
