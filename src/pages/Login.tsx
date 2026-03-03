@@ -29,44 +29,12 @@ const Login = () => {
     setLoading(true);
 
     try {
-      console.log('Submitting login form');
-      console.log('Login input:', loginInput);
-      console.log('Password length:', password.length);
-      
-      // Lookup email by username (primeiro em employees, depois em platform_users)
-      console.log('Looking up email for username in employees:', loginInput);
-      let resolvedEmail: string | null = null;
+      // Lookup email via server-side edge function (no direct DB access)
+      const { data: lookupData, error: lookupError } = await supabase.functions.invoke('lookup-username', {
+        body: { username: loginInput }
+      });
 
-      const { data: employeeData, error: employeeError } = await supabase
-        .from('employees')
-        .select('email')
-        .eq('username', loginInput)
-        .maybeSingle();
-
-      if (employeeError) {
-        console.error('Error looking up username in employees:', employeeError);
-      }
-
-      if (employeeData) {
-        resolvedEmail = employeeData.email;
-      } else {
-        console.log('Username not found in employees, checking platform_users');
-        const { data: platformUserData, error: platformError } = await supabase
-          .from('platform_users')
-          .select('email')
-          .eq('username', loginInput)
-          .maybeSingle();
-
-        if (platformError) {
-          console.error('Error looking up username in platform_users:', platformError);
-        }
-
-        if (platformUserData) {
-          resolvedEmail = platformUserData.email;
-        }
-      }
-
-      if (!resolvedEmail) {
+      if (lookupError || !lookupData?.email) {
         toast.error("Código de acesso inválido", {
           description: "Verifique se o código está correto"
         });
@@ -74,8 +42,9 @@ const Login = () => {
         return;
       }
 
+      const resolvedEmail = lookupData.email;
+
       const email = resolvedEmail;
-      console.log('Found email for username:', email);
       
       const { error } = await signIn(email, password);
       
@@ -103,7 +72,6 @@ const Login = () => {
           description: errorDescription
         });
       } else {
-        console.log('Login successful');
         toast.success("Login realizado com sucesso!");
         navigate("/");
       }
