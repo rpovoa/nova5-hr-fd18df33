@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Edit, Trash2, FileText, Clock, Calendar, Download } from "lucide-react";
+import { ResetCredentialsDialog } from "@/components/ResetCredentialsDialog";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -108,6 +109,13 @@ const EmployeeProfile = () => {
       <div className="p-6">
         <div className="mb-6 flex justify-end">
           <div className="flex space-x-2">
+            {isAdmin && (
+              <ResetCredentialsDialog
+                employeeId={id!}
+                employeeName={`${employee.name} ${employee.surname || ''}`}
+                currentUsername={employee.username}
+              />
+            )}
             {canEdit && (
               <Button
                 variant="outline"
