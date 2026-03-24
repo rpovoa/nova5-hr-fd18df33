@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, Lock } from "lucide-react";
+import { getUserFriendlyError } from "@/utils/errorMessages";
 
 interface ForcePasswordChangeProps { onPasswordChanged: () => void; }
 
@@ -27,23 +28,23 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword !== confirmPassword) { toast({ title: "Error", description: "Passwords do not match", variant: "destructive" }); return; }
+    if (newPassword !== confirmPassword) { toast({ title: "Palavra-passe não coincide", description: "As palavras-passe introduzidas não são iguais.", variant: "destructive" }); return; }
     const validation = validatePassword(newPassword);
-    if (!validation.isValid) { toast({ title: "Error", description: "Password does not meet security requirements", variant: "destructive" }); return; }
+    if (!validation.isValid) { toast({ title: "Palavra-passe insegura", description: "A palavra-passe não cumpre os requisitos de segurança indicados abaixo.", variant: "destructive" }); return; }
 
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('change-password', { body: { new_password: newPassword } });
       if (error) {
-        if (error.message?.includes('requirements')) { toast({ title: "Validation Error", description: "Password does not meet security requirements", variant: "destructive" }); return; }
+        if (error.message?.includes('requirements')) { toast({ title: "Palavra-passe insegura", description: "A palavra-passe não cumpre os requisitos de segurança.", variant: "destructive" }); return; }
         throw error;
       }
-      toast({ title: "Success", description: "Password changed successfully!" });
+      toast({ title: "Palavra-passe alterada", description: "A sua palavra-passe foi alterada com sucesso!" });
       await supabase.auth.refreshSession();
       setTimeout(() => { onPasswordChanged(); }, 1000);
     } catch (error: any) {
       console.error('Error changing password:', error);
-      toast({ title: "Error", description: error.message || "Error changing password", variant: "destructive" });
+      toast({ title: "Erro ao alterar palavra-passe", description: getUserFriendlyError(error, "Não foi possível alterar a palavra-passe. Tente novamente."), variant: "destructive" });
     } finally { setLoading(false); }
   };
 
@@ -54,38 +55,38 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-4">
           <div className="mx-auto w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center"><Lock className="h-6 w-6 text-yellow-600" /></div>
-          <CardTitle className="text-2xl">Change Password</CardTitle>
-          <CardDescription>For security reasons, you must change your temporary password before continuing.</CardDescription>
+          <CardTitle className="text-2xl">Alterar Palavra-passe</CardTitle>
+          <CardDescription>Por razões de segurança, deve alterar a sua palavra-passe temporária antes de continuar.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="newPassword">New Password</Label>
+              <Label htmlFor="newPassword">Nova Palavra-passe</Label>
               <div className="relative">
-                <Input id="newPassword" type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter your new password" required />
+                <Input id="newPassword" type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Introduza a nova palavra-passe" required />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2">
                   {showPassword ? <EyeOff className="h-4 w-4 text-gray-400" /> : <Eye className="h-4 w-4 text-gray-400" />}
                 </button>
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
-              <Input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm your new password" required />
+              <Label htmlFor="confirmPassword">Confirmar Nova Palavra-passe</Label>
+              <Input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirme a nova palavra-passe" required />
             </div>
             {newPassword && (
               <div className="space-y-2">
-                <Label className="text-sm text-gray-600">Password requirements:</Label>
+                <Label className="text-sm text-gray-600">Requisitos da palavra-passe:</Label>
                 <div className="space-y-1 text-xs">
-                  <div className={`flex items-center ${validation.minLength ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.minLength ? '✓' : '✗'}</span>Minimum 8 characters</div>
-                  <div className={`flex items-center ${validation.hasUpperCase ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasUpperCase ? '✓' : '✗'}</span>At least one uppercase letter</div>
-                  <div className={`flex items-center ${validation.hasLowerCase ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasLowerCase ? '✓' : '✗'}</span>At least one lowercase letter</div>
-                  <div className={`flex items-center ${validation.hasNumbers ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasNumbers ? '✓' : '✗'}</span>At least one number</div>
-                  <div className={`flex items-center ${validation.hasSpecialChar ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasSpecialChar ? '✓' : '✗'}</span>At least one special character</div>
+                  <div className={`flex items-center ${validation.minLength ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.minLength ? '✓' : '✗'}</span>Mínimo 8 caracteres</div>
+                  <div className={`flex items-center ${validation.hasUpperCase ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasUpperCase ? '✓' : '✗'}</span>Pelo menos uma letra maiúscula</div>
+                  <div className={`flex items-center ${validation.hasLowerCase ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasLowerCase ? '✓' : '✗'}</span>Pelo menos uma letra minúscula</div>
+                  <div className={`flex items-center ${validation.hasNumbers ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasNumbers ? '✓' : '✗'}</span>Pelo menos um número</div>
+                  <div className={`flex items-center ${validation.hasSpecialChar ? 'text-green-600' : 'text-red-600'}`}><span className="mr-2">{validation.hasSpecialChar ? '✓' : '✗'}</span>Pelo menos um carácter especial</div>
                 </div>
               </div>
             )}
             <Button type="submit" className="w-full" disabled={loading || !validation.isValid || newPassword !== confirmPassword}>
-              {loading ? "Changing..." : "Change Password"}
+              {loading ? "A alterar..." : "Alterar Palavra-passe"}
             </Button>
           </form>
         </CardContent>

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { getUserFriendlyError } from "@/utils/errorMessages";
 
 const Login = () => {
   const [loginInput, setLoginInput] = useState("");
@@ -22,7 +23,7 @@ const Login = () => {
     e.preventDefault();
     
     if (!loginInput || !password) {
-      toast.error("Please enter your access code and password");
+      toast.error("Por favor, introduza o código de acesso e a palavra-passe.");
       return;
     }
 
@@ -34,48 +35,31 @@ const Login = () => {
       });
 
       if (lookupError || !lookupData?.email) {
-        toast.error("Invalid access code", {
-          description: "Please check if the code is correct"
+        toast.error("Código de acesso inválido", {
+          description: "Verifique se o código está correto e tente novamente."
         });
         setLoading(false);
         return;
       }
 
-      const resolvedEmail = lookupData.email;
-      const email = resolvedEmail;
+      const email = lookupData.email;
       
       const { error } = await signIn(email, password);
       
       if (error) {
         console.error('Login error:', error);
-        
-        let errorMessage = "Login error";
-        let errorDescription = error.message;
-        
-        switch (error.message) {
-          case "Invalid login credentials":
-            errorDescription = "Incorrect access code or password.";
-            break;
-          case "Email not confirmed":
-            errorDescription = "Email not confirmed. Check your inbox or confirm the email in the system.";
-            break;
-          case "Too many requests":
-            errorDescription = "Too many login attempts. Please try again in a few minutes.";
-            break;
-          default:
-            errorDescription = `Error: ${error.message}`;
-        }
-        
-        toast.error(errorMessage, {
-          description: errorDescription
+        toast.error("Erro ao iniciar sessão", {
+          description: getUserFriendlyError(error, "Código de acesso ou palavra-passe incorretos.")
         });
       } else {
-        toast.success("Login successful!");
+        toast.success("Sessão iniciada com sucesso!");
         navigate("/");
       }
     } catch (error) {
       console.error('Unexpected login error:', error);
-      toast.error("Unexpected login error");
+      toast.error("Erro ao iniciar sessão", {
+        description: getUserFriendlyError(error, "Ocorreu um erro inesperado. Por favor, tente novamente.")
+      });
     } finally {
       setLoading(false);
     }
@@ -95,30 +79,30 @@ const Login = () => {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-4xl font-bold text-gray-900 mb-2">FIVE</CardTitle>
-            <CardTitle className="text-2xl font-semibold text-gray-900">Welcome 👋</CardTitle>
-            <CardDescription>Please log in here</CardDescription>
+            <CardTitle className="text-2xl font-semibold text-gray-900">Bem-vindo 👋</CardTitle>
+            <CardDescription>Introduza as suas credenciais para aceder</CardDescription>
           </CardHeader>
           
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="loginInput">Access Code</Label>
+                <Label htmlFor="loginInput">Código de Acesso</Label>
                 <Input
                   id="loginInput"
                   type="text"
                   value={loginInput}
                   onChange={(e) => setLoginInput(e.target.value)}
-                  placeholder="Enter your access code"
+                  placeholder="Introduza o seu código de acesso"
                   required
                   autoComplete="username"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Use the access code provided (e.g. name-1234)
+                  Use o código de acesso fornecido (ex: nome-1234)
                 </p>
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Palavra-passe</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -145,7 +129,7 @@ const Login = () => {
                 className="w-full"
                 disabled={loading}
               >
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? "A iniciar sessão..." : "Entrar"}
               </Button>
             </form>
           </CardContent>

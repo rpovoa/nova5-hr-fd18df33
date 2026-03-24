@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface PlatformUser {
   id: string;
@@ -45,7 +46,7 @@ export const usePlatformUsers = () => {
       console.error('Error fetching platform users:', error);
       toast({
         title: 'Erro ao carregar utilizadores',
-        description: 'Não foi possível carregar a lista de utilizadores da plataforma.',
+        description: getUserFriendlyError(error, 'Não foi possível carregar a lista de utilizadores da plataforma.'),
         variant: 'destructive',
       });
     } finally {
@@ -74,7 +75,7 @@ export const usePlatformUsers = () => {
       });
 
       if (error || !data?.success) {
-        const message = (data as any)?.error || error?.message || 'Erro ao criar utilizador';
+        const message = getUserFriendlyError((data as any)?.error || error, 'Não foi possível criar o utilizador.');
         toast({
           title: 'Erro ao criar utilizador',
           description: message,
@@ -87,16 +88,15 @@ export const usePlatformUsers = () => {
 
       toast({
         title: 'Utilizador criado com sucesso',
-        description: `Código de acesso: ${(data as any).username} | Guarde a senha temporária em segurança.`,
+        description: `Código de acesso: ${(data as any).username} | Guarde a palavra-passe temporária em segurança.`,
       });
 
       return { data, error: null };
     } catch (err: any) {
       console.error('Error creating platform user:', err);
-      const message = err?.message || 'Erro ao criar utilizador';
       toast({
         title: 'Erro ao criar utilizador',
-        description: message,
+        description: getUserFriendlyError(err, 'Não foi possível criar o utilizador.'),
         variant: 'destructive',
       });
       return { data: null, error: err };
@@ -141,10 +141,9 @@ export const usePlatformUsers = () => {
       return { data, error: null };
     } catch (err: any) {
       console.error('Error updating platform user:', err);
-      const message = err?.message || 'Erro ao atualizar utilizador';
       toast({
         title: 'Erro ao atualizar utilizador',
-        description: message,
+        description: getUserFriendlyError(err, 'Não foi possível atualizar o utilizador.'),
         variant: 'destructive',
       });
       return { data: null, error: err };
@@ -176,10 +175,9 @@ export const usePlatformUsers = () => {
       return { error: null };
     } catch (err: any) {
       console.error('Error deleting platform user:', err);
-      const message = err?.message || 'Erro ao remover utilizador';
       toast({
         title: 'Erro ao remover utilizador',
-        description: message,
+        description: getUserFriendlyError(err, 'Não foi possível remover o utilizador.'),
         variant: 'destructive',
       });
       return { error: err };

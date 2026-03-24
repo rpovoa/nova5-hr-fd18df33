@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Notification {
   id: string;
@@ -81,14 +82,14 @@ export const useNotifications = () => {
       setUnreadCount(0);
 
       toast({
-        title: "Sucesso",
-        description: "Todas as notificações foram marcadas como lidas",
+        title: "Notificações lidas",
+        description: "Todas as notificações foram marcadas como lidas.",
       });
     } catch (error) {
       console.error('Error marking all as read:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao marcar notificações como lidas",
+        title: "Erro nas notificações",
+        description: getUserFriendlyError(error, "Não foi possível marcar as notificações como lidas."),
         variant: "destructive",
       });
     }
@@ -106,20 +107,19 @@ export const useNotifications = () => {
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
       
       toast({
-        title: "Sucesso",
-        description: "Notificação excluída",
+        title: "Notificação removida",
+        description: "A notificação foi removida com sucesso.",
       });
     } catch (error) {
       console.error('Error deleting notification:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao excluir notificação",
+        title: "Erro ao remover notificação",
+        description: getUserFriendlyError(error, "Não foi possível remover a notificação."),
         variant: "destructive",
       });
     }
   };
 
-  // Setup realtime subscription
   useEffect(() => {
     fetchNotifications();
 
