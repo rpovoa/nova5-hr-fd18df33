@@ -127,7 +127,19 @@ export const useEmployees = () => {
 
       // Check for error or unsuccessful response
       if (error || (data && !data.success)) {
-        const errorMessage = data?.error || error?.message || 'Erro ao criar colaborador';
+        let errorMessage = 'Erro ao criar colaborador';
+        
+        // Try to extract detailed error from FunctionsHttpError
+        if (error && typeof error === 'object' && 'context' in error) {
+          try {
+            const errorBody = await (error as any).context.json();
+            errorMessage = errorBody?.error || errorMessage;
+          } catch {
+            errorMessage = data?.error || error?.message || errorMessage;
+          }
+        } else {
+          errorMessage = data?.error || error?.message || errorMessage;
+        }
         
         toast({
           title: "Erro ao criar colaborador",
