@@ -15,7 +15,6 @@ const ReviewForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { useAssignments, useReviews, createReview, updateReview, submitReview } = usePerformance();
-  
   const { data: assignments } = useAssignments();
   const assignment = assignments?.find((a: any) => a.id === assignmentId);
   const { data: reviews } = useReviews(assignmentId);
@@ -27,203 +26,82 @@ const ReviewForm = () => {
 
   const template = assignment?.perf_templates;
   const scale = template?.scale || { min: 1, max: 5 };
+
   useEffect(() => {
-    if (existingReview) {
-      setReviewId(existingReview.id);
-      setAnswers(existingReview.answers || []);
-      setIsSubmitted(!!existingReview.submitted_at);
-    } else if (template?.sections) {
-      // Initialize empty answers
-      const initialAnswers = template.sections.flatMap((section: any) =>
-        section.questions.map((question: any) => ({
-          sectionId: section.id,
-          questionId: question.id,
-          rating: null,
-          comment: '',
-        }))
-      );
-      setAnswers(initialAnswers);
+    if (existingReview) { setReviewId(existingReview.id); setAnswers(existingReview.answers || []); setIsSubmitted(!!existingReview.submitted_at); }
+    else if (template?.sections) {
+      setAnswers(template.sections.flatMap((section: any) => section.questions.map((question: any) => ({ sectionId: section.id, questionId: question.id, rating: null, comment: '' }))));
     }
   }, [existingReview, template]);
 
   const updateAnswer = (sectionId: string, questionId: string, field: 'rating' | 'comment', value: any) => {
-    setAnswers((prev) =>
-      prev.map((answer) =>
-        answer.sectionId === sectionId && answer.questionId === questionId
-          ? { ...answer, [field]: value }
-          : answer
-      )
-    );
+    setAnswers(prev => prev.map(a => a.sectionId === sectionId && a.questionId === questionId ? { ...a, [field]: value } : a));
   };
 
   const handleSave = async () => {
     try {
-      if (!reviewId) {
-        // Create new review
-        const response = await createReview.mutateAsync({
-          assignment_id: assignmentId,
-          answers,
-        });
-        setReviewId(response.id);
-      } else {
-        // Update existing review
-        await updateReview.mutateAsync({ id: reviewId, answers });
-      }
-      toast({ title: 'Avaliação guardada com sucesso' });
-    } catch (error: any) {
-      toast({
-        title: 'Erro ao guardar avaliação',
-        description: error.message,
-        variant: 'destructive',
-      });
-    }
+      if (!reviewId) { const response = await createReview.mutateAsync({ assignment_id: assignmentId, answers }); setReviewId(response.id); }
+      else { await updateReview.mutateAsync({ id: reviewId, answers }); }
+      toast({ title: 'Review saved successfully' });
+    } catch (error: any) { toast({ title: 'Error saving review', description: error.message, variant: 'destructive' }); }
   };
 
   const handleSubmit = async () => {
-    // Validate all required questions are answered
-    const allAnswered = answers.every((answer) => answer.rating !== null);
-    if (!allAnswered) {
-      toast({
-        title: 'Avaliação incompleta',
-        description: 'Por favor, responda a todas as perguntas obrigatórias.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
+    if (!answers.every(a => a.rating !== null)) { toast({ title: 'Incomplete review', description: 'Please answer all required questions.', variant: 'destructive' }); return; }
     try {
-      if (!reviewId) {
-        // Create and submit
-        const response = await createReview.mutateAsync({
-          assignment_id: assignmentId,
-          answers,
-        });
-        await submitReview.mutateAsync(response.id);
-      } else {
-        // Update and submit
-        await updateReview.mutateAsync({ id: reviewId, answers });
-        await submitReview.mutateAsync(reviewId);
-      }
+      if (!reviewId) { const response = await createReview.mutateAsync({ assignment_id: assignmentId, answers }); await submitReview.mutateAsync(response.id); }
+      else { await updateReview.mutateAsync({ id: reviewId, answers }); await submitReview.mutateAsync(reviewId); }
       navigate('/perf/my-reviews');
-    } catch (error: any) {
-      toast({
-        title: 'Erro ao submeter avaliação',
-        description: error.message,
-        variant: 'destructive',
-      });
-    }
+    } catch (error: any) { toast({ title: 'Error submitting review', description: error.message, variant: 'destructive' }); }
   };
 
-  if (!assignment || !template) {
-    return <div className="p-8">A carregar...</div>;
-  }
+  if (!assignment || !template) return <div className="p-8">Loading...</div>;
 
   return (
     <div className="min-h-screen bg-background p-8">
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-4xl font-bold text-foreground">
-              Avaliação de Desempenho
-            </h1>
-            {isSubmitted && <Badge>Submetida</Badge>}
+            <h1 className="text-4xl font-bold text-foreground">Performance Review</h1>
+            {isSubmitted && <Badge>Submitted</Badge>}
           </div>
-          <p className="text-muted-foreground">
-            {template.name}
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Escala de {scale.min} a {scale.max} (valores mais altos indicam melhor
-            desempenho).
-          </p>
+          <p className="text-muted-foreground">{template.name}</p>
+          <p className="text-sm text-muted-foreground mt-2">Scale from {scale.min} to {scale.max} (higher values indicate better performance).</p>
         </div>
 
         <div className="space-y-6">
           {(template.sections ?? []).length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">
-                Este template ainda não tem secções configuradas.
+            <Card><CardContent className="p-8 text-center text-muted-foreground">This template has no sections configured yet.</CardContent></Card>
+          ) : (template.sections ?? []).map((section: any) => (
+            <Card key={section.id}>
+              <CardHeader><CardTitle className="flex items-center justify-between"><span>{section.title}</span><Badge variant="secondary">{section.weight}%</Badge></CardTitle></CardHeader>
+              <CardContent className="space-y-6">
+                {(section.questions ?? []).map((question: any) => {
+                  const answer = answers.find(a => a.sectionId === section.id && a.questionId === question.id);
+                  return (
+                    <div key={question.id} className="space-y-3 pb-6 border-b last:border-b-0">
+                      <Label className="text-base">{question.text}</Label>
+                      <RadioGroup value={answer?.rating?.toString() || ''} onValueChange={(value) => updateAnswer(section.id, question.id, 'rating', parseInt(value))} disabled={isSubmitted} className="flex gap-4">
+                        {Array.from({ length: scale.max - scale.min + 1 }, (_, i) => scale.min + i).map(value => (
+                          <div key={value} className="flex items-center space-x-2"><RadioGroupItem value={value.toString()} id={`${question.id}-${value}`} /><Label htmlFor={`${question.id}-${value}`}>{value}</Label></div>
+                        ))}
+                      </RadioGroup>
+                      <div>
+                        <Label htmlFor={`comment-${question.id}`} className="text-sm">Comment (optional)</Label>
+                        <Textarea id={`comment-${question.id}`} value={answer?.comment || ''} onChange={(e) => updateAnswer(section.id, question.id, 'comment', e.target.value)} disabled={isSubmitted} rows={3} placeholder="Add observations or justifications..." />
+                      </div>
+                    </div>
+                  );
+                })}
               </CardContent>
             </Card>
-          ) : (
-            (template.sections ?? []).map((section: any) => (
-              <Card key={section.id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <span>{section.title}</span>
-                    <Badge variant="secondary">{section.weight}%</Badge>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {(section.questions ?? []).map((question: any) => {
-                    const answer = answers.find(
-                      (a) => a.sectionId === section.id && a.questionId === question.id
-                    );
-
-                    return (
-                      <div key={question.id} className="space-y-3 pb-6 border-b last:border-b-0">
-                        <Label className="text-base">{question.text}</Label>
-                        
-                        <RadioGroup
-                          value={answer?.rating?.toString() || ''}
-                          onValueChange={(value) =>
-                            updateAnswer(section.id, question.id, 'rating', parseInt(value))
-                          }
-                          disabled={isSubmitted}
-                          className="flex gap-4"
-                        >
-                          {Array.from({ length: scale.max - scale.min + 1 }, (_, i) => scale.min + i).map(
-                            (value) => (
-                              <div key={value} className="flex items-center space-x-2">
-                                <RadioGroupItem value={value.toString()} id={`${question.id}-${value}`} />
-                                <Label htmlFor={`${question.id}-${value}`}>{value}</Label>
-                              </div>
-                            )
-                          )}
-                        </RadioGroup>
-
-                        <div>
-                          <Label htmlFor={`comment-${question.id}`} className="text-sm">
-                            Comentário (opcional)
-                          </Label>
-                          <Textarea
-                            id={`comment-${question.id}`}
-                            value={answer?.comment || ''}
-                            onChange={(e) =>
-                              updateAnswer(section.id, question.id, 'comment', e.target.value)
-                            }
-                            disabled={isSubmitted}
-                            rows={3}
-                            placeholder="Adicione observações ou justificações..."
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </CardContent>
-              </Card>
-            ))
-          )}
+          ))}
         </div>
 
         {!isSubmitted && (
           <div className="mt-8 flex gap-4">
-            <Button
-              onClick={handleSave}
-              variant="outline"
-              className="flex-1"
-              disabled={createReview.isPending || updateReview.isPending}
-            >
-              <Save className="mr-2 h-4 w-4" />
-              Guardar Rascunho
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              className="flex-1"
-              disabled={createReview.isPending || updateReview.isPending || submitReview.isPending}
-            >
-              <Send className="mr-2 h-4 w-4" />
-              Submeter Avaliação
-            </Button>
+            <Button onClick={handleSave} variant="outline" className="flex-1" disabled={createReview.isPending || updateReview.isPending}><Save className="mr-2 h-4 w-4" />Save Draft</Button>
+            <Button onClick={handleSubmit} className="flex-1" disabled={createReview.isPending || updateReview.isPending || submitReview.isPending}><Send className="mr-2 h-4 w-4" />Submit Review</Button>
           </div>
         )}
       </div>

@@ -24,40 +24,40 @@ const AdminDashboard = () => {
     loadingEmployees || loadingClients || loadingAbsences || loadingTimesheets;
 
   useEffect(() => {
-    document.title = "Dashboard Administrador | FIVE";
+    document.title = "Admin Dashboard | FIVE";
   }, []);
 
   return (
     <div className="flex-1 bg-gray-50">
       <Header
-        title="Dashboard do administrador"
-        subtitle="Visão geral dos principais indicadores da plataforma"
+        title="Admin Dashboard"
+        subtitle="Overview of key platform indicators"
       />
       <main className="p-6 space-y-8">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">
-            Visão geral do administrador
+            Admin Overview
           </h1>
           <p className="text-muted-foreground max-w-2xl">
-            Acompanhe rapidamente os principais indicadores da plataforma:
-            colaboradores, clientes, ausências e timesheets.
+            Quickly track the key platform indicators:
+            employees, clients, absences and timesheets.
           </p>
         </header>
 
         <section
-          aria-label="Indicadores principais"
+          aria-label="Key indicators"
           className="grid gap-6 md:grid-cols-2 xl:grid-cols-4"
         >
           <button
             type="button"
             onClick={() => navigate("/colaboradores")}
             className="block w-full text-left bg-transparent border-0 p-0 m-0"
-            aria-label="Ver colaboradores"
+            aria-label="View employees"
           >
             <MetricCard
-              title="Colaboradores"
+              title="Employees"
               value={isLoading ? "..." : totalEmployees.toString()}
-              trend="Total de colaboradores registados"
+              trend="Total registered employees"
               color="blue"
               icon={Users}
             />
@@ -66,12 +66,12 @@ const AdminDashboard = () => {
             type="button"
             onClick={() => navigate("/clientes")}
             className="block w-full text-left bg-transparent border-0 p-0 m-0"
-            aria-label="Ver clientes"
+            aria-label="View clients"
           >
             <MetricCard
-              title="Clientes"
+              title="Clients"
               value={isLoading ? "..." : totalClients.toString()}
-              trend="Total de clientes activos"
+              trend="Total active clients"
               color="green"
               icon={Briefcase}
             />
@@ -80,12 +80,12 @@ const AdminDashboard = () => {
             type="button"
             onClick={() => navigate("/ausencias")}
             className="block w-full text-left bg-transparent border-0 p-0 m-0"
-            aria-label="Ver ausências pendentes"
+            aria-label="View pending absences"
           >
             <MetricCard
-              title="Ausências pendentes"
+              title="Pending Absences"
               value={isLoading ? "..." : pendingAbsences.toString()}
-              trend="Pedidos de ausência a aguardar decisão"
+              trend="Absence requests awaiting decision"
               color="yellow"
               icon={FileWarning}
             />
@@ -94,12 +94,12 @@ const AdminDashboard = () => {
             type="button"
             onClick={() => navigate("/timesheet")}
             className="block w-full text-left bg-transparent border-0 p-0 m-0"
-            aria-label="Ver timesheets pendentes"
+            aria-label="View pending timesheets"
           >
             <MetricCard
-              title="Timesheets pendentes"
+              title="Pending Timesheets"
               value={isLoading ? "..." : pendingTimesheets.toString()}
-              trend="Timesheets submetidas a aguardar aprovação"
+              trend="Timesheets submitted awaiting approval"
               color="red"
               icon={ClockAlert}
             />

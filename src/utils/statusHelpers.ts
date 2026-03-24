@@ -16,13 +16,13 @@ export const getStatusColor = (status: string) => {
 export const getStatusLabel = (status: string) => {
   switch (status) {
     case 'approved':
-      return 'Aprovado';
+      return 'Approved';
     case 'rejected':
-      return 'Rejeitado';
+      return 'Rejected';
     case 'submitted':
-      return 'Por aprovar';
+      return 'Pending Approval';
     case 'draft':
-      return 'Rascunho';
+      return 'Draft';
     default:
       return status;
   }
@@ -31,17 +31,17 @@ export const getStatusLabel = (status: string) => {
 export const getAbsenceTypeLabel = (type: string) => {
   switch (type) {
     case 'vacation':
-      return 'Férias';
+      return 'Vacation';
     case 'sick_leave':
-      return 'Baixa médica';
+      return 'Sick Leave';
     case 'personal':
-      return 'Pessoal';
+      return 'Personal';
     case 'maternity':
-      return 'Maternidade';
+      return 'Maternity';
     case 'paternity':
-      return 'Paternidade';
+      return 'Paternity';
     case 'other':
-      return 'Outro';
+      return 'Other';
     default:
       return type;
   }
@@ -49,13 +49,13 @@ export const getAbsenceTypeLabel = (type: string) => {
 
 export const formatDate = (dateString: string | undefined) => {
   if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('pt-PT');
+  return new Date(dateString).toLocaleDateString('en-US');
 };
 
 export const calculateDays = (startDate: string, endDate: string) => {
   const start = new Date(startDate);
   const end = new Date(endDate);
   const diffTime = Math.abs(end.getTime() - start.getTime());
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end dates
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
   return diffDays;
 };
