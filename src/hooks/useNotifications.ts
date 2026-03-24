@@ -82,14 +82,14 @@ export const useNotifications = () => {
       setUnreadCount(0);
 
       toast({
-        title: "Notificações lidas",
-        description: "Todas as notificações foram marcadas como lidas.",
+        title: "Notifications read",
+        description: "All notifications have been marked as read.",
       });
     } catch (error) {
       console.error('Error marking all as read:', error);
       toast({
-        title: "Erro nas notificações",
-        description: getUserFriendlyError(error, "Não foi possível marcar as notificações como lidas."),
+        title: "Notification error",
+        description: getUserFriendlyError(error, "Could not mark notifications as read."),
         variant: "destructive",
       });
     }
@@ -107,14 +107,14 @@ export const useNotifications = () => {
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
       
       toast({
-        title: "Notificação removida",
-        description: "A notificação foi removida com sucesso.",
+        title: "Notification deleted",
+        description: "The notification has been deleted successfully.",
       });
     } catch (error) {
       console.error('Error deleting notification:', error);
       toast({
-        title: "Erro ao remover notificação",
-        description: getUserFriendlyError(error, "Não foi possível remover a notificação."),
+        title: "Error deleting notification",
+        description: getUserFriendlyError(error, "Could not delete the notification."),
         variant: "destructive",
       });
     }

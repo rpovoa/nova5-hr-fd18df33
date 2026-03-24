@@ -72,8 +72,8 @@ export const useAbsences = () => {
     } catch (error) {
       console.error('Error fetching absences:', error);
       toast({
-        title: "Erro ao carregar ausências",
-        description: getUserFriendlyError(error, "Não foi possível carregar a lista de ausências."),
+        title: "Error loading absences",
+        description: getUserFriendlyError(error, "Could not load the absences list."),
         variant: "destructive",
       });
     } finally {
@@ -86,7 +86,7 @@ export const useAbsences = () => {
       const targetEmployeeId = isAdmin ? absenceData.employee_id : employeeId;
       
       if (!targetEmployeeId) {
-        throw new Error(isAdmin ? 'Por favor, selecione um colaborador.' : 'Não foi possível identificar o colaborador. Tente iniciar sessão novamente.');
+        throw new Error(isAdmin ? 'Please select an employee.' : 'Could not identify the employee. Please try signing in again.');
       }
 
       const { data, error } = await supabase
@@ -123,8 +123,8 @@ export const useAbsences = () => {
       }
 
       toast({
-        title: "Ausência registada",
-        description: isAdmin ? "Ausência criada com sucesso." : "Ausência enviada para aprovação.",
+        title: "Absence recorded",
+        description: isAdmin ? "Absence created successfully." : "Absence submitted for approval.",
       });
 
       await fetchAbsences();
@@ -132,8 +132,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error creating absence:', error);
       toast({
-        title: "Erro ao criar ausência",
-        description: getUserFriendlyError(error, "Não foi possível registar a ausência."),
+        title: "Error creating absence",
+        description: getUserFriendlyError(error, "Could not record the absence."),
         variant: "destructive",
       });
       throw error;
@@ -152,8 +152,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Ausência atualizada",
-        description: "Os dados da ausência foram atualizados com sucesso.",
+        title: "Absence updated",
+        description: "The absence has been updated successfully.",
       });
 
       await fetchAbsences();
@@ -161,8 +161,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error updating absence:', error);
       toast({
-        title: "Erro ao atualizar ausência",
-        description: getUserFriendlyError(error, "Não foi possível atualizar a ausência."),
+        title: "Error updating absence",
+        description: getUserFriendlyError(error, "Could not update the absence."),
         variant: "destructive",
       });
       throw error;
@@ -181,8 +181,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Ausência enviada",
-        description: "A ausência foi enviada para aprovação.",
+        title: "Absence submitted",
+        description: "The absence has been submitted for approval.",
       });
 
       await fetchAbsences();
@@ -190,8 +190,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error submitting absence:', error);
       toast({
-        title: "Erro ao enviar ausência",
-        description: getUserFriendlyError(error, "Não foi possível enviar a ausência para aprovação."),
+        title: "Error submitting absence",
+        description: getUserFriendlyError(error, "Could not submit the absence for approval."),
         variant: "destructive",
       });
       throw error;
@@ -213,8 +213,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Ausência aprovada",
-        description: "A ausência foi aprovada com sucesso.",
+        title: "Absence approved",
+        description: "The absence has been approved successfully.",
       });
 
       await fetchAbsences();
@@ -222,8 +222,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error approving absence:', error);
       toast({
-        title: "Erro ao aprovar ausência",
-        description: getUserFriendlyError(error, "Não foi possível aprovar a ausência."),
+        title: "Error approving absence",
+        description: getUserFriendlyError(error, "Could not approve the absence."),
         variant: "destructive",
       });
       throw error;
@@ -245,8 +245,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Ausência rejeitada",
-        description: "A ausência foi rejeitada.",
+        title: "Absence rejected",
+        description: "The absence has been rejected.",
       });
 
       await fetchAbsences();
@@ -254,8 +254,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error rejecting absence:', error);
       toast({
-        title: "Erro ao rejeitar ausência",
-        description: getUserFriendlyError(error, "Não foi possível rejeitar a ausência."),
+        title: "Error rejecting absence",
+        description: getUserFriendlyError(error, "Could not reject the absence."),
         variant: "destructive",
       });
       throw error;
@@ -272,16 +272,16 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Ausência removida",
-        description: "A ausência foi removida com sucesso.",
+        title: "Absence deleted",
+        description: "The absence has been deleted successfully.",
       });
 
       await fetchAbsences();
     } catch (error: any) {
       console.error('Error deleting absence:', error);
       toast({
-        title: "Erro ao remover ausência",
-        description: getUserFriendlyError(error, "Não foi possível remover a ausência."),
+        title: "Error deleting absence",
+        description: getUserFriendlyError(error, "Could not delete the absence."),
         variant: "destructive",
       });
       throw error;

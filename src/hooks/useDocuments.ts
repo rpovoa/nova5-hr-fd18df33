@@ -50,8 +50,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error fetching documents:', error);
       toast({
-        title: "Erro ao carregar documentos",
-        description: getUserFriendlyError(error, "Não foi possível carregar a lista de documentos."),
+        title: "Error loading documents",
+        description: getUserFriendlyError(error, "Could not load the documents list."),
         variant: "destructive",
       });
     } finally {
@@ -120,8 +120,8 @@ export const useDocuments = () => {
       }
 
       toast({
-        title: "Documento enviado",
-        description: "O documento foi enviado com sucesso.",
+        title: "Document uploaded",
+        description: "The document has been uploaded successfully.",
       });
 
       fetchDocuments();
@@ -129,8 +129,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error uploading document:', error);
       toast({
-        title: "Erro ao enviar documento",
-        description: getUserFriendlyError(error, "Não foi possível enviar o documento. Verifique o ficheiro e tente novamente."),
+        title: "Error uploading document",
+        description: getUserFriendlyError(error, "Could not upload the document. Please check the file and try again."),
         variant: "destructive",
       });
       throw error;
@@ -140,7 +140,7 @@ export const useDocuments = () => {
   const downloadDocument = async (document: Document) => {
     try {
       if (!document.file_url) {
-        throw new Error('O ficheiro não está disponível para download.');
+        throw new Error('The file is not available for download.');
       }
 
       const urlParts = document.file_url.split('/');
@@ -162,14 +162,14 @@ export const useDocuments = () => {
       URL.revokeObjectURL(url);
 
       toast({
-        title: "Download iniciado",
-        description: "O ficheiro está a ser transferido.",
+        title: "Download started",
+        description: "The file is being downloaded.",
       });
     } catch (error) {
       console.error('Error downloading document:', error);
       toast({
-        title: "Erro no download",
-        description: getUserFriendlyError(error, "Não foi possível transferir o documento."),
+        title: "Download error",
+        description: getUserFriendlyError(error, "Could not download the document."),
         variant: "destructive",
       });
     }
@@ -195,8 +195,8 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Documento criado",
-        description: "O documento foi criado com sucesso.",
+        title: "Document created",
+        description: "The document has been created successfully.",
       });
 
       fetchDocuments();
@@ -204,8 +204,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error creating document:', error);
       toast({
-        title: "Erro ao criar documento",
-        description: getUserFriendlyError(error, "Não foi possível criar o documento."),
+        title: "Error creating document",
+        description: getUserFriendlyError(error, "Could not create the document."),
         variant: "destructive",
       });
       throw error;
@@ -231,16 +231,16 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Documento atualizado",
-        description: "O documento foi atualizado com sucesso.",
+        title: "Document updated",
+        description: "The document has been updated successfully.",
       });
 
       fetchDocuments();
     } catch (error) {
       console.error('Error updating document:', error);
       toast({
-        title: "Erro ao atualizar documento",
-        description: getUserFriendlyError(error, "Não foi possível atualizar o documento."),
+        title: "Error updating document",
+        description: getUserFriendlyError(error, "Could not update the document."),
         variant: "destructive",
       });
       throw error;
@@ -257,16 +257,16 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Documento removido",
-        description: "O documento foi removido com sucesso.",
+        title: "Document deleted",
+        description: "The document has been deleted successfully.",
       });
 
       fetchDocuments();
     } catch (error) {
       console.error('Error deleting document:', error);
       toast({
-        title: "Erro ao remover documento",
-        description: getUserFriendlyError(error, "Não foi possível remover o documento."),
+        title: "Error deleting document",
+        description: getUserFriendlyError(error, "Could not delete the document."),
         variant: "destructive",
       });
       throw error;

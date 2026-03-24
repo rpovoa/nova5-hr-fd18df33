@@ -45,8 +45,8 @@ export const usePlatformUsers = () => {
     } catch (error) {
       console.error('Error fetching platform users:', error);
       toast({
-        title: 'Erro ao carregar utilizadores',
-        description: getUserFriendlyError(error, 'Não foi possível carregar a lista de utilizadores da plataforma.'),
+        title: 'Error loading users',
+        description: getUserFriendlyError(error, 'Could not load the platform users list.'),
         variant: 'destructive',
       });
     } finally {
@@ -57,8 +57,8 @@ export const usePlatformUsers = () => {
   const createPlatformUser = async (input: CreatePlatformUserInput) => {
     if (!isAdmin) {
       toast({
-        title: 'Acesso negado',
-        description: 'Apenas administradores podem criar utilizadores da plataforma.',
+        title: 'Access denied',
+        description: 'Only administrators can create platform users.',
         variant: 'destructive',
       });
       return { data: null, error: new Error('Access denied') };
@@ -75,9 +75,9 @@ export const usePlatformUsers = () => {
       });
 
       if (error || !data?.success) {
-        const message = getUserFriendlyError((data as any)?.error || error, 'Não foi possível criar o utilizador.');
+        const message = getUserFriendlyError((data as any)?.error || error, 'Could not create the user.');
         toast({
-          title: 'Erro ao criar utilizador',
+          title: 'Error creating user',
           description: message,
           variant: 'destructive',
         });
@@ -87,16 +87,16 @@ export const usePlatformUsers = () => {
       await fetchUsers();
 
       toast({
-        title: 'Utilizador criado com sucesso',
-        description: `Código de acesso: ${(data as any).username} | Guarde a palavra-passe temporária em segurança.`,
+        title: 'User created successfully',
+        description: `Access code: ${(data as any).username} | Store the temporary password securely.`,
       });
 
       return { data, error: null };
     } catch (err: any) {
       console.error('Error creating platform user:', err);
       toast({
-        title: 'Erro ao criar utilizador',
-        description: getUserFriendlyError(err, 'Não foi possível criar o utilizador.'),
+        title: 'Error creating user',
+        description: getUserFriendlyError(err, 'Could not create the user.'),
         variant: 'destructive',
       });
       return { data: null, error: err };
@@ -109,8 +109,8 @@ export const usePlatformUsers = () => {
   ) => {
     if (!isAdmin) {
       toast({
-        title: 'Acesso negado',
-        description: 'Apenas administradores podem editar utilizadores da plataforma.',
+        title: 'Access denied',
+        description: 'Only administrators can edit platform users.',
         variant: 'destructive',
       });
       return { data: null, error: new Error('Access denied') };
@@ -134,16 +134,16 @@ export const usePlatformUsers = () => {
       );
 
       toast({
-        title: 'Utilizador atualizado',
-        description: 'Os dados do utilizador foram atualizados com sucesso.',
+        title: 'User updated',
+        description: 'The user data has been updated successfully.',
       });
 
       return { data, error: null };
     } catch (err: any) {
       console.error('Error updating platform user:', err);
       toast({
-        title: 'Erro ao atualizar utilizador',
-        description: getUserFriendlyError(err, 'Não foi possível atualizar o utilizador.'),
+        title: 'Error updating user',
+        description: getUserFriendlyError(err, 'Could not update the user.'),
         variant: 'destructive',
       });
       return { data: null, error: err };
@@ -153,8 +153,8 @@ export const usePlatformUsers = () => {
   const deletePlatformUser = async (id: string) => {
     if (!isAdmin) {
       toast({
-        title: 'Acesso negado',
-        description: 'Apenas administradores podem remover utilizadores da plataforma.',
+        title: 'Access denied',
+        description: 'Only administrators can delete platform users.',
         variant: 'destructive',
       });
       return { error: new Error('Access denied') };
@@ -168,16 +168,16 @@ export const usePlatformUsers = () => {
       setUsers((current) => current.filter((user) => user.id !== id));
 
       toast({
-        title: 'Utilizador removido',
-        description: 'Este utilizador já não pode aceder à plataforma.',
+        title: 'User deleted',
+        description: 'This user can no longer access the platform.',
       });
 
       return { error: null };
     } catch (err: any) {
       console.error('Error deleting platform user:', err);
       toast({
-        title: 'Erro ao remover utilizador',
-        description: getUserFriendlyError(err, 'Não foi possível remover o utilizador.'),
+        title: 'Error deleting user',
+        description: getUserFriendlyError(err, 'Could not delete the user.'),
         variant: 'destructive',
       });
       return { error: err };
