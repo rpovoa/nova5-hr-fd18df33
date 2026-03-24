@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
 import { createNotification } from '@/utils/notificationHelpers';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Timesheet {
   id: string;
@@ -50,7 +51,6 @@ export const useTimesheets = () => {
         `)
         .order('month', { ascending: false });
 
-      // If not admin, only fetch own timesheets
       if (!isAdmin && employeeId) {
         query = query.eq('employee_id', employeeId);
       }
@@ -74,8 +74,8 @@ export const useTimesheets = () => {
     } catch (error) {
       console.error('Error fetching timesheets:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao carregar timesheets",
+        title: "Erro ao carregar folhas de horas",
+        description: getUserFriendlyError(error, "Não foi possível carregar as folhas de horas."),
         variant: "destructive",
       });
     } finally {
@@ -85,12 +85,10 @@ export const useTimesheets = () => {
 
   const createTimesheet = async (timesheetData: TimesheetData & { employee_id?: string }) => {
     try {
-      // For admins, use the employee_id from the form data
-      // For collaborators, use their own employee_id
       const targetEmployeeId = isAdmin ? timesheetData.employee_id : employeeId;
       
       if (!targetEmployeeId) {
-        throw new Error(isAdmin ? 'Please select an employee' : 'Employee ID not found');
+        throw new Error(isAdmin ? 'Por favor, selecione um colaborador.' : 'Não foi possível identificar o colaborador. Tente iniciar sessão novamente.');
       }
 
       const { data, error } = await supabase
@@ -109,7 +107,6 @@ export const useTimesheets = () => {
 
       if (error) throw error;
 
-      // Create notification if collaborator submitted timesheet
       if (!isAdmin && employeeId) {
         const { data: employeeData } = await supabase
           .from('employees')
@@ -129,8 +126,8 @@ export const useTimesheets = () => {
       }
 
       toast({
-        title: "Sucesso",
-        description: isAdmin ? "Timesheet criada com sucesso" : "Timesheet enviada para aprovação",
+        title: "Folha de horas criada",
+        description: isAdmin ? "Folha de horas criada com sucesso." : "Folha de horas enviada para aprovação.",
       });
 
       await fetchTimesheets();
@@ -138,8 +135,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error creating timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao criar timesheet",
+        title: "Erro ao criar folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível criar a folha de horas."),
         variant: "destructive",
       });
       throw error;
@@ -158,8 +155,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Timesheet atualizada com sucesso",
+        title: "Folha de horas atualizada",
+        description: "A folha de horas foi atualizada com sucesso.",
       });
 
       await fetchTimesheets();
@@ -167,8 +164,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error updating timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao atualizar timesheet",
+        title: "Erro ao atualizar folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível atualizar a folha de horas."),
         variant: "destructive",
       });
       throw error;
@@ -187,8 +184,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Timesheet enviada para aprovação",
+        title: "Folha de horas enviada",
+        description: "A folha de horas foi enviada para aprovação.",
       });
 
       await fetchTimesheets();
@@ -196,8 +193,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error submitting timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao enviar timesheet",
+        title: "Erro ao enviar folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível enviar a folha de horas."),
         variant: "destructive",
       });
       throw error;
@@ -219,8 +216,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Timesheet aprovada",
+        title: "Folha de horas aprovada",
+        description: "A folha de horas foi aprovada com sucesso.",
       });
 
       await fetchTimesheets();
@@ -228,8 +225,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error approving timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao aprovar timesheet",
+        title: "Erro ao aprovar folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível aprovar a folha de horas."),
         variant: "destructive",
       });
       throw error;
@@ -251,8 +248,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Timesheet rejeitada",
+        title: "Folha de horas rejeitada",
+        description: "A folha de horas foi rejeitada.",
       });
 
       await fetchTimesheets();
@@ -260,8 +257,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error rejecting timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao rejeitar timesheet",
+        title: "Erro ao rejeitar folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível rejeitar a folha de horas."),
         variant: "destructive",
       });
       throw error;
@@ -278,16 +275,16 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Timesheet deletada com sucesso",
+        title: "Folha de horas removida",
+        description: "A folha de horas foi removida com sucesso.",
       });
 
       await fetchTimesheets();
     } catch (error: any) {
       console.error('Error deleting timesheet:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao deletar timesheet",
+        title: "Erro ao remover folha de horas",
+        description: getUserFriendlyError(error, "Não foi possível remover a folha de horas."),
         variant: "destructive",
       });
       throw error;

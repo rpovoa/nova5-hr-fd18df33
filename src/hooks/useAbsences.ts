@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
 import { createNotification } from '@/utils/notificationHelpers';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Absence {
   id: string;
@@ -48,7 +49,6 @@ export const useAbsences = () => {
         `)
         .order('start_date', { ascending: false });
 
-      // If not admin, only fetch own absences
       if (!isAdmin && employeeId) {
         query = query.eq('employee_id', employeeId);
       }
@@ -72,8 +72,8 @@ export const useAbsences = () => {
     } catch (error) {
       console.error('Error fetching absences:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao carregar ausências",
+        title: "Erro ao carregar ausências",
+        description: getUserFriendlyError(error, "Não foi possível carregar a lista de ausências."),
         variant: "destructive",
       });
     } finally {
@@ -83,12 +83,10 @@ export const useAbsences = () => {
 
   const createAbsence = async (absenceData: AbsenceData & { employee_id?: string }) => {
     try {
-      // For admins, use the employee_id from the form data
-      // For collaborators, use their own employee_id
       const targetEmployeeId = isAdmin ? absenceData.employee_id : employeeId;
       
       if (!targetEmployeeId) {
-        throw new Error(isAdmin ? 'Please select an employee' : 'Employee ID not found');
+        throw new Error(isAdmin ? 'Por favor, selecione um colaborador.' : 'Não foi possível identificar o colaborador. Tente iniciar sessão novamente.');
       }
 
       const { data, error } = await supabase
@@ -106,7 +104,6 @@ export const useAbsences = () => {
 
       if (error) throw error;
 
-      // Create notification if collaborator submitted absence
       if (!isAdmin && employeeId) {
         const { data: employeeData } = await supabase
           .from('employees')
@@ -126,8 +123,8 @@ export const useAbsences = () => {
       }
 
       toast({
-        title: "Sucesso",
-        description: isAdmin ? "Ausência criada com sucesso" : "Ausência enviada para aprovação",
+        title: "Ausência registada",
+        description: isAdmin ? "Ausência criada com sucesso." : "Ausência enviada para aprovação.",
       });
 
       await fetchAbsences();
@@ -135,8 +132,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error creating absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao criar ausência",
+        title: "Erro ao criar ausência",
+        description: getUserFriendlyError(error, "Não foi possível registar a ausência."),
         variant: "destructive",
       });
       throw error;
@@ -155,8 +152,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Ausência atualizada com sucesso",
+        title: "Ausência atualizada",
+        description: "Os dados da ausência foram atualizados com sucesso.",
       });
 
       await fetchAbsences();
@@ -164,8 +161,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error updating absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao atualizar ausência",
+        title: "Erro ao atualizar ausência",
+        description: getUserFriendlyError(error, "Não foi possível atualizar a ausência."),
         variant: "destructive",
       });
       throw error;
@@ -184,8 +181,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Ausência enviada para aprovação",
+        title: "Ausência enviada",
+        description: "A ausência foi enviada para aprovação.",
       });
 
       await fetchAbsences();
@@ -193,8 +190,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error submitting absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao enviar ausência",
+        title: "Erro ao enviar ausência",
+        description: getUserFriendlyError(error, "Não foi possível enviar a ausência para aprovação."),
         variant: "destructive",
       });
       throw error;
@@ -216,8 +213,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Ausência aprovada",
+        title: "Ausência aprovada",
+        description: "A ausência foi aprovada com sucesso.",
       });
 
       await fetchAbsences();
@@ -225,8 +222,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error approving absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao aprovar ausência",
+        title: "Erro ao aprovar ausência",
+        description: getUserFriendlyError(error, "Não foi possível aprovar a ausência."),
         variant: "destructive",
       });
       throw error;
@@ -248,8 +245,8 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Ausência rejeitada",
+        title: "Ausência rejeitada",
+        description: "A ausência foi rejeitada.",
       });
 
       await fetchAbsences();
@@ -257,8 +254,8 @@ export const useAbsences = () => {
     } catch (error: any) {
       console.error('Error rejecting absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao rejeitar ausência",
+        title: "Erro ao rejeitar ausência",
+        description: getUserFriendlyError(error, "Não foi possível rejeitar a ausência."),
         variant: "destructive",
       });
       throw error;
@@ -275,16 +272,16 @@ export const useAbsences = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Ausência deletada com sucesso",
+        title: "Ausência removida",
+        description: "A ausência foi removida com sucesso.",
       });
 
       await fetchAbsences();
     } catch (error: any) {
       console.error('Error deleting absence:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Erro ao deletar ausência",
+        title: "Erro ao remover ausência",
+        description: getUserFriendlyError(error, "Não foi possível remover a ausência."),
         variant: "destructive",
       });
       throw error;

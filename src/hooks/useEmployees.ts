@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Employee {
   id: string;
@@ -86,7 +87,6 @@ export const useEmployees = () => {
     try {
       let query = supabase.from('employees').select('*');
       
-      // If not admin, only fetch own employee record
       if (!isAdmin && employeeId) {
         query = query.eq('id', employeeId);
       }
@@ -97,8 +97,8 @@ export const useEmployees = () => {
       setEmployees((data || []).map(transformEmployee));
     } catch (error) {
       toast({
-        title: "Erro ao carregar funcionários",
-        description: "Não foi possível carregar a lista de funcionários.",
+        title: "Erro ao carregar colaboradores",
+        description: getUserFriendlyError(error, "Não foi possível carregar a lista de colaboradores."),
         variant: "destructive",
       });
       console.error('Error fetching employees:', error);
@@ -108,37 +108,32 @@ export const useEmployees = () => {
   };
 
   const createEmployee = async (employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>) => {
-    // Only admins can create employees
     if (!isAdmin) {
       toast({
         title: "Acesso negado",
-        description: "Apenas administradores podem criar funcionários.",
+        description: "Apenas administradores podem criar colaboradores.",
         variant: "destructive",
       });
       return { data: null, error: new Error('Access denied') };
     }
 
     try {
-      console.log('Creating collaborator with auth:', employeeData);
-      
       const { data, error } = await supabase.functions.invoke('create-collaborator', {
         body: employeeData
       });
 
-      // Check for error or unsuccessful response
       if (error || (data && !data.success)) {
-        let errorMessage = 'Erro ao criar colaborador';
+        let errorMessage = 'Não foi possível criar o colaborador. Por favor, tente novamente.';
         
-        // Try to extract detailed error from FunctionsHttpError
         if (error && typeof error === 'object' && 'context' in error) {
           try {
             const errorBody = await (error as any).context.json();
-            errorMessage = errorBody?.error || errorMessage;
+            errorMessage = getUserFriendlyError(errorBody?.error, errorMessage);
           } catch {
-            errorMessage = data?.error || error?.message || errorMessage;
+            errorMessage = getUserFriendlyError(data?.error || error, errorMessage);
           }
         } else {
-          errorMessage = data?.error || error?.message || errorMessage;
+          errorMessage = getUserFriendlyError(data?.error || error, errorMessage);
         }
         
         toast({
@@ -150,7 +145,6 @@ export const useEmployees = () => {
         return { data: null, error: new Error(errorMessage) };
       }
 
-      // Refresh employees list
       await fetchEmployees();
       
       toast({
@@ -158,7 +152,6 @@ export const useEmployees = () => {
         description: "Colaborador criado com sucesso com credenciais temporárias!",
       });
       
-      // Return the full response including credentials
       return {
         data: data.employee,
         error: null,
@@ -171,11 +164,9 @@ export const useEmployees = () => {
     } catch (error: any) {
       console.error('Error creating employee:', error);
       
-      const errorMessage = error.message || 'Erro ao criar colaborador';
-      
       toast({
         title: "Erro ao criar colaborador",
-        description: errorMessage,
+        description: getUserFriendlyError(error, "Não foi possível criar o colaborador. Por favor, tente novamente."),
         variant: "destructive",
       });
       return { data: null, error };
@@ -183,11 +174,10 @@ export const useEmployees = () => {
   };
 
   const updateEmployee = async (id: string, employeeData: Partial<Omit<Employee, 'id' | 'created_at' | 'updated_at'>>) => {
-    // Check permissions: admin can update all, collaborator can only update their own
     if (!isAdmin && (!employeeId || id !== employeeId)) {
       toast({
         title: "Acesso negado",
-        description: "Você só pode editar seu próprio perfil.",
+        description: "Só pode editar o seu próprio perfil.",
         variant: "destructive",
       });
       return { data: null, error: new Error('Access denied') };
@@ -205,14 +195,14 @@ export const useEmployees = () => {
 
       setEmployees(prev => prev.map(emp => emp.id === id ? transformEmployee(data) : emp));
       toast({
-        title: "Funcionário atualizado",
-        description: "Funcionário atualizado com sucesso!",
+        title: "Colaborador atualizado",
+        description: "Os dados do colaborador foram atualizados com sucesso.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
-        title: "Erro ao atualizar funcionário",
-        description: "Não foi possível atualizar o funcionário.",
+        title: "Erro ao atualizar colaborador",
+        description: getUserFriendlyError(error, "Não foi possível atualizar os dados do colaborador."),
         variant: "destructive",
       });
       console.error('Error updating employee:', error);
@@ -221,11 +211,10 @@ export const useEmployees = () => {
   };
 
   const deleteEmployee = async (id: string) => {
-    // Only admins can delete employees
     if (!isAdmin) {
       toast({
         title: "Acesso negado",
-        description: "Apenas administradores podem excluir funcionários.",
+        description: "Apenas administradores podem remover colaboradores.",
         variant: "destructive",
       });
       return { error: new Error('Access denied') };
@@ -241,14 +230,14 @@ export const useEmployees = () => {
 
       setEmployees(prev => prev.filter(emp => emp.id !== id));
       toast({
-        title: "Funcionário excluído",
-        description: "Funcionário excluído com sucesso!",
+        title: "Colaborador removido",
+        description: "O colaborador foi removido com sucesso.",
       });
       return { error: null };
     } catch (error) {
       toast({
-        title: "Erro ao excluir funcionário",
-        description: "Não foi possível excluir o funcionário.",
+        title: "Erro ao remover colaborador",
+        description: getUserFriendlyError(error, "Não foi possível remover o colaborador."),
         variant: "destructive",
       });
       console.error('Error deleting employee:', error);

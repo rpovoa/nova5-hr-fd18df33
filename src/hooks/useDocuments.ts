@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useUserRole } from '@/hooks/useUserRole';
 import { createNotification } from '@/utils/notificationHelpers';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Document {
   id: string;
@@ -35,7 +36,6 @@ export const useDocuments = () => {
           employee:employees(name)
         `);
       
-      // If not admin, only fetch own documents
       if (!isAdmin && employeeId) {
         query = query.eq('employee_id', employeeId);
       }
@@ -50,8 +50,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error fetching documents:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao carregar documentos",
+        title: "Erro ao carregar documentos",
+        description: getUserFriendlyError(error, "Não foi possível carregar a lista de documentos."),
         variant: "destructive",
       });
     } finally {
@@ -68,27 +68,22 @@ export const useDocuments = () => {
     }
   ) => {
     try {
-      // If collaborator, force employee_id to their own id
       const finalEmployeeId = !isAdmin && employeeId ? employeeId : (documentData.employee_id || null);
       
-      // Create file path with employee folder structure
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = finalEmployeeId ? `${finalEmployeeId}/${fileName}` : fileName;
 
-      // Upload file to Supabase storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('documents')
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
       const { data: urlData } = supabase.storage
         .from('documents')
         .getPublicUrl(filePath);
 
-      // Create document record
       const docRecord = {
         name: documentData.name,
         type: documentData.type,
@@ -106,7 +101,6 @@ export const useDocuments = () => {
 
       if (docError) throw docError;
 
-      // Create notification if collaborator uploaded document
       if (!isAdmin && employeeId) {
         const { data: employeeData } = await supabase
           .from('employees')
@@ -126,8 +120,8 @@ export const useDocuments = () => {
       }
 
       toast({
-        title: "Sucesso",
-        description: "Documento enviado com sucesso",
+        title: "Documento enviado",
+        description: "O documento foi enviado com sucesso.",
       });
 
       fetchDocuments();
@@ -135,8 +129,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error uploading document:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao enviar documento",
+        title: "Erro ao enviar documento",
+        description: getUserFriendlyError(error, "Não foi possível enviar o documento. Verifique o ficheiro e tente novamente."),
         variant: "destructive",
       });
       throw error;
@@ -146,12 +140,11 @@ export const useDocuments = () => {
   const downloadDocument = async (document: Document) => {
     try {
       if (!document.file_url) {
-        throw new Error('URL do arquivo não encontrada');
+        throw new Error('O ficheiro não está disponível para download.');
       }
 
-      // Extract file path from URL
       const urlParts = document.file_url.split('/');
-      const filePath = urlParts.slice(-2).join('/'); // employee_id/filename
+      const filePath = urlParts.slice(-2).join('/');
 
       const { data, error } = await supabase.storage
         .from('documents')
@@ -159,7 +152,6 @@ export const useDocuments = () => {
 
       if (error) throw error;
 
-      // Create download link
       const url = URL.createObjectURL(data);
       const a = window.document.createElement('a');
       a.href = url;
@@ -170,14 +162,14 @@ export const useDocuments = () => {
       URL.revokeObjectURL(url);
 
       toast({
-        title: "Sucesso",
-        description: "Download iniciado",
+        title: "Download iniciado",
+        description: "O ficheiro está a ser transferido.",
       });
     } catch (error) {
       console.error('Error downloading document:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao fazer download do documento",
+        title: "Erro no download",
+        description: getUserFriendlyError(error, "Não foi possível transferir o documento."),
         variant: "destructive",
       });
     }
@@ -185,13 +177,11 @@ export const useDocuments = () => {
 
   const createDocument = async (documentData: Omit<Document, 'id' | 'created_at' | 'updated_at'>) => {
     try {
-      // Handle "none" value for employee_id
       let processedData = {
         ...documentData,
         employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
       };
 
-      // If collaborator, force employee_id to their own id
       if (!isAdmin && employeeId) {
         processedData.employee_id = employeeId;
       }
@@ -205,8 +195,8 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Documento criado com sucesso",
+        title: "Documento criado",
+        description: "O documento foi criado com sucesso.",
       });
 
       fetchDocuments();
@@ -214,8 +204,8 @@ export const useDocuments = () => {
     } catch (error) {
       console.error('Error creating document:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao criar documento",
+        title: "Erro ao criar documento",
+        description: getUserFriendlyError(error, "Não foi possível criar o documento."),
         variant: "destructive",
       });
       throw error;
@@ -224,13 +214,11 @@ export const useDocuments = () => {
 
   const updateDocument = async (id: string, documentData: Partial<Document>) => {
     try {
-      // Handle "none" value for employee_id
       let processedData = {
         ...documentData,
         employee_id: documentData.employee_id === "none" ? null : documentData.employee_id
       };
 
-      // If collaborator, ensure they can only update their own documents
       if (!isAdmin && employeeId) {
         processedData.employee_id = employeeId;
       }
@@ -243,16 +231,16 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Documento atualizado com sucesso",
+        title: "Documento atualizado",
+        description: "O documento foi atualizado com sucesso.",
       });
 
       fetchDocuments();
     } catch (error) {
       console.error('Error updating document:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao atualizar documento",
+        title: "Erro ao atualizar documento",
+        description: getUserFriendlyError(error, "Não foi possível atualizar o documento."),
         variant: "destructive",
       });
       throw error;
@@ -269,16 +257,16 @@ export const useDocuments = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Documento excluído com sucesso",
+        title: "Documento removido",
+        description: "O documento foi removido com sucesso.",
       });
 
       fetchDocuments();
     } catch (error) {
       console.error('Error deleting document:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao excluir documento",
+        title: "Erro ao remover documento",
+        description: getUserFriendlyError(error, "Não foi possível remover o documento."),
         variant: "destructive",
       });
       throw error;

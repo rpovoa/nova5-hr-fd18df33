@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { getUserFriendlyError } from '@/utils/errorMessages';
 
 export interface Client {
   id: string;
@@ -34,7 +35,7 @@ export const useClients = () => {
     } catch (error) {
       toast({
         title: "Erro ao carregar clientes",
-        description: "Não foi possível carregar a lista de clientes.",
+        description: getUserFriendlyError(error, "Não foi possível carregar a lista de clientes."),
         variant: "destructive",
       });
       console.error('Error fetching clients:', error);
@@ -56,13 +57,13 @@ export const useClients = () => {
       setClients(prev => [data, ...prev]);
       toast({
         title: "Cliente criado",
-        description: "Cliente criado com sucesso!",
+        description: "O cliente foi criado com sucesso.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
         title: "Erro ao criar cliente",
-        description: "Não foi possível criar o cliente.",
+        description: getUserFriendlyError(error, "Não foi possível criar o cliente."),
         variant: "destructive",
       });
       console.error('Error creating client:', error);
@@ -84,13 +85,13 @@ export const useClients = () => {
       setClients(prev => prev.map(client => client.id === id ? data : client));
       toast({
         title: "Cliente atualizado",
-        description: "Cliente atualizado com sucesso!",
+        description: "Os dados do cliente foram atualizados com sucesso.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
         title: "Erro ao atualizar cliente",
-        description: "Não foi possível atualizar o cliente.",
+        description: getUserFriendlyError(error, "Não foi possível atualizar o cliente."),
         variant: "destructive",
       });
       console.error('Error updating client:', error);
@@ -109,14 +110,14 @@ export const useClients = () => {
 
       setClients(prev => prev.filter(client => client.id !== id));
       toast({
-        title: "Cliente excluído",
-        description: "Cliente excluído com sucesso!",
+        title: "Cliente removido",
+        description: "O cliente foi removido com sucesso.",
       });
       return { error: null };
     } catch (error) {
       toast({
-        title: "Erro ao excluir cliente",
-        description: "Não foi possível excluir o cliente.",
+        title: "Erro ao remover cliente",
+        description: getUserFriendlyError(error, "Não foi possível remover o cliente."),
         variant: "destructive",
       });
       console.error('Error deleting client:', error);
