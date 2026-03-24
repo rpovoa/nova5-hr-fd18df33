@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FileText, Clock, Calendar, CheckCheck, Trash2, Bell } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 export const NotificationsList = () => {
   const navigate = useNavigate();
@@ -35,7 +35,7 @@ export const NotificationsList = () => {
   if (loading) {
     return (
       <div className="p-4 text-center text-gray-500">
-        Carregando notificações...
+        Loading notifications...
       </div>
     );
   }
@@ -43,7 +43,7 @@ export const NotificationsList = () => {
   return (
     <div className="flex flex-col max-h-[500px]">
       <div className="p-4 flex items-center justify-between border-b">
-        <h3 className="font-semibold text-lg">Notificações</h3>
+        <h3 className="font-semibold text-lg">Notifications</h3>
         {notifications.some(n => !n.read) && (
           <Button
             variant="ghost"
@@ -52,7 +52,7 @@ export const NotificationsList = () => {
             className="text-xs"
           >
             <CheckCheck className="h-3 w-3 mr-1" />
-            Marcar todas como lidas
+            Mark all as read
           </Button>
         )}
       </div>
@@ -61,7 +61,7 @@ export const NotificationsList = () => {
         {notifications.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
             <Bell className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-            <p>Nenhuma notificação</p>
+            <p>No notifications</p>
           </div>
         ) : (
           <div className="divide-y">
@@ -93,7 +93,7 @@ export const NotificationsList = () => {
                         <p className="text-xs text-gray-400 mt-2">
                           {formatDistanceToNow(new Date(notification.created_at), {
                             addSuffix: true,
-                            locale: ptBR
+                            locale: enUS
                           })}
                         </p>
                       </div>

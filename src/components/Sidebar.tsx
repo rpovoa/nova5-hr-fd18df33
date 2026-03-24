@@ -24,25 +24,24 @@ export const Sidebar = () => {
   const { isAdmin, isCollaborator, employeeId } = useUserRole();
   const { signOut } = useAuth();
 
-  // Define menu items based on role
   const adminItems = [
     { name: "Dashboard", href: "/admin", icon: TrendingUp },
-    { name: "Colaboradores", href: "/colaboradores", icon: Users },
-    { name: "Utilizadores", href: "/utilizadores", icon: Key },
-    { name: "Clientes", href: "/clientes", icon: UserCheck },
-    { name: "Documentos", href: "/documentos", icon: FileText },
+    { name: "Employees", href: "/colaboradores", icon: Users },
+    { name: "Users", href: "/utilizadores", icon: Key },
+    { name: "Clients", href: "/clientes", icon: UserCheck },
+    { name: "Documents", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
-    { name: "Ausências", href: "/ausencias", icon: UserX },
-    { name: "Desempenho", href: "/perf", icon: TrendingUp },
-    { name: "Configurações", href: "/configuracoes", icon: Settings },
+    { name: "Absences", href: "/ausencias", icon: UserX },
+    { name: "Performance", href: "/perf", icon: TrendingUp },
+    { name: "Settings", href: "/configuracoes", icon: Settings },
   ];
 
   const collaboratorItems = [
-    { name: "Meu Perfil", href: employeeId ? `/colaboradores/${employeeId}` : "/colaboradores/null", icon: Users },
-    { name: "Documentos", href: "/documentos", icon: FileText },
+    { name: "My Profile", href: employeeId ? `/colaboradores/${employeeId}` : "/colaboradores/null", icon: Users },
+    { name: "Documents", href: "/documentos", icon: FileText },
     { name: "TimeSheet", href: "/timesheet", icon: Clock },
-    { name: "Ausências", href: "/ausencias", icon: UserX },
-    { name: "Desempenho", href: "/perf", icon: TrendingUp },
+    { name: "Absences", href: "/ausencias", icon: UserX },
+    { name: "Performance", href: "/perf", icon: TrendingUp },
   ];
 
   const sidebarItems = isAdmin ? adminItems : collaboratorItems;
@@ -56,7 +55,7 @@ export const Sidebar = () => {
       <div className="p-6">
         <h1 className="text-2xl font-bold text-gray-900">FIVE</h1>
         {isAdmin && <p className="text-sm text-purple-600 mt-1">Admin</p>}
-        {isCollaborator && <p className="text-sm text-blue-600 mt-1">Colaborador</p>}
+        {isCollaborator && <p className="text-sm text-blue-600 mt-1">Collaborator</p>}
       </div>
       
       <nav className="flex-1 px-4">
@@ -98,7 +97,7 @@ export const Sidebar = () => {
           className="flex items-center w-full px-4 py-2 text-sm font-medium rounded-lg text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Sair
+          Sign Out
         </button>
       </div>
     </div>

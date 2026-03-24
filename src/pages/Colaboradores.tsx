@@ -23,14 +23,12 @@ const Colaboradores = () => {
   const [showTempPassword, setShowTempPassword] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
   
-  // Filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [filterClient, setFilterClient] = useState<string>("all");
   const [filterContractType, setFilterContractType] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
 
-  // Redirect collaborators to their own profile
   useEffect(() => {
     if (isCollaborator && employeeId) {
       navigate(`/colaboradores/${employeeId}`, { replace: true });
@@ -48,7 +46,7 @@ const Colaboradores = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-PT');
+    return new Date(dateString).toLocaleDateString('en-US');
   };
 
   const getStatusBadge = (status: string) => {
@@ -59,31 +57,26 @@ const Colaboradores = () => {
           ? 'bg-green-100 text-green-800' 
           : 'bg-red-100 text-red-800'
       }`}>
-        {isConfirmed ? 'Confirmado' : 'Não Confirmado'}
+        {isConfirmed ? 'Confirmed' : 'Not Confirmed'}
       </span>
     );
   };
 
-  // Filter employees based on all active filters
   const filteredEmployees = useMemo(() => {
     return employees.filter(employee => {
-      // Search filter (name, email, role)
       const matchesSearch = searchTerm === "" || 
         employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         employee.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         employee.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (employee.surname && employee.surname.toLowerCase().includes(searchTerm.toLowerCase()));
       
-      // Client filter
       const matchesClient = filterClient === "all" || 
         (filterClient === "none" && !employee.client) ||
         employee.client === filterClient;
       
-      // Contract type filter
       const matchesContractType = filterContractType === "all" || 
         employee.contract_type === filterContractType;
       
-      // Status filter
       const matchesStatus = filterStatus === "all" || 
         (employee as any).registration_status === filterStatus;
       
@@ -102,8 +95,8 @@ const Colaboradores = () => {
   return (
     <div className="flex-1 bg-gray-50">
       <Header 
-        title={isAdmin ? "Colaboradores" : "Meu Perfil"} 
-        subtitle={isAdmin ? "Todas as informações" : "Informações pessoais"}
+        title={isAdmin ? "Employees" : "My Profile"} 
+        subtitle={isAdmin ? "All information" : "Personal information"}
       />
       
       <div className="p-6">
@@ -113,7 +106,7 @@ const Colaboradores = () => {
               <div className="relative w-80">
                 <Input
                   type="text"
-                  placeholder="Buscar por nome, email ou cargo..."
+                  placeholder="Search by name, email or role..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full"
@@ -121,7 +114,7 @@ const Colaboradores = () => {
               </div>
               {searchTerm && (
                 <span className="text-sm text-gray-500">
-                  {filteredEmployees.length} resultado(s)
+                  {filteredEmployees.length} result(s)
                 </span>
               )}
             </div>
@@ -135,7 +128,7 @@ const Colaboradores = () => {
                         className="flex items-center relative"
                       >
                         <Filter className="mr-2 h-4 w-4" />
-                        Filtros
+                        Filters
                         {hasActiveFilters && (
                           <span className="absolute -top-1 -right-1 h-3 w-3 bg-purple-600 rounded-full" />
                         )}
@@ -144,7 +137,7 @@ const Colaboradores = () => {
                     <PopoverContent className="w-80" align="end">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-sm">Filtros</h4>
+                          <h4 className="font-medium text-sm">Filters</h4>
                           {hasActiveFilters && (
                             <Button
                               variant="ghost"
@@ -152,20 +145,20 @@ const Colaboradores = () => {
                               onClick={clearFilters}
                               className="h-auto p-1 text-xs"
                             >
-                              Limpar
+                              Clear
                             </Button>
                           )}
                         </div>
                         
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Cliente</label>
+                          <label className="text-sm font-medium">Client</label>
                           <Select value={filterClient} onValueChange={setFilterClient}>
                             <SelectTrigger>
-                              <SelectValue placeholder="Todos os clientes" />
+                              <SelectValue placeholder="All clients" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="all">Todos os clientes</SelectItem>
-                              <SelectItem value="none">Sem cliente</SelectItem>
+                              <SelectItem value="all">All clients</SelectItem>
+                              <SelectItem value="none">No client</SelectItem>
                               {clients.map((client) => (
                                 <SelectItem key={client.id} value={client.name}>
                                   {client.name}
@@ -176,15 +169,15 @@ const Colaboradores = () => {
                         </div>
 
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Tipo de Contrato</label>
+                          <label className="text-sm font-medium">Contract Type</label>
                           <Select value={filterContractType} onValueChange={setFilterContractType}>
                             <SelectTrigger>
-                              <SelectValue placeholder="Todos os tipos" />
+                              <SelectValue placeholder="All types" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="all">Todos os tipos</SelectItem>
-                              <SelectItem value="Empresa">Empresa</SelectItem>
-                              <SelectItem value="Contrato">Contrato</SelectItem>
+                              <SelectItem value="all">All types</SelectItem>
+                              <SelectItem value="Empresa">Company</SelectItem>
+                              <SelectItem value="Contrato">Contract</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -193,12 +186,12 @@ const Colaboradores = () => {
                           <label className="text-sm font-medium">Status</label>
                           <Select value={filterStatus} onValueChange={setFilterStatus}>
                             <SelectTrigger>
-                              <SelectValue placeholder="Todos os status" />
+                              <SelectValue placeholder="All statuses" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="all">Todos os status</SelectItem>
-                              <SelectItem value="confirmado">Confirmado</SelectItem>
-                              <SelectItem value="não confirmado">Não Confirmado</SelectItem>
+                              <SelectItem value="all">All statuses</SelectItem>
+                              <SelectItem value="confirmado">Confirmed</SelectItem>
+                              <SelectItem value="não confirmado">Not Confirmed</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -209,7 +202,7 @@ const Colaboradores = () => {
                     onClick={() => navigate('/colaboradores/new')}
                   >
                     <Plus className="mr-2 h-4 w-4" />
-                    Add novo colaborador
+                    Add New Employee
                   </Button>
                 </>
               )}
@@ -220,27 +213,27 @@ const Colaboradores = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cargo</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo de Contrato</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
-                      Carregando...
+                      Loading...
                     </td>
                   </tr>
                 ) : filteredEmployees.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
                       {searchTerm || hasActiveFilters 
-                        ? "Nenhum funcionário encontrado com os filtros aplicados" 
-                        : "Nenhum funcionário encontrado"}
+                        ? "No employees found with the applied filters" 
+                        : "No employees found"}
                     </td>
                   </tr>
                 ) : (
@@ -279,14 +272,14 @@ const Colaboradores = () => {
                           <Link 
                             to={`/colaboradores/${employee.id}`}
                             className="text-gray-400 hover:text-blue-600 transition-colors"
-                            title="Visualizar"
+                            title="View"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
                           <Link 
                             to={`/colaboradores/${employee.id}/edit`}
                             className="text-gray-400 hover:text-green-600 transition-colors"
-                            title="Editar"
+                            title="Edit"
                           >
                             <Edit className="h-4 w-4" />
                           </Link>
@@ -294,7 +287,7 @@ const Colaboradores = () => {
                             <button 
                               onClick={() => handleViewTempPassword(employee)}
                               className="text-gray-400 hover:text-orange-600 transition-colors"
-                              title="Ver senha temporária"
+                              title="View temporary password"
                             >
                               <Key className="h-4 w-4" />
                             </button>
@@ -304,22 +297,22 @@ const Colaboradores = () => {
                               <AlertDialogTrigger asChild>
                                 <button 
                                   className="text-gray-400 hover:text-red-600 transition-colors"
-                                  title="Excluir"
+                                  title="Delete"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                                  <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Tem certeza de que deseja excluir o funcionário {employee.name}? Esta ação não pode ser desfeita.
+                                    Are you sure you want to delete employee {employee.name}? This action cannot be undone.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
                                   <AlertDialogAction onClick={() => handleDelete(employee.id)}>
-                                    Excluir
+                                    Delete
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -338,11 +331,11 @@ const Colaboradores = () => {
             <div className="text-sm text-gray-500">
               {searchTerm || hasActiveFilters ? (
                 <>
-                  Mostrando {filteredEmployees.length} de {employees.length} funcionários
+                  Showing {filteredEmployees.length} of {employees.length} employees
                 </>
               ) : (
                 <>
-                  Total de {employees.length} funcionários
+                  Total of {employees.length} employees
                 </>
               )}
             </div>
@@ -350,7 +343,6 @@ const Colaboradores = () => {
         </div>
       </div>
 
-      {/* Temporary Password Dialog */}
       <Dialog open={showTempPassword} onOpenChange={setShowTempPassword}>
         <DialogContent className="max-w-md p-0 border-0 bg-transparent shadow-none">
           <div className="flex flex-col items-center space-y-4">
@@ -366,7 +358,7 @@ const Colaboradores = () => {
               variant="outline" 
               className="w-full max-w-xs"
             >
-              Fechar
+              Close
             </Button>
           </div>
         </DialogContent>

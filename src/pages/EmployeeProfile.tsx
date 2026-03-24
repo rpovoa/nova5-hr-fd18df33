@@ -26,29 +26,23 @@ const EmployeeProfile = () => {
   const [employee, setEmployee] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // Redirect collaborator to their own profile if they're trying to access someone else's
   useEffect(() => {
     if (!isAdmin && employeeId && id && id !== employeeId) {
       navigate(`/colaboradores/${employeeId}`, { replace: true });
       return;
     }
-    
-    // If collaborator and no specific ID, redirect to their profile
     if (!isAdmin && employeeId && (!id || id === 'null')) {
       navigate(`/colaboradores/${employeeId}`, { replace: true });
       return;
     }
   }, [isAdmin, employeeId, id, navigate]);
 
-  // Check if current user can edit this employee
   const canEdit = isAdmin || (employeeId && id === employeeId);
   const canDelete = isAdmin;
 
-  // Filter documents, timesheets and absences for this employee
   const employeeDocuments = documents.filter(doc => doc.employee_id === id);
   const employeeTimesheets = allTimesheets.filter(timesheet => timesheet.employee_id === id);
   const employeeAbsences = allAbsences.filter(absence => absence.employee_id === id);
-
 
   useEffect(() => {
     const fetchEmployee = async () => {
@@ -58,25 +52,20 @@ const EmployeeProfile = () => {
       }
       setLoading(false);
     };
-
     fetchEmployee();
   }, [id]);
 
   const handleDelete = async () => {
-    if (id) {
-      await deleteEmployee(id);
-      navigate("/colaboradores");
-    }
+    if (id) { await deleteEmployee(id); navigate("/colaboradores"); }
   };
-
 
   if (loading) {
     return (
       <div className="flex-1 bg-gray-50">
-        <Header title="Carregando..." />
+        <Header title="Loading..." />
         <div className="p-6">
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <p className="text-gray-500">Carregando informações do colaborador...</p>
+            <p className="text-gray-500">Loading employee information...</p>
           </div>
         </div>
       </div>
@@ -86,16 +75,11 @@ const EmployeeProfile = () => {
   if (!employee) {
     return (
       <div className="flex-1 bg-gray-50">
-        <Header title="Colaborador não encontrado" />
+        <Header title="Employee not found" />
         <div className="p-6">
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <p className="text-gray-500">Colaborador não encontrado</p>
-            <Button
-              onClick={() => navigate("/colaboradores")}
-              className="mt-4"
-            >
-              Voltar para Colaboradores
-            </Button>
+            <p className="text-gray-500">Employee not found</p>
+            <Button onClick={() => navigate("/colaboradores")} className="mt-4">Back to Employees</Button>
           </div>
         </div>
       </div>
@@ -104,47 +88,34 @@ const EmployeeProfile = () => {
 
   return (
     <div className="flex-1 bg-gray-50">
-      <Header title={`${employee.name} ${employee.surname || ''}`} subtitle="Perfil do Colaborador" />
+      <Header title={`${employee.name} ${employee.surname || ''}`} subtitle="Employee Profile" />
       
       <div className="p-6">
         <div className="mb-6 flex justify-end">
           <div className="flex space-x-2">
             {isAdmin && (
-              <ResetCredentialsDialog
-                employeeId={id!}
-                employeeName={`${employee.name} ${employee.surname || ''}`}
-                currentUsername={employee.username}
-              />
+              <ResetCredentialsDialog employeeId={id!} employeeName={`${employee.name} ${employee.surname || ''}`} currentUsername={employee.username} />
             )}
             {canEdit && (
-              <Button
-                variant="outline"
-                onClick={() => navigate(`/colaboradores/${id}/edit`)}
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Editar
+              <Button variant="outline" onClick={() => navigate(`/colaboradores/${id}/edit`)}>
+                <Edit className="mr-2 h-4 w-4" />Edit
               </Button>
             )}
             {canDelete && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Excluir
-                  </Button>
+                  <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                    <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Tem certeza de que deseja excluir o colaborador {employee.name}? Esta ação não pode ser desfeita.
+                      Are you sure you want to delete employee {employee.name}? This action cannot be undone.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDelete}>
-                      Excluir
-                    </AlertDialogAction>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -154,118 +125,75 @@ const EmployeeProfile = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card>
-            <CardHeader>
-              <CardTitle>Informações Básicas</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
             <CardContent className="text-center space-y-3">
               <div className="flex flex-col items-center">
                 <div className="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mb-4">
-                  <span className="text-3xl font-bold text-white">
-                    {employee.name.charAt(0)}{employee.surname ? employee.surname.charAt(0) : ''}
-                  </span>
+                  <span className="text-3xl font-bold text-white">{employee.name.charAt(0)}{employee.surname ? employee.surname.charAt(0) : ''}</span>
                 </div>
                 <h3 className="text-lg font-semibold">{employee.name} {employee.surname}</h3>
                 <p className="text-gray-600">{employee.role}</p>
-                <Badge className="mt-2">
-                  {employee.contract_type}
-                </Badge>
+                <Badge className="mt-2">{employee.contract_type}</Badge>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Informações Pessoais</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle>Personal Information</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               <div><strong>Email:</strong> {employee.email}</div>
-              <div><strong>Telemóvel:</strong> {employee.mobile_phone || '-'}</div>
-              <div><strong>Data de Nascimento:</strong> {formatDate(employee.birth_day)}</div>
-              <div><strong>Género:</strong> {employee.gender || '-'}</div>
-              <div><strong>Estado Civil:</strong> {employee.marital_status || '-'}</div>
-              <div><strong>Nacionalidade:</strong> {employee.nationality || '-'}</div>
+              <div><strong>Mobile:</strong> {employee.mobile_phone || '-'}</div>
+              <div><strong>Date of Birth:</strong> {formatDate(employee.birth_day)}</div>
+              <div><strong>Gender:</strong> {employee.gender || '-'}</div>
+              <div><strong>Marital Status:</strong> {employee.marital_status || '-'}</div>
+              <div><strong>Nationality:</strong> {employee.nationality || '-'}</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Informações Profissionais</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle>Professional Information</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <div><strong>Cargo:</strong> {employee.role}</div>
-              <div><strong>Cliente:</strong> {employee.client || '-'}</div>
-              <div><strong>Data de Início:</strong> {formatDate(employee.start_date)}</div>
-              <div><strong>Agregado Familiar:</strong> {employee.dependents !== undefined ? `${employee.dependents} dependente(s)` : '-'}</div>
-              <div><strong>Tipo de Contrato:</strong> {employee.contract_type}</div>
+              <div><strong>Role:</strong> {employee.role}</div>
+              <div><strong>Client:</strong> {employee.client || '-'}</div>
+              <div><strong>Start Date:</strong> {formatDate(employee.start_date)}</div>
+              <div><strong>Dependents:</strong> {employee.dependents !== undefined ? `${employee.dependents} dependent(s)` : '-'}</div>
+              <div><strong>Contract Type:</strong> {employee.contract_type}</div>
             </CardContent>
           </Card>
         </div>
 
         <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Endereço</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle>Address</CardTitle></CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div><strong>Rua:</strong> {employee.street || '-'}</div>
-              <div><strong>Número:</strong> {employee.street_number || '-'}</div>
-              <div><strong>Cidade:</strong> {employee.city || '-'}</div>
-              <div><strong>País:</strong> {employee.country || '-'}</div>
-              <div><strong>Código Postal:</strong> {employee.zip_code || '-'}</div>
+              <div><strong>Street:</strong> {employee.street || '-'}</div>
+              <div><strong>Number:</strong> {employee.street_number || '-'}</div>
+              <div><strong>City:</strong> {employee.city || '-'}</div>
+              <div><strong>Country:</strong> {employee.country || '-'}</div>
+              <div><strong>Zip Code:</strong> {employee.zip_code || '-'}</div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Documents Section */}
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center">
-                <FileText className="mr-2 h-5 w-5" />
-                Documentos ({employeeDocuments.length})
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/documentos")}
-                className="text-sm text-purple-600 hover:text-purple-700"
-              >
-                Ver todos →
-              </Button>
+              <div className="flex items-center"><FileText className="mr-2 h-5 w-5" />Documents ({employeeDocuments.length})</div>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/documentos")} className="text-sm text-purple-600 hover:text-purple-700">View all →</Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {documentsLoading ? (
-              <p className="text-gray-500">Carregando documentos...</p>
-            ) : employeeDocuments.length === 0 ? (
-              <p className="text-gray-500">Nenhum documento encontrado</p>
-            ) : (
+            {documentsLoading ? <p className="text-gray-500">Loading documents...</p> : employeeDocuments.length === 0 ? <p className="text-gray-500">No documents found</p> : (
               <div className="space-y-3">
                 {employeeDocuments.map((document) => (
                   <div key={document.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center">
-                      <div className="p-2 bg-blue-100 rounded mr-3">
-                        <FileText className="h-4 w-4 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium">{document.name}</p>
-                        <p className="text-sm text-gray-500">{document.type}</p>
-                      </div>
+                      <div className="p-2 bg-blue-100 rounded mr-3"><FileText className="h-4 w-4 text-blue-600" /></div>
+                      <div><p className="font-medium">{document.name}</p><p className="text-sm text-gray-500">{document.type}</p></div>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <span className="text-sm text-gray-500">
-                        {formatDate(document.created_at)}
-                      </span>
-                      {document.file_url && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => downloadDocument(document)}
-                          className="text-purple-600 hover:text-purple-700"
-                        >
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      )}
+                      <span className="text-sm text-gray-500">{formatDate(document.created_at)}</span>
+                      {document.file_url && <Button variant="ghost" size="sm" onClick={() => downloadDocument(document)} className="text-purple-600 hover:text-purple-700"><Download className="h-4 w-4" /></Button>}
                     </div>
                   </div>
                 ))}
@@ -274,51 +202,28 @@ const EmployeeProfile = () => {
           </CardContent>
         </Card>
 
-        {/* Timesheets Section */}
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Clock className="mr-2 h-5 w-5" />
-                Timesheets ({employeeTimesheets.length})
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/timesheet")}
-                className="text-sm text-purple-600 hover:text-purple-700"
-              >
-                Ver todos →
-              </Button>
+              <div className="flex items-center"><Clock className="mr-2 h-5 w-5" />Timesheets ({employeeTimesheets.length})</div>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/timesheet")} className="text-sm text-purple-600 hover:text-purple-700">View all →</Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {timesheetsLoading ? (
-              <p className="text-gray-500">Carregando timesheets...</p>
-            ) : employeeTimesheets.length === 0 ? (
-              <p className="text-gray-500">Nenhum timesheet encontrado</p>
-            ) : (
+            {timesheetsLoading ? <p className="text-gray-500">Loading timesheets...</p> : employeeTimesheets.length === 0 ? <p className="text-gray-500">No timesheets found</p> : (
               <div className="space-y-3">
                 {employeeTimesheets.map((timesheet) => (
                   <div key={timesheet.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center">
-                      <div className="p-2 bg-green-100 rounded mr-3">
-                        <Clock className="h-4 w-4 text-green-600" />
-                      </div>
+                      <div className="p-2 bg-green-100 rounded mr-3"><Clock className="h-4 w-4 text-green-600" /></div>
                       <div>
                         <p className="font-medium">Timesheet {timesheet.month}</p>
-                        <p className="text-sm text-gray-500">
-                          {timesheet.total_hours}{timesheet.timesheet_data?.unit_type === 'days' ? 'd' : 'h'} • {timesheet.period_type}
-                        </p>
+                        <p className="text-sm text-gray-500">{timesheet.total_hours}{timesheet.timesheet_data?.unit_type === 'days' ? 'd' : 'h'} • {timesheet.period_type}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <Badge className={getStatusColor(timesheet.status)}>
-                        {getStatusLabel(timesheet.status)}
-                      </Badge>
-                      <span className="text-sm text-gray-500">
-                        {formatDate(timesheet.created_at)}
-                      </span>
+                      <Badge className={getStatusColor(timesheet.status)}>{getStatusLabel(timesheet.status)}</Badge>
+                      <span className="text-sm text-gray-500">{formatDate(timesheet.created_at)}</span>
                     </div>
                   </div>
                 ))}
@@ -327,48 +232,27 @@ const EmployeeProfile = () => {
           </CardContent>
         </Card>
 
-        {/* Absences Section */}
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Calendar className="mr-2 h-5 w-5" />
-                Ausências ({employeeAbsences.length})
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/ausencias")}
-                className="text-sm text-purple-600 hover:text-purple-700"
-              >
-                Ver todos →
-              </Button>
+              <div className="flex items-center"><Calendar className="mr-2 h-5 w-5" />Absences ({employeeAbsences.length})</div>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/ausencias")} className="text-sm text-purple-600 hover:text-purple-700">View all →</Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {absencesLoading ? (
-              <p className="text-gray-500">Carregando ausências...</p>
-            ) : employeeAbsences.length === 0 ? (
-              <p className="text-gray-500">Nenhuma ausência encontrada</p>
-            ) : (
+            {absencesLoading ? <p className="text-gray-500">Loading absences...</p> : employeeAbsences.length === 0 ? <p className="text-gray-500">No absences found</p> : (
               <div className="space-y-3">
                 {employeeAbsences.map((absence) => (
                   <div key={absence.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center">
-                      <div className="p-2 bg-orange-100 rounded mr-3">
-                        <Calendar className="h-4 w-4 text-orange-600" />
-                      </div>
+                      <div className="p-2 bg-orange-100 rounded mr-3"><Calendar className="h-4 w-4 text-orange-600" /></div>
                       <div>
                         <p className="font-medium">{getAbsenceTypeLabel(absence.type)}</p>
-                        <p className="text-sm text-gray-500">
-                          {formatDate(absence.start_date)} - {formatDate(absence.end_date)} ({calculateDays(absence.start_date, absence.end_date)} dias)
-                        </p>
+                        <p className="text-sm text-gray-500">{formatDate(absence.start_date)} - {formatDate(absence.end_date)} ({calculateDays(absence.start_date, absence.end_date)} days)</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <Badge className={getStatusColor(absence.status)}>
-                        {getStatusLabel(absence.status)}
-                      </Badge>
+                      <Badge className={getStatusColor(absence.status)}>{getStatusLabel(absence.status)}</Badge>
                     </div>
                   </div>
                 ))}

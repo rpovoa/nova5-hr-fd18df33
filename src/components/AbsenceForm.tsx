@@ -21,38 +21,20 @@ const AbsenceForm = ({ onSubmit, onCancel }: AbsenceFormProps) => {
   const [loading, setLoading] = useState(false);
   
   const [formData, setFormData] = useState<AbsenceData & { employee_id?: string }>({
-    type: 'vacation',
-    start_date: '',
-    end_date: '',
-    reason: '',
-    employee_id: ''
+    type: 'vacation', start_date: '', end_date: '', reason: '', employee_id: ''
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!formData.start_date || !formData.end_date) {
-      return;
-    }
-
+    if (!formData.start_date || !formData.end_date) return;
     if (new Date(formData.start_date) >= new Date(formData.end_date)) {
-      alert("A data de fim deve ser posterior à data de início");
+      alert("End date must be after start date");
       return;
     }
-
     setLoading(true);
     try {
       await createAbsence(formData);
-      
-      // Reset form
-      setFormData({
-        type: 'vacation',
-        start_date: '',
-        end_date: '',
-        reason: '',
-        employee_id: ''
-      });
-      
+      setFormData({ type: 'vacation', start_date: '', end_date: '', reason: '', employee_id: '' });
       onSubmit?.();
     } catch (error) {
       console.error('Error creating absence:', error);
@@ -63,62 +45,38 @@ const AbsenceForm = ({ onSubmit, onCancel }: AbsenceFormProps) => {
 
   const getTypeLabel = (type: string) => {
     switch (type) {
-      case 'vacation':
-        return 'Férias';
-      case 'sick_leave':
-        return 'Baixa médica';
-      case 'personal':
-        return 'Pessoal';
-      case 'maternity':
-        return 'Maternidade';
-      case 'paternity':
-        return 'Paternidade';
-      case 'other':
-        return 'Outro';
-      default:
-        return type;
+      case 'vacation': return 'Vacation';
+      case 'sick_leave': return 'Sick Leave';
+      case 'personal': return 'Personal';
+      case 'maternity': return 'Maternity';
+      case 'paternity': return 'Paternity';
+      case 'other': return 'Other';
+      default: return type;
     }
   };
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Nova Ausência</CardTitle>
-      </CardHeader>
+      <CardHeader><CardTitle>New Absence</CardTitle></CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {isAdmin && (
             <div>
-              <Label htmlFor="employee_id">Colaborador *</Label>
-              <Select
-                value={formData.employee_id}
-                onValueChange={(value) => setFormData({ ...formData, employee_id: value })}
-                required
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione um colaborador" />
-                </SelectTrigger>
+              <Label htmlFor="employee_id">Employee *</Label>
+              <Select value={formData.employee_id} onValueChange={(value) => setFormData({ ...formData, employee_id: value })} required>
+                <SelectTrigger><SelectValue placeholder="Select an employee" /></SelectTrigger>
                 <SelectContent>
                   {employees.map((employee) => (
-                    <SelectItem key={employee.id} value={employee.id}>
-                      {employee.name} {employee.surname}
-                    </SelectItem>
+                    <SelectItem key={employee.id} value={employee.id}>{employee.name} {employee.surname}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
           )}
-
           <div>
-            <Label htmlFor="type">Tipo de Ausência *</Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value: any) => setFormData({ ...formData, type: value })}
-              required
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
+            <Label htmlFor="type">Absence Type *</Label>
+            <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })} required>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="vacation">{getTypeLabel('vacation')}</SelectItem>
                 <SelectItem value="sick_leave">{getTypeLabel('sick_leave')}</SelectItem>
@@ -129,51 +87,23 @@ const AbsenceForm = ({ onSubmit, onCancel }: AbsenceFormProps) => {
               </SelectContent>
             </Select>
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="start_date">Data de Início *</Label>
-              <Input
-                id="start_date"
-                type="date"
-                value={formData.start_date}
-                onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                required
-              />
+              <Label htmlFor="start_date">Start Date *</Label>
+              <Input id="start_date" type="date" value={formData.start_date} onChange={(e) => setFormData({ ...formData, start_date: e.target.value })} required />
             </div>
-
             <div>
-              <Label htmlFor="end_date">Data de Fim *</Label>
-              <Input
-                id="end_date"
-                type="date"
-                value={formData.end_date}
-                onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                required
-              />
+              <Label htmlFor="end_date">End Date *</Label>
+              <Input id="end_date" type="date" value={formData.end_date} onChange={(e) => setFormData({ ...formData, end_date: e.target.value })} required />
             </div>
           </div>
-
           <div>
-            <Label htmlFor="reason">Motivo</Label>
-            <Textarea
-              id="reason"
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              placeholder="Motivo da ausência (opcional)"
-              rows={3}
-            />
+            <Label htmlFor="reason">Reason</Label>
+            <Textarea id="reason" value={formData.reason} onChange={(e) => setFormData({ ...formData, reason: e.target.value })} placeholder="Reason for absence (optional)" rows={3} />
           </div>
-
           <div className="flex justify-end space-x-2">
-            {onCancel && (
-              <Button type="button" variant="outline" onClick={onCancel}>
-                Cancelar
-              </Button>
-            )}
-            <Button type="submit" disabled={loading}>
-              {loading ? "Salvando..." : "Criar Ausência"}
-            </Button>
+            {onCancel && <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>}
+            <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Create Absence"}</Button>
           </div>
         </form>
       </CardContent>

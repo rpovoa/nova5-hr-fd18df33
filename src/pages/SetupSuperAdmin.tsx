@@ -9,46 +9,22 @@ import { toast } from "sonner";
 
 const SetupSuperAdmin = () => {
   const [email, setEmail] = useState("rodpovoa@gmail.com");
-  const [name, setName] = useState("Administrador");
+  const [name, setName] = useState("Administrator");
   const [password, setPassword] = useState("Admin@2025");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-
-    if (!email || !name || !password) {
-      toast.error("Preencha todos os campos para criar o administrador.");
-      return;
-    }
-
+    if (!email || !name || !password) { toast.error("Fill in all fields to create the administrator."); return; }
     setLoading(true);
-
     try {
-      const { data, error } = await supabase.functions.invoke("create-super-admin", {
-        body: { email, password, name },
-      });
-
-      if (error) {
-        console.error("Erro ao criar super admin:", error);
-        toast.error("Não foi possível criar o administrador", {
-          description: typeof error.message === "string" ? error.message : "Verifique os dados e tente novamente.",
-        });
-        return;
-      }
-
-      console.log("Super admin criado:", data);
-      toast.success("Administrador criado com sucesso!", {
-        description: "Agora já pode fazer login com o código de acesso gerado.",
-      });
-
+      const { data, error } = await supabase.functions.invoke("create-super-admin", { body: { email, password, name } });
+      if (error) { toast.error("Could not create administrator", { description: typeof error.message === "string" ? error.message : "Check the data and try again." }); return; }
+      toast.success("Administrator created successfully!", { description: "You can now log in with the generated access code." });
       navigate("/login");
-    } catch (err: any) {
-      console.error("Erro inesperado ao criar super admin:", err);
-      toast.error("Erro inesperado ao criar o administrador.");
-    } finally {
-      setLoading(false);
-    }
+    } catch (err: any) { toast.error("Unexpected error creating administrator."); }
+    finally { setLoading(false); }
   };
 
   return (
@@ -56,54 +32,19 @@ const SetupSuperAdmin = () => {
       <section className="w-full max-w-lg">
         <Card>
           <CardHeader>
-            <CardTitle>Configuração inicial do administrador</CardTitle>
-            <CardDescription>
-              Esta página é temporária e serve apenas para criar o primeiro utilizador administrador.
-            </CardDescription>
+            <CardTitle>Initial Administrator Setup</CardTitle>
+            <CardDescription>This page is temporary and is only used to create the first admin user.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2"><Label htmlFor="name">Name</Label><Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Administrator name" required /></div>
+              <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" required /></div>
               <div className="space-y-2">
-                <Label htmlFor="name">Nome</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Nome do administrador"
-                  required
-                />
+                <Label htmlFor="password">Temporary Password</Label>
+                <Input id="password" type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Set a strong password" required />
+                <p className="text-xs text-muted-foreground">Keep this password safe. It can be changed later within the application.</p>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@exemplo.com"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha temporária</Label>
-                <Input
-                  id="password"
-                  type="text"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Defina uma senha forte"
-                  required
-                />
-                <p className="text-xs text-muted-foreground">
-                  Guarde esta senha com segurança. Poderá ser alterada depois dentro da aplicação.
-                </p>
-              </div>
-
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "A criar administrador..." : "Criar administrador"}
-              </Button>
+              <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating administrator..." : "Create Administrator"}</Button>
             </form>
           </CardContent>
         </Card>
