@@ -163,7 +163,7 @@ const handler = async (req: Request): Promise<Response> => {
       result.temporary_password = temporaryPassword;
     }
 
-    console.log('Credentials reset for employee:', employee_id);
+    console.log('Credentials reset successfully for employee:', employee_id);
 
     return new Response(
       JSON.stringify(result),
