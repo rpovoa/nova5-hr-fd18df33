@@ -97,8 +97,8 @@ export const useEmployees = () => {
       setEmployees((data || []).map(transformEmployee));
     } catch (error) {
       toast({
-        title: "Erro ao carregar colaboradores",
-        description: getUserFriendlyError(error, "Não foi possível carregar a lista de colaboradores."),
+        title: "Error loading employees",
+        description: getUserFriendlyError(error, "Could not load the employee list."),
         variant: "destructive",
       });
       console.error('Error fetching employees:', error);
@@ -110,8 +110,8 @@ export const useEmployees = () => {
   const createEmployee = async (employeeData: Omit<Employee, 'id' | 'created_at' | 'updated_at'>) => {
     if (!isAdmin) {
       toast({
-        title: "Acesso negado",
-        description: "Apenas administradores podem criar colaboradores.",
+        title: "Access denied",
+        description: "Only administrators can create employees.",
         variant: "destructive",
       });
       return { data: null, error: new Error('Access denied') };
@@ -123,7 +123,7 @@ export const useEmployees = () => {
       });
 
       if (error || (data && !data.success)) {
-        let errorMessage = 'Não foi possível criar o colaborador. Por favor, tente novamente.';
+        let errorMessage = 'Could not create the employee. Please try again.';
         
         if (error && typeof error === 'object' && 'context' in error) {
           try {
@@ -137,7 +137,7 @@ export const useEmployees = () => {
         }
         
         toast({
-          title: "Erro ao criar colaborador",
+          title: "Error creating employee",
           description: errorMessage,
           variant: "destructive",
         });
@@ -148,8 +148,8 @@ export const useEmployees = () => {
       await fetchEmployees();
       
       toast({
-        title: "Colaborador criado",
-        description: "Colaborador criado com sucesso com credenciais temporárias!",
+        title: "Employee created",
+        description: "Employee created successfully with temporary credentials!",
       });
       
       return {
@@ -165,8 +165,8 @@ export const useEmployees = () => {
       console.error('Error creating employee:', error);
       
       toast({
-        title: "Erro ao criar colaborador",
-        description: getUserFriendlyError(error, "Não foi possível criar o colaborador. Por favor, tente novamente."),
+        title: "Error creating employee",
+        description: getUserFriendlyError(error, "Could not create the employee. Please try again."),
         variant: "destructive",
       });
       return { data: null, error };
@@ -176,8 +176,8 @@ export const useEmployees = () => {
   const updateEmployee = async (id: string, employeeData: Partial<Omit<Employee, 'id' | 'created_at' | 'updated_at'>>) => {
     if (!isAdmin && (!employeeId || id !== employeeId)) {
       toast({
-        title: "Acesso negado",
-        description: "Só pode editar o seu próprio perfil.",
+        title: "Access denied",
+        description: "You can only edit your own profile.",
         variant: "destructive",
       });
       return { data: null, error: new Error('Access denied') };
@@ -195,14 +195,14 @@ export const useEmployees = () => {
 
       setEmployees(prev => prev.map(emp => emp.id === id ? transformEmployee(data) : emp));
       toast({
-        title: "Colaborador atualizado",
-        description: "Os dados do colaborador foram atualizados com sucesso.",
+        title: "Employee updated",
+        description: "Employee data has been updated successfully.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
-        title: "Erro ao atualizar colaborador",
-        description: getUserFriendlyError(error, "Não foi possível atualizar os dados do colaborador."),
+        title: "Error updating employee",
+        description: getUserFriendlyError(error, "Could not update the employee data."),
         variant: "destructive",
       });
       console.error('Error updating employee:', error);
@@ -213,8 +213,8 @@ export const useEmployees = () => {
   const deleteEmployee = async (id: string) => {
     if (!isAdmin) {
       toast({
-        title: "Acesso negado",
-        description: "Apenas administradores podem remover colaboradores.",
+        title: "Access denied",
+        description: "Only administrators can delete employees.",
         variant: "destructive",
       });
       return { error: new Error('Access denied') };
@@ -230,14 +230,14 @@ export const useEmployees = () => {
 
       setEmployees(prev => prev.filter(emp => emp.id !== id));
       toast({
-        title: "Colaborador removido",
-        description: "O colaborador foi removido com sucesso.",
+        title: "Employee deleted",
+        description: "The employee has been deleted successfully.",
       });
       return { error: null };
     } catch (error) {
       toast({
-        title: "Erro ao remover colaborador",
-        description: getUserFriendlyError(error, "Não foi possível remover o colaborador."),
+        title: "Error deleting employee",
+        description: getUserFriendlyError(error, "Could not delete the employee."),
         variant: "destructive",
       });
       console.error('Error deleting employee:', error);

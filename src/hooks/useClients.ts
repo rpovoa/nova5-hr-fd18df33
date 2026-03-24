@@ -34,8 +34,8 @@ export const useClients = () => {
       setClients(data || []);
     } catch (error) {
       toast({
-        title: "Erro ao carregar clientes",
-        description: getUserFriendlyError(error, "Não foi possível carregar a lista de clientes."),
+        title: "Error loading clients",
+        description: getUserFriendlyError(error, "Could not load the client list."),
         variant: "destructive",
       });
       console.error('Error fetching clients:', error);
@@ -56,14 +56,14 @@ export const useClients = () => {
 
       setClients(prev => [data, ...prev]);
       toast({
-        title: "Cliente criado",
-        description: "O cliente foi criado com sucesso.",
+        title: "Client created",
+        description: "The client has been created successfully.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
-        title: "Erro ao criar cliente",
-        description: getUserFriendlyError(error, "Não foi possível criar o cliente."),
+        title: "Error creating client",
+        description: getUserFriendlyError(error, "Could not create the client."),
         variant: "destructive",
       });
       console.error('Error creating client:', error);
@@ -84,14 +84,14 @@ export const useClients = () => {
 
       setClients(prev => prev.map(client => client.id === id ? data : client));
       toast({
-        title: "Cliente atualizado",
-        description: "Os dados do cliente foram atualizados com sucesso.",
+        title: "Client updated",
+        description: "The client data has been updated successfully.",
       });
       return { data, error: null };
     } catch (error) {
       toast({
-        title: "Erro ao atualizar cliente",
-        description: getUserFriendlyError(error, "Não foi possível atualizar o cliente."),
+        title: "Error updating client",
+        description: getUserFriendlyError(error, "Could not update the client."),
         variant: "destructive",
       });
       console.error('Error updating client:', error);
@@ -110,14 +110,14 @@ export const useClients = () => {
 
       setClients(prev => prev.filter(client => client.id !== id));
       toast({
-        title: "Cliente removido",
-        description: "O cliente foi removido com sucesso.",
+        title: "Client deleted",
+        description: "The client has been deleted successfully.",
       });
       return { error: null };
     } catch (error) {
       toast({
-        title: "Erro ao remover cliente",
-        description: getUserFriendlyError(error, "Não foi possível remover o cliente."),
+        title: "Error deleting client",
+        description: getUserFriendlyError(error, "Could not delete the client."),
         variant: "destructive",
       });
       console.error('Error deleting client:', error);

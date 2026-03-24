@@ -74,8 +74,8 @@ export const useTimesheets = () => {
     } catch (error) {
       console.error('Error fetching timesheets:', error);
       toast({
-        title: "Erro ao carregar folhas de horas",
-        description: getUserFriendlyError(error, "Não foi possível carregar as folhas de horas."),
+        title: "Error loading timesheets",
+        description: getUserFriendlyError(error, "Could not load the timesheets."),
         variant: "destructive",
       });
     } finally {
@@ -88,7 +88,7 @@ export const useTimesheets = () => {
       const targetEmployeeId = isAdmin ? timesheetData.employee_id : employeeId;
       
       if (!targetEmployeeId) {
-        throw new Error(isAdmin ? 'Por favor, selecione um colaborador.' : 'Não foi possível identificar o colaborador. Tente iniciar sessão novamente.');
+        throw new Error(isAdmin ? 'Please select an employee.' : 'Could not identify the employee. Please try signing in again.');
       }
 
       const { data, error } = await supabase
@@ -126,8 +126,8 @@ export const useTimesheets = () => {
       }
 
       toast({
-        title: "Folha de horas criada",
-        description: isAdmin ? "Folha de horas criada com sucesso." : "Folha de horas enviada para aprovação.",
+        title: "Timesheet created",
+        description: isAdmin ? "Timesheet created successfully." : "Timesheet submitted for approval.",
       });
 
       await fetchTimesheets();
@@ -135,8 +135,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error creating timesheet:', error);
       toast({
-        title: "Erro ao criar folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível criar a folha de horas."),
+        title: "Error creating timesheet",
+        description: getUserFriendlyError(error, "Could not create the timesheet."),
         variant: "destructive",
       });
       throw error;
@@ -155,8 +155,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Folha de horas atualizada",
-        description: "A folha de horas foi atualizada com sucesso.",
+        title: "Timesheet updated",
+        description: "The timesheet has been updated successfully.",
       });
 
       await fetchTimesheets();
@@ -164,8 +164,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error updating timesheet:', error);
       toast({
-        title: "Erro ao atualizar folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível atualizar a folha de horas."),
+        title: "Error updating timesheet",
+        description: getUserFriendlyError(error, "Could not update the timesheet."),
         variant: "destructive",
       });
       throw error;
@@ -184,8 +184,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Folha de horas enviada",
-        description: "A folha de horas foi enviada para aprovação.",
+        title: "Timesheet submitted",
+        description: "The timesheet has been submitted for approval.",
       });
 
       await fetchTimesheets();
@@ -193,8 +193,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error submitting timesheet:', error);
       toast({
-        title: "Erro ao enviar folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível enviar a folha de horas."),
+        title: "Error submitting timesheet",
+        description: getUserFriendlyError(error, "Could not submit the timesheet."),
         variant: "destructive",
       });
       throw error;
@@ -216,8 +216,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Folha de horas aprovada",
-        description: "A folha de horas foi aprovada com sucesso.",
+        title: "Timesheet approved",
+        description: "The timesheet has been approved successfully.",
       });
 
       await fetchTimesheets();
@@ -225,8 +225,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error approving timesheet:', error);
       toast({
-        title: "Erro ao aprovar folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível aprovar a folha de horas."),
+        title: "Error approving timesheet",
+        description: getUserFriendlyError(error, "Could not approve the timesheet."),
         variant: "destructive",
       });
       throw error;
@@ -248,8 +248,8 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Folha de horas rejeitada",
-        description: "A folha de horas foi rejeitada.",
+        title: "Timesheet rejected",
+        description: "The timesheet has been rejected.",
       });
 
       await fetchTimesheets();
@@ -257,8 +257,8 @@ export const useTimesheets = () => {
     } catch (error: any) {
       console.error('Error rejecting timesheet:', error);
       toast({
-        title: "Erro ao rejeitar folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível rejeitar a folha de horas."),
+        title: "Error rejecting timesheet",
+        description: getUserFriendlyError(error, "Could not reject the timesheet."),
         variant: "destructive",
       });
       throw error;
@@ -275,16 +275,16 @@ export const useTimesheets = () => {
       if (error) throw error;
 
       toast({
-        title: "Folha de horas removida",
-        description: "A folha de horas foi removida com sucesso.",
+        title: "Timesheet deleted",
+        description: "The timesheet has been deleted successfully.",
       });
 
       await fetchTimesheets();
     } catch (error: any) {
       console.error('Error deleting timesheet:', error);
       toast({
-        title: "Erro ao remover folha de horas",
-        description: getUserFriendlyError(error, "Não foi possível remover a folha de horas."),
+        title: "Error deleting timesheet",
+        description: getUserFriendlyError(error, "Could not delete the timesheet."),
         variant: "destructive",
       });
       throw error;

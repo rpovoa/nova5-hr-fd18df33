@@ -23,7 +23,7 @@ const Login = () => {
     e.preventDefault();
     
     if (!loginInput || !password) {
-      toast.error("Por favor, introduza o código de acesso e a palavra-passe.");
+      toast.error("Please enter your access code and password.");
       return;
     }
 
@@ -35,8 +35,8 @@ const Login = () => {
       });
 
       if (lookupError || !lookupData?.email) {
-        toast.error("Código de acesso inválido", {
-          description: "Verifique se o código está correto e tente novamente."
+        toast.error("Invalid access code", {
+          description: "Please check your access code and try again."
         });
         setLoading(false);
         return;
@@ -48,17 +48,17 @@ const Login = () => {
       
       if (error) {
         console.error('Login error:', error);
-        toast.error("Erro ao iniciar sessão", {
-          description: getUserFriendlyError(error, "Código de acesso ou palavra-passe incorretos.")
+        toast.error("Login failed", {
+          description: getUserFriendlyError(error, "Incorrect access code or password.")
         });
       } else {
-        toast.success("Sessão iniciada com sucesso!");
+        toast.success("Logged in successfully!");
         navigate("/");
       }
     } catch (error) {
       console.error('Unexpected login error:', error);
-      toast.error("Erro ao iniciar sessão", {
-        description: getUserFriendlyError(error, "Ocorreu um erro inesperado. Por favor, tente novamente.")
+      toast.error("Login failed", {
+        description: getUserFriendlyError(error, "An unexpected error occurred. Please try again.")
       });
     } finally {
       setLoading(false);
@@ -79,30 +79,30 @@ const Login = () => {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-4xl font-bold text-gray-900 mb-2">FIVE</CardTitle>
-            <CardTitle className="text-2xl font-semibold text-gray-900">Bem-vindo 👋</CardTitle>
-            <CardDescription>Introduza as suas credenciais para aceder</CardDescription>
+            <CardTitle className="text-2xl font-semibold text-gray-900">Welcome 👋</CardTitle>
+            <CardDescription>Enter your credentials to access the platform</CardDescription>
           </CardHeader>
           
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="loginInput">Código de Acesso</Label>
+                <Label htmlFor="loginInput">Access Code</Label>
                 <Input
                   id="loginInput"
                   type="text"
                   value={loginInput}
                   onChange={(e) => setLoginInput(e.target.value)}
-                  placeholder="Introduza o seu código de acesso"
+                  placeholder="Enter your access code"
                   required
                   autoComplete="username"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Use o código de acesso fornecido (ex: nome-1234)
+                  Use the access code provided (e.g. name-1234)
                 </p>
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password">Palavra-passe</Label>
+                <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -129,7 +129,7 @@ const Login = () => {
                 className="w-full"
                 disabled={loading}
               >
-                {loading ? "A iniciar sessão..." : "Entrar"}
+                {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
           </CardContent>
