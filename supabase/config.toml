@@ -1,16 +1,1 @@
 project_id = "esqvtqcwbxrnknipxgdy"
-
-[functions.create-collaborator]
-verify_jwt = false
-
-[functions.change-password]
-verify_jwt = true
-
-[functions.create-super-admin]
-verify_jwt = false
-
-[functions.lookup-username]
-verify_jwt = false
-
-[functions.reset-collaborator-credentials]
-verify_jwt = false
