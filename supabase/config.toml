@@ -1,7 +1,7 @@
 project_id = "esqvtqcwbxrnknipxgdy"
 
 [functions.create-collaborator]
-verify_jwt = true
+verify_jwt = false
 
 [functions.change-password]
 verify_jwt = true
@@ -13,4 +13,4 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.reset-collaborator-credentials]
-verify_jwt = true
+verify_jwt = false
