@@ -22,8 +22,8 @@ export const ResetCredentialsDialog = ({ employeeId, employeeName, currentUserna
   const { toast } = useToast();
 
   const handleReset = async () => {
-    if (!changeUsername && !resetPassword) { toast({ title: "Nenhuma opção selecionada", description: "Selecione pelo menos uma opção para repor.", variant: "destructive" }); return; }
-    if (changeUsername && !newUsername.trim()) { toast({ title: "Código em falta", description: "Introduza o novo código de acesso.", variant: "destructive" }); return; }
+    if (!changeUsername && !resetPassword) { toast({ title: "No option selected", description: "Please select at least one option to reset.", variant: "destructive" }); return; }
+    if (changeUsername && !newUsername.trim()) { toast({ title: "Missing access code", description: "Please enter the new access code.", variant: "destructive" }); return; }
 
     setLoading(true);
     try {
@@ -31,21 +31,21 @@ export const ResetCredentialsDialog = ({ employeeId, employeeName, currentUserna
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setResult(data);
-      toast({ title: "Credenciais repostas", description: "As credenciais foram repostas com sucesso!" });
+      toast({ title: "Credentials reset", description: "Credentials have been reset successfully!" });
     } catch (error: any) {
       console.error('Error resetting credentials:', error);
-      toast({ title: "Erro ao repor credenciais", description: getUserFriendlyError(error, "Não foi possível repor as credenciais. Tente novamente."), variant: "destructive" });
+      toast({ title: "Error resetting credentials", description: getUserFriendlyError(error, "Could not reset credentials. Please try again."), variant: "destructive" });
     } finally { setLoading(false); }
   };
 
-  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: "Copiado!", description: `${label} copiado para a área de transferência.` }); };
+  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: "Copied!", description: `${label} copied to clipboard.` }); };
 
   const copyAllCredentials = () => {
     const parts: string[] = [];
-    if (result?.new_username) parts.push(`Código de Acesso: ${result.new_username}`);
-    if (result?.temporary_password) parts.push(`Palavra-passe Temporária: ${result.temporary_password}`);
+    if (result?.new_username) parts.push(`Access Code: ${result.new_username}`);
+    if (result?.temporary_password) parts.push(`Temporary Password: ${result.temporary_password}`);
     navigator.clipboard.writeText(parts.join('\n'));
-    toast({ title: "Copiado!", description: "Credenciais copiadas para a área de transferência." });
+    toast({ title: "Copied!", description: "Credentials copied to clipboard." });
   };
 
   const handleClose = () => { setOpen(false); setResult(null); setNewUsername(""); setResetPassword(true); setChangeUsername(false); setShowPassword(false); };
