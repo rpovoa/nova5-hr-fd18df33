@@ -52,60 +52,60 @@ export const ResetCredentialsDialog = ({ employeeId, employeeName, currentUserna
 
   return (
     <Dialog open={open} onOpenChange={(v) => v ? setOpen(true) : handleClose()}>
-      <DialogTrigger asChild><Button variant="outline"><KeyRound className="mr-2 h-4 w-4" />Repor Credenciais</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline"><KeyRound className="mr-2 h-4 w-4" />Reset Credentials</Button></DialogTrigger>
       <DialogContent className="sm:max-w-md">
         {!result ? (
           <>
             <DialogHeader>
-              <DialogTitle>Repor Credenciais</DialogTitle>
-              <DialogDescription>Reponha o código de acesso e/ou a palavra-passe de <strong>{employeeName}</strong>.</DialogDescription>
+              <DialogTitle>Reset Credentials</DialogTitle>
+              <DialogDescription>Reset the access code and/or password for <strong>{employeeName}</strong>.</DialogDescription>
             </DialogHeader>
             <div className="space-y-5 py-4">
               <div className="flex items-center justify-between">
-                <div><Label className="text-sm font-medium">Repor Palavra-passe</Label><p className="text-xs text-muted-foreground">Gera uma nova palavra-passe temporária</p></div>
+                <div><Label className="text-sm font-medium">Reset Password</Label><p className="text-xs text-muted-foreground">Generates a new temporary password</p></div>
                 <Switch checked={resetPassword} onCheckedChange={setResetPassword} />
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div><Label className="text-sm font-medium">Alterar Código de Acesso</Label><p className="text-xs text-muted-foreground">Atual: <code className="bg-muted px-1 rounded">{currentUsername || '—'}</code></p></div>
+                  <div><Label className="text-sm font-medium">Change Access Code</Label><p className="text-xs text-muted-foreground">Current: <code className="bg-muted px-1 rounded">{currentUsername || '—'}</code></p></div>
                   <Switch checked={changeUsername} onCheckedChange={setChangeUsername} />
                 </div>
-                {changeUsername && <Input placeholder="Novo código de acesso" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} />}
+                {changeUsername && <Input placeholder="New access code" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} />}
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={handleClose}>Cancelar</Button>
-              <Button onClick={handleReset} disabled={loading || (!changeUsername && !resetPassword)}>{loading ? "A repor..." : "Repor"}</Button>
+              <Button variant="outline" onClick={handleClose}>Cancel</Button>
+              <Button onClick={handleReset} disabled={loading || (!changeUsername && !resetPassword)}>{loading ? "Resetting..." : "Reset"}</Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-green-600">Credenciais Repostas!</DialogTitle>
-              <DialogDescription>Envie estas credenciais de forma segura ao colaborador.</DialogDescription>
+              <DialogTitle className="text-green-600">Credentials Reset!</DialogTitle>
+              <DialogDescription>Send these credentials securely to the collaborator.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3"><p className="text-sm text-yellow-800 font-medium">⚠️ O colaborador terá de alterar a palavra-passe no próximo início de sessão.</p></div>
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3"><p className="text-sm text-yellow-800 font-medium">⚠️ The collaborator will need to change their password on the next login.</p></div>
               {result.new_username && (
-                <div><Label className="text-sm text-muted-foreground">Novo Código de Acesso</Label>
+                <div><Label className="text-sm text-muted-foreground">New Access Code</Label>
                   <div className="flex items-center gap-2 mt-1">
                     <code className="flex-1 bg-blue-50 px-3 py-2 rounded text-sm font-semibold text-blue-700">{result.new_username}</code>
-                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(result.new_username!, "Código de Acesso")}><Copy className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(result.new_username!, "Access Code")}><Copy className="h-4 w-4" /></Button>
                   </div>
                 </div>
               )}
               {result.temporary_password && (
-                <div><Label className="text-sm text-muted-foreground">Palavra-passe Temporária</Label>
+                <div><Label className="text-sm text-muted-foreground">Temporary Password</Label>
                   <div className="flex items-center gap-2 mt-1">
                     <code className="flex-1 bg-muted px-3 py-2 rounded text-sm">{showPassword ? result.temporary_password : '••••••••••••'}</code>
                     <Button size="sm" variant="outline" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
-                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(result.temporary_password!, "Palavra-passe")}><Copy className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(result.temporary_password!, "Password")}><Copy className="h-4 w-4" /></Button>
                   </div>
                 </div>
               )}
-              <Button onClick={copyAllCredentials} className="w-full">Copiar Todas as Credenciais</Button>
+              <Button onClick={copyAllCredentials} className="w-full">Copy All Credentials</Button>
             </div>
-            <DialogFooter><Button variant="outline" onClick={handleClose}>Fechar</Button></DialogFooter>
+            <DialogFooter><Button variant="outline" onClick={handleClose}>Close</Button></DialogFooter>
           </>
         )}
       </DialogContent>
