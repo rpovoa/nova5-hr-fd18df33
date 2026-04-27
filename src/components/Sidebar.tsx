@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useAuth } from "@/hooks/useAuth";
+import nova5Logo from "@/assets/nova5-logo.png";
 
 export const Sidebar = () => {
   const [darkMode, setDarkMode] = useState(false);
