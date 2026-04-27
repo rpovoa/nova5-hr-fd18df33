@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getUserFriendlyError } from "@/utils/errorMessages";
+import nova5Logo from "@/assets/nova5-logo.png";
 
 const Login = () => {
   const [loginInput, setLoginInput] = useState("");
