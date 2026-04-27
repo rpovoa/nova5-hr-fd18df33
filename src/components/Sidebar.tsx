@@ -54,9 +54,9 @@ export const Sidebar = () => {
   return (
     <div className="h-screen w-64 bg-white border-r border-gray-200 flex flex-col">
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-900">FIVE</h1>
-        {isAdmin && <p className="text-sm text-purple-600 mt-1">Admin</p>}
-        {isCollaborator && <p className="text-sm text-blue-600 mt-1">Collaborator</p>}
+        <img src={nova5Logo} alt="Nova5 logo" className="h-10 w-auto" />
+        {isAdmin && <p className="text-sm text-purple-600 mt-2">Admin</p>}
+        {isCollaborator && <p className="text-sm text-blue-600 mt-2">Collaborator</p>}
       </div>
       
       <nav className="flex-1 px-4">
