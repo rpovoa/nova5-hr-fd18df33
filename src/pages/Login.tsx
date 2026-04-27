@@ -79,7 +79,9 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center bg-gray-50 p-8">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-4xl font-bold text-gray-900 mb-2">FIVE</CardTitle>
+            <div className="flex justify-center mb-4">
+              <img src={nova5Logo} alt="Nova5 logo" className="h-20 w-auto" />
+            </div>
             <CardTitle className="text-2xl font-semibold text-gray-900">Welcome 👋</CardTitle>
             <CardDescription>Enter your credentials to access the platform</CardDescription>
           </CardHeader>
