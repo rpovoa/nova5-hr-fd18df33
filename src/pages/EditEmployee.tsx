@@ -48,7 +48,16 @@ const EditEmployee = () => {
     if (!id) return;
     setLoading(true);
     try {
-      const { error } = await updateEmployee(id, formData);
+      // Normalize empty strings to null (Postgres date columns reject "")
+      const payload: any = { ...formData };
+      ['birth_day', 'start_date', 'gender', 'marital_status', 'nationality', 'mobile_phone', 'surname', 'client', 'street', 'street_number', 'city', 'country', 'zip_code'].forEach((k) => {
+        if (payload[k] === '') payload[k] = null;
+      });
+      payload.dependents = formData.dependents === null || formData.dependents === undefined || (formData.dependents as any) === ''
+        ? null
+        : Number(formData.dependents);
+
+      const { error } = await updateEmployee(id, payload);
       if (!error) navigate(`/colaboradores/${id}`);
     } catch (error) { console.error("Error updating employee:", error); }
     finally { setLoading(false); }
