@@ -21,18 +21,35 @@ const EditEmployee = () => {
     name: "", surname: "", email: "", mobile_phone: "", birth_day: "", gender: "", marital_status: "", nationality: "", role: "", client: "", contract_type: "Empresa" as "Empresa" | "Contrato", start_date: "", dependents: 0, street: "", street_number: "", city: "", country: "", zip_code: ""
   });
 
+  const toISODate = (val: any): string => {
+    if (!val) return "";
+    const s = String(val).trim();
+    // Already ISO YYYY-MM-DD (possibly with time)
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+    // DD/MM/YYYY or DD-MM-YYYY
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (dmy) {
+      let [, d, m, y] = dmy;
+      if (y.length === 2) y = `20${y}`;
+      return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+    }
+    return "";
+  };
+
   useEffect(() => {
     const fetchEmployee = async () => {
       if (id) {
         const { data } = await getEmployee(id);
         if (data) {
-          setFormData({ name: data.name || "", surname: data.surname || "", email: data.email || "", mobile_phone: data.mobile_phone || "", birth_day: data.birth_day || "", gender: data.gender || "", marital_status: data.marital_status || "", nationality: data.nationality || "", role: data.role || "", client: data.client || "", contract_type: data.contract_type || "Empresa", start_date: data.start_date || "", dependents: data.dependents || 0, street: data.street || "", street_number: data.street_number || "", city: data.city || "", country: data.country || "", zip_code: data.zip_code || "" });
+          setFormData({ name: data.name || "", surname: data.surname || "", email: data.email || "", mobile_phone: data.mobile_phone || "", birth_day: toISODate(data.birth_day), gender: data.gender || "", marital_status: data.marital_status || "", nationality: data.nationality || "", role: data.role || "", client: data.client || "", contract_type: data.contract_type || "Empresa", start_date: toISODate(data.start_date), dependents: data.dependents || 0, street: data.street || "", street_number: data.street_number || "", city: data.city || "", country: data.country || "", zip_code: data.zip_code || "" });
         }
       }
       setInitialLoading(false);
     };
     fetchEmployee();
   }, [id]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -50,7 +67,11 @@ const EditEmployee = () => {
     try {
       // Normalize empty strings to null (Postgres date columns reject "")
       const payload: any = { ...formData };
-      ['birth_day', 'start_date', 'gender', 'marital_status', 'nationality', 'mobile_phone', 'surname', 'client', 'street', 'street_number', 'city', 'country', 'zip_code'].forEach((k) => {
+      ['birth_day', 'start_date'].forEach((k) => {
+        const normalized = toISODate(payload[k]);
+        payload[k] = normalized === '' ? null : normalized;
+      });
+      ['gender', 'marital_status', 'nationality', 'mobile_phone', 'surname', 'client', 'street', 'street_number', 'city', 'country', 'zip_code'].forEach((k) => {
         if (payload[k] === '') payload[k] = null;
       });
       payload.dependents = formData.dependents === null || formData.dependents === undefined || (formData.dependents as any) === ''
