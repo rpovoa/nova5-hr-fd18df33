@@ -246,7 +246,7 @@ const Colaboradores = () => {
                               {employee.name.charAt(0)}{employee.surname ? employee.surname.charAt(0) : ''}
                             </span>
                           </div>
-                          <span className="font-medium text-gray-900">{employee.name}</span>
+                          <span className="font-medium text-gray-900">{`${employee.name} ${employee.surname || ''}`.trim()}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -306,7 +306,7 @@ const Colaboradores = () => {
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Are you sure you want to delete employee {employee.name}? This action cannot be undone.
+                                    Are you sure you want to delete employee {`${employee.name} ${employee.surname || ''}`.trim()}? This action cannot be undone.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
