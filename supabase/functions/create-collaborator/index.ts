@@ -176,7 +176,7 @@ const handler = async (req: Request): Promise<Response> => {
         return new Response(
           JSON.stringify({ 
             success: false,
-            error: `O email ${requestData.email} já está registrado no sistema. Por favor, use um email diferente.`
+            error: `The email ${requestData.email} is already registered in the system. Please use a different email.`
           }),
           {
             status: 400,
