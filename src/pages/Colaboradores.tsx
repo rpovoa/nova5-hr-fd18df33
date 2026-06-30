@@ -306,7 +306,7 @@ const Colaboradores = () => {
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Are you sure you want to delete employee {employee.name}? This action cannot be undone.
+                                    Are you sure you want to delete employee {`${employee.name} ${employee.surname || ''}`.trim()}? This action cannot be undone.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
