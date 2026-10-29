@@ -7,8 +7,10 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { getUserFriendlyError } from "@/utils/errorMessages";
+import { completeTemporaryPasswordChange } from "@/utils/passwordChange";
+import type { User } from "@supabase/supabase-js";
 
-interface ForcePasswordChangeProps { onPasswordChanged: () => void; }
+interface ForcePasswordChangeProps { onPasswordChanged: () => Promise<User>; }
 
 export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangeProps) => {
   const [newPassword, setNewPassword] = useState("");
@@ -34,14 +36,11 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('change-password', { body: { new_password: newPassword } });
-      if (error) {
-        if (error.message?.includes('requirements')) { toast({ title: "Weak password", description: "The password does not meet the security requirements.", variant: "destructive" }); return; }
-        throw error;
-      }
+      await completeTemporaryPasswordChange(
+        () => supabase.functions.invoke('change-password', { body: { new_password: newPassword } }),
+        onPasswordChanged,
+      );
       toast({ title: "Password changed", description: "Your password has been changed successfully!" });
-      await supabase.auth.refreshSession();
-      setTimeout(() => { onPasswordChanged(); }, 1000);
     } catch (error: any) {
       console.error('Error changing password:', error);
       toast({ title: "Error changing password", description: getUserFriendlyError(error, "Could not change the password. Please try again."), variant: "destructive" });
