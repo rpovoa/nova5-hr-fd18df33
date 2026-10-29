@@ -2,6 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { refreshVerifiedSession } from '@/utils/passwordChange';
 
 interface AuthContextType {
   user: User | null;
@@ -10,7 +11,7 @@ interface AuthContextType {
   needsPasswordChange: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<User>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,7 +26,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        console.log('Auth state changed:', event, session);
         setSession(session);
         setUser(session?.user ?? null);
         
@@ -38,13 +38,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('Existing session:', session);
-      setSession(session);
-      setUser(session?.user ?? null);
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) { setLoading(false); return; }
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) { setLoading(false); return; }
+      setSession({ ...session, user });
+      setUser(user);
       
       // Check if user needs to change password
-      const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
+      const forcePasswordChange = user.user_metadata?.force_password_change;
       setNeedsPasswordChange(!!forcePasswordChange);
       
       setLoading(false);
@@ -54,17 +56,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    console.log('Attempting sign in for:', email);
-    
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
-      
-      console.log('Sign in result:', { data, error });
-      console.log('User data:', data?.user);
-      console.log('Session data:', data?.session);
       
       if (error) {
         console.error('Login error details:', {
@@ -88,14 +84,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const refreshUser = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const session = await refreshVerifiedSession(supabase.auth);
     setSession(session);
-    setUser(session?.user ?? null);
+    setUser(session.user);
     
-    const forcePasswordChange = session?.user?.user_metadata?.force_password_change;
+    const forcePasswordChange = session.user.user_metadata?.force_password_change;
     setNeedsPasswordChange(!!forcePasswordChange);
     
-    console.log('User refreshed. Force password change:', forcePasswordChange);
+    return session.user;
   };
 
   const value = {
