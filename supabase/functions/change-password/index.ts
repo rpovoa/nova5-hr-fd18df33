@@ -108,7 +108,7 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     // Update password and clear force_password_change flag
-    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+    const { data: updatedData, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
       user.id,
       {
         password: new_password,
@@ -122,6 +122,10 @@ const handler = async (req: Request): Promise<Response> => {
     if (updateError) {
       console.error('Error updating password:', updateError);
       throw updateError;
+    }
+
+    if (!updatedData.user || updatedData.user.user_metadata?.force_password_change !== false) {
+      throw new Error('Your password was updated, but the temporary-password requirement was not removed. Please contact an administrator.');
     }
 
     // Update employee registration status to confirmed
