@@ -27,6 +27,7 @@ export type Database = {
           type: Database["public"]["Enums"]["absence_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_comments?: string | null
           created_at?: string
@@ -76,6 +77,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           company_registration?: string | null
@@ -118,6 +120,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id?: string | null
@@ -177,6 +180,7 @@ export type Database = {
           username: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           birth_day?: string | null
           city?: string | null
@@ -244,6 +248,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           employee_id?: string | null
@@ -280,6 +285,7 @@ export type Database = {
           template_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_at?: string | null
@@ -310,6 +316,7 @@ export type Database = {
           entity_id: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -332,7 +339,7 @@ export type Database = {
       }
       perf_reviews: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           assignment_id: string
           created_at: string
           id: string
@@ -340,8 +347,9 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           assignment_id: string
           created_at?: string
           id?: string
@@ -350,7 +358,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           assignment_id?: string
           created_at?: string
           id?: string
@@ -374,18 +382,19 @@ export type Database = {
           created_at: string
           id: string
           name: string
-          scale: Json
-          sections: Json
+          scale: NonNullable<Json>
+          sections: NonNullable<Json>
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
           id?: string
           name: string
-          scale?: Json
-          sections?: Json
+          scale?: NonNullable<Json>
+          sections?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -394,8 +403,8 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
-          scale?: Json
-          sections?: Json
+          scale?: NonNullable<Json>
+          sections?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -419,6 +428,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -449,10 +459,11 @@ export type Database = {
           notes: string | null
           period_type: Database["public"]["Enums"]["timesheet_period"]
           status: Database["public"]["Enums"]["timesheet_status"]
-          timesheet_data: Json
+          timesheet_data: NonNullable<Json>
           total_hours: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_comments?: string | null
           created_at?: string
@@ -462,7 +473,7 @@ export type Database = {
           notes?: string | null
           period_type?: Database["public"]["Enums"]["timesheet_period"]
           status?: Database["public"]["Enums"]["timesheet_status"]
-          timesheet_data?: Json
+          timesheet_data?: NonNullable<Json>
           total_hours?: number | null
           updated_at?: string
         }
@@ -475,7 +486,7 @@ export type Database = {
           notes?: string | null
           period_type?: Database["public"]["Enums"]["timesheet_period"]
           status?: Database["public"]["Enums"]["timesheet_status"]
-          timesheet_data?: Json
+          timesheet_data?: NonNullable<Json>
           total_hours?: number | null
           updated_at?: string
         }
@@ -498,6 +509,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id?: string | null
