@@ -21,6 +21,7 @@ export const refreshVerifiedSession = async (auth: AuthRefreshClient): Promise<S
 export const completeTemporaryPasswordChange = async (
   changePassword: () => Promise<{ data: { success?: boolean } | null; error: unknown }>,
   refreshUser: () => Promise<User>,
+  reauthenticate: () => Promise<void>,
 ): Promise<void> => {
   const { data, error } = await changePassword();
   if (error) {
@@ -35,8 +36,21 @@ export const completeTemporaryPasswordChange = async (
     throw new Error('Could not confirm the password change. Please try again.');
   }
 
-  const user = await refreshUser();
-  if (user.user_metadata?.force_password_change) {
+  let verifiedUser: User;
+  try {
+    verifiedUser = await refreshUser();
+  } catch {
+    // Auth may revoke the temporary session when the password changes. In that
+    // case, sign in with the new password and verify the fresh session again.
+    try {
+      await reauthenticate();
+      verifiedUser = await refreshUser();
+    } catch {
+      throw new Error('Your password was updated, but a new session could not be started. Please sign in again with your new password.');
+    }
+  }
+
+  if (verifiedUser.user_metadata?.force_password_change) {
     throw new Error('Your password was updated, but the temporary-password requirement was not removed. Please contact an administrator.');
   }
 };

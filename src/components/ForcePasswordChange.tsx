@@ -36,9 +36,19 @@ export const ForcePasswordChange = ({ onPasswordChanged }: ForcePasswordChangePr
 
     setLoading(true);
     try {
+      // Changing the password can revoke the temporary session. Keep the email
+      // before the update so we can establish a fresh session with the new password.
+      const { data: { session } } = await supabase.auth.getSession();
+      const email = session?.user.email;
+      if (!email) throw new Error('Your session has expired. Please sign in again.');
+
       await completeTemporaryPasswordChange(
         () => supabase.functions.invoke('change-password', { body: { new_password: newPassword } }),
         onPasswordChanged,
+        async () => {
+          const { error } = await supabase.auth.signInWithPassword({ email, password: newPassword });
+          if (error) throw error;
+        },
       );
       toast({ title: "Password changed", description: "Your password has been changed successfully!" });
     } catch (error: any) {

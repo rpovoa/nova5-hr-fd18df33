@@ -11,6 +11,7 @@ const session = (required: boolean): Session => ({
   access_token: 'test-token', refresh_token: 'test-refresh', expires_in: 3600,
   token_type: 'bearer', user: user(required),
 });
+const successfulPasswordChange = async () => ({ data: { success: true }, error: null });
 
 describe('first-login password change', () => {
   it('uses verified metadata instead of the stale temporary-password flag', async () => {
@@ -21,19 +22,39 @@ describe('first-login password change', () => {
     expect(result.user.user_metadata.force_password_change).toBe(false);
   });
 
-  it('completes only after the mandatory-change flag is cleared', async () => {
-    let refreshed = false;
+  it('completes after the mandatory-change flag is cleared without reauthenticating unnecessarily', async () => {
+    let reauthenticated = false;
     await completeTemporaryPasswordChange(
-      async () => ({ data: { success: true }, error: null }),
-      async () => { refreshed = true; return user(false); },
+      successfulPasswordChange,
+      async () => user(false),
+      async () => { reauthenticated = true; },
     );
-    expect(refreshed).toBe(true);
+    expect(reauthenticated).toBe(false);
+  });
+
+  it('starts a fresh session when changing the password revokes the temporary session', async () => {
+    let refreshAttempts = 0;
+    let reauthenticated = false;
+
+    await completeTemporaryPasswordChange(
+      successfulPasswordChange,
+      async () => {
+        refreshAttempts += 1;
+        if (refreshAttempts === 1) throw new Error('refresh_token_not_found');
+        return user(false);
+      },
+      async () => { reauthenticated = true; },
+    );
+
+    expect(reauthenticated).toBe(true);
+    expect(refreshAttempts).toBe(2);
   });
 
   it('does not claim completion while the mandatory-change flag is still set', async () => {
     await expect(completeTemporaryPasswordChange(
-      async () => ({ data: { success: true }, error: null }),
+      successfulPasswordChange,
       async () => user(true),
+      async () => {},
     )).rejects.toThrow('temporary-password requirement was not removed');
   });
 
@@ -44,12 +65,23 @@ describe('first-login password change', () => {
     })).rejects.toThrow('refresh failed');
   });
 
-  it('never refreshes or unlocks access after a failed password update', async () => {
+  it('never refreshes, reauthenticates, or unlocks access after a failed password update', async () => {
     let refreshed = false;
+    let reauthenticated = false;
     await expect(completeTemporaryPasswordChange(
       async () => ({ data: { success: false }, error: null }),
       async () => { refreshed = true; return user(false); },
+      async () => { reauthenticated = true; },
     )).rejects.toThrow('Could not confirm');
     expect(refreshed).toBe(false);
+    expect(reauthenticated).toBe(false);
+  });
+
+  it('explains that the password was saved if a fresh session cannot be started', async () => {
+    await expect(completeTemporaryPasswordChange(
+      successfulPasswordChange,
+      async () => { throw new Error('refresh_token_not_found'); },
+      async () => { throw new Error('Invalid login credentials'); },
+    )).rejects.toThrow('Your password was updated, but a new session could not be started');
   });
 });
