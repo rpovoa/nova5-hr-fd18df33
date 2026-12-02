@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAbsences, AbsenceData } from "@/hooks/useAbsences";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useUserRole } from "@/hooks/useUserRole";
+import { getAbsenceDateValidationError } from "@/utils/absenceDates";
 
 interface AbsenceFormProps {
   onSubmit?: () => void;
@@ -26,9 +27,9 @@ const AbsenceForm = ({ onSubmit, onCancel }: AbsenceFormProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.start_date || !formData.end_date) return;
-    if (new Date(formData.start_date) >= new Date(formData.end_date)) {
-      alert("End date must be after start date");
+    const dateValidationError = getAbsenceDateValidationError(formData.start_date, formData.end_date);
+    if (dateValidationError) {
+      alert(dateValidationError);
       return;
     }
     setLoading(true);
